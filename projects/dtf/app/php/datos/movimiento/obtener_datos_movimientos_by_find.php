@@ -69,11 +69,11 @@ switch ($buscar_en) {
     case '1'://Todos los campos por defecto disponibles (rápido)
     default:
         //'m.movimiento_search' -> campo optimizado para busquedas con indice fulltext //aki no hace falta
-        $arr_campos = ['m.id_movimiento', 'm.titulo', 'm.comentario'];
+        $arr_campos = ['m.id_movimiento', 'c.nombre', 'con.nombre', 'c.telefono', 'm.titulo', 'm.comentario', 'm.importe'];
         break;
 
     case '2'://Todos los campos disponibles (lento)
-        $arr_campos = ['m.id_movimiento', 'm.titulo', 'm.comentario',  'm.fecha_movimiento', 'm.metodo_pago', 'm.importe'];
+        $arr_campos = ['m.id_movimiento', 'c.nombre', 'con.nombre', 'c.telefono', 'm.titulo', 'm.comentario', 'm.fecha_movimiento', 'm.metodo_pago', 'm.importe'];
         break;
     
     case '3'://Todos los campos de texto disponibles
@@ -110,6 +110,8 @@ $campos_permitidos = [
     
     'nombre'                => 'c.nombre',
     'telefono'              => 'c.telefono',
+    
+    'concepto_nombre'       => 'con.nombre',
 
     'fecha_movimiento'      => 'm.fecha_movimiento',
     'importe'               => 'm.importe',
@@ -149,6 +151,8 @@ $sql_init = "SELECT
             c.codigo_cliente,            
 
             m.tipo_movimiento, 
+
+            con.nombre as concepto_nombre,
             
             m.fecha_movimiento,
             m.importe,
@@ -164,9 +168,10 @@ $sql_init = "SELECT
             FROM movimientos m
 
             LEFT JOIN clientes c ON c.id_cliente = m.id_cliente
+            LEFT JOIN conceptos con ON con.id_concepto = m.id_concepto
             
             WHERE $where
-            ORDER BY m.fecha_movimiento DESC, m.tipo_movimiento, m.metodo_pago
+            ORDER BY m.fecha_movimiento DESC, m.id_concepto, m.tipo_movimiento, m.metodo_pago, m.titulo, m.comentario
 ";
 
 
@@ -180,7 +185,7 @@ foreach ($params as $p) {
         $finalSQL = substr_replace($finalSQL, $safe, $pos, 1);
     }
 }
-//debug_x($finalSQL, 'finalSQL');//para ver la consulta preparada para debuguear
+//debug_log_x($finalSQL, 'finalSQL');//para ver la consulta preparada para debuguear
 //echo_json_x($finalSQL, 'finalSQL');//para ver la consulta preparada para debuguear
 
 
@@ -189,7 +194,7 @@ $stmt->bind_param($types, ...$params);
 $stmt->execute();
 $result = $stmt->get_result();
 //echo_json_x($sql_init, 'sql');
-//debug_x($sql_init, 'sql');
+//debug_log_x($sql_init, 'sql');
 
 
 
@@ -234,6 +239,9 @@ if($result->num_rows > 0){
             'codigo_cliente' => $row['codigo_cliente'],
 
             'tipo_movimiento' => $row['tipo_movimiento'],
+
+            //concepto
+            'concepto_nombre' => $row['concepto_nombre'],
     
             'fecha_movimiento' => $row['fecha_movimiento'],
             'importe' => $row['importe'],

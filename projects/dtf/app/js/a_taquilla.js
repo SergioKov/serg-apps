@@ -10,7 +10,7 @@ function addTaquilla(){
 }
 
 
-function buildTaquilla(taquilla_action = null){
+async function buildTaquilla(taquilla_action = null){
     console.log('=== function buildTaquilla() ===');
 
     console.log('taquilla_action: ', taquilla_action);
@@ -20,13 +20,18 @@ function buildTaquilla(taquilla_action = null){
 
     //campos de input
     let id_taquilla_val = '';
+    let id_almacen_val = '';
+    let id_cliente_val = '';
+
     let nombre_val = '';
     let comentario_val = '';
-    let id_almacen_val = '';
 
     let codigo_taquilla_val = '';
     let codigo_apertura_val = '';
     let codigo_apertura_old_val = '';
+    let estado_taquilla_val = 'libre';//por defecto 'libre'
+
+    let cantidad_pedidos = 0;//por defecto. si los hay, se modifica
 
     //elemento de título en el top
     const p_mensaje = document.createElement('p');
@@ -35,17 +40,26 @@ function buildTaquilla(taquilla_action = null){
     //otras vars
     let cl_id_taquilla = 'd-none';//oculto
     let cl_d_limpiar_input = 'd-none';//oculto en 'ver' y 'eliminar' y muestro en 'editar'
+    let cl_solo_ver = '';
+    let cl_solo_mostrar_si_hay_cliente = 'd-none';//oculto siempre y muestro si hay id_cliente
+    let cl_solo_mostrar_si_hay_pedidos = 'd-none';//oculto siempre y muestro si hay id_pedido
+
     let contenedor;//general. se asigna luego  
     
     if(taquilla_action == 'nuevo'){//si es nueva
-        
-        //mostrarPrim = false;    
-        //ocultarElementosPrimEn(lista_option_inner);
-        //ocultarElementosEditablesEn(lista_option_inner);
-        //mySizeCancion();//importante después de quitar opt_prim y mostrar opt_edit 
+        console.log('es taquilla nuevo');
+
+        //reseteo taquilla
+        id_taquilla = null;//reset ya que se va a crear un id_taquilla nuevo
+        id_cliente = null;//reset ya que se va a crear un id_taquilla nuevo
+        id_pedido = null;//reset ya que se va a crear un id_taquilla nuevo
+
+        objCliente = {};//reset
+        objPedido = {};//reset
 
     }else{//si es: ver, editar, eliminar
-        
+        console.log('es taquilla que se edita');
+
         if(!hay_id(id_taquilla, 'id_taquilla', 'buildTaquilla()')){
             const aviso_outer = document.createElement('div');
             aviso_outer.className = 'aviso_outer';
@@ -56,14 +70,39 @@ function buildTaquilla(taquilla_action = null){
             openModal('center','Aviso Taquilla',aviso_outer,'showAviso2');
             return; // <- se detiene aquí si no hay id_taquilla
         } 
+
         id_taquilla_val = objTaquilla.id_taquilla;
+        id_almacen_val = objTaquilla.id_almacen || '';
+        id_cliente_val = objTaquilla.id_cliente || '';
+
+        if(id_cliente_val){
+            cl_solo_mostrar_si_hay_cliente = '';//muestro
+            // en vez de cojer datos del objCliente de objDataClientes, 
+            //cojo los datos del cliente directamente de la bd
+            id_cliente = objTaquilla.id_cliente;
+            objCliente = await getDataClienteFromBd(id_cliente);//IMPORTANTE para cojer todos los datos necesarios
+            console.log('objCliente: ', objCliente);
+        }else{
+            cl_solo_mostrar_si_hay_cliente = 'd-none';//oculto
+            objCliente = {};//reset. IMPORTANTE para no cojer el id_cliente seleccionado antes.
+        }
+
+        if(objTaquilla?.arr_pedidos.length > 0){
+            cl_solo_mostrar_si_hay_pedidos = '';//muestro
+            taquilla.arr_pedidos = structuredClone(objTaquilla.arr_pedidos);//aki imprescindible structuredClone() y no [...array_new]
+            console.log('taquilla.arr_pedidos:', taquilla.arr_pedidos);
+            cantidad_pedidos = taquilla.arr_pedidos.length;
+        }else{
+            cl_solo_mostrar_si_hay_pedidos = 'd-none';//oculto
+        }
+
         nombre_val = escaparHTML(objTaquilla.nombre) || '';
         comentario_val = escaparHTML(objTaquilla.comentario) || '';
-        id_almacen_val = escaparHTML(objTaquilla.id_almacen) || '';
 
         codigo_taquilla_val = escaparHTML(objTaquilla.codigo_taquilla) || '';
         codigo_apertura_val = escaparHTML(objTaquilla.codigo_apertura) || '';
         codigo_apertura_old_val = escaparHTML(objTaquilla.codigo_apertura_old) || '';
+        estado_taquilla_val = (objTaquilla.estado_taquilla) ? escaparHTML(objTaquilla.estado_taquilla) : 'libre';
     }
 
     //si es ver o editar, muestro id
@@ -284,13 +323,61 @@ function buildTaquilla(taquilla_action = null){
 
 
                 <!-- estado_taquilla -->
-                <div id="wr_estado_taquilla" class="wr_sel_opt_estado ${objTaquilla?.estado_taquilla || 'libre'}">
-                    <h5>Estado de taquilla</h5>
-                    <select id="estado_taquilla" class="sel_opt_find">
-                        <option value="libre">Libre</option>
-                        <option value="ocupado">Ocupado</option>
-                    </select>
+                <div id="wr_estado_taquilla" class="wr_sel_opt_estado ${estado_taquilla_val}">
+                    <h5 id="h5_estado_taquilla" class="h5_flex">                    
+                        <span>Estado de taquilla:</span>
+                        <span id="estado_taquilla_text">--</span>
+                    </h5>
                 </div>
+                <!-- /estado_taquilla -->
+
+                
+                <!-- buscar cliente - aki no hace falta. se gestiona en pedidos -->
+                <div class="wr_buscar_cliente d_buscar_by_id ${cl_solo_ver} ${cl_solo_mostrar_si_hay_cliente}">
+
+                    <div class="wr_bl_buscar_head">
+                        <h5>Cliente</h5>
+                        <div class="wr_lupa_ojo">
+                            <div id="lupa_buscar_cliente" class="wr_btn_lupa wr_btn_img d-none">
+                                <img class="btn_img" src="./images/search_zoom_icon_white.svg">
+                            </div>
+                            <div id="ojo_ver_cliente" class="wr_btn_ojo wr_btn_img">
+                                <img class="btn_img" src="./images/img_ver_white_24x24.png">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="datos_cliente_finded" class="reg_selected">
+                        <!-- aki se pintan los datos del cliente vinculado -->
+                    </div>
+
+                    <input id="id_cliente" type="hidden" name="id_cliente" value="${id_cliente_val}">
+                </div>
+                <!-- /buscar cliente -->
+
+
+                <!-- buscar pedido - aki no hace falta. solo aprovecho el contenedor para pintar pedidos -->
+                <div class="wr_buscar_pedido d_buscar_by_id ${cl_solo_ver} ${cl_solo_mostrar_si_hay_pedidos}">
+
+                    <div class="wr_bl_buscar_head">
+                        <h5>Pedidos:</h5>
+                        <div class="wr_lupa_ojo">
+                            <div id="lupa_buscar_pedido" class="wr_btn_lupa wr_btn_img d-none">
+                                <img class="btn_img" src="./images/search_zoom_icon_white.svg">
+                            </div>
+                            <div id="ojo_ver_pedido" class="wr_btn_ojo wr_btn_img d-none">
+                                <img class="btn_img" src="./images/img_ver_white_24x24.png">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="datos_pedido_finded" class="reg_selected">
+                        <!-- aki se pintan los datos del pedido vinculado -->
+                    </div>
+
+                    <input id="id_pedido" type="hidden" name="id_pedido" value="">
+                </div>
+                <!-- /buscar pedido -->
 
 
                 <!-- comentario -->
@@ -309,18 +396,31 @@ function buildTaquilla(taquilla_action = null){
         </div>     
     `;
 
-    //añado action onclick a wr_img_editar_en_ver
-    const element_wr_img_editar_en_ver = form_taquilla.querySelector('.wr_img_editar_en_ver');
-    if(element_wr_img_editar_en_ver){
-        element_wr_img_editar_en_ver.onclick = (e) => {
-            if(e.currentTarget.dataset.action == 'ver'){
-                openModal('full','Editar Taquilla actual',null,'buildTaquilla',true,'editar');//llamo editar
-            }
-            if(e.currentTarget.dataset.action == 'editar') {
-                openModal('full','Eliminar Taquilla actual',null,'buildTaquilla',true,'eliminar');//llamo eliminar
-            }
-        }
-    }
+    const select_id_almacen = form_taquilla.querySelector('#id_almacen');
+
+    //estado_taquilla
+    const eid_wr_estado_taquilla = form_taquilla.querySelector('#wr_estado_taquilla');
+    const eid_estado_taquilla_text = form_taquilla.querySelector('#estado_taquilla_text');
+
+    //buscar cliente
+    const eid_datos_cliente_finded = form_taquilla.querySelector('#datos_cliente_finded');
+    const eid_lupa_buscar_cliente = form_taquilla.querySelector('#lupa_buscar_cliente');
+    const eid_ojo_ver_cliente = form_taquilla.querySelector('#ojo_ver_cliente');
+    const input_id_cliente = form_taquilla.querySelector('#id_cliente');
+   
+    //buscar_pedido
+    const eid_datos_pedido_finded = form_taquilla.querySelector('#datos_pedido_finded');
+    const eid_lupa_buscar_pedido = form_taquilla.querySelector('#lupa_buscar_pedido');
+    const eid_ojo_ver_pedido = form_taquilla.querySelector('#ojo_ver_pedido');
+    const input_id_pedido = form_taquilla.querySelector('#id_pedido');
+
+    //=============================================================================//
+    //start - funciones de form. 
+    //=============================================================================//
+
+    //relleno select de almacenes
+    pintAlmacenesOptionsEnSelect(select_id_almacen, id_almacen_val);
+
 
     //patterns para: codigo_taquilla, codigo_apertura_old, codigo_apertura
     const patterns = {
@@ -364,19 +464,172 @@ function buildTaquilla(taquilla_action = null){
         };
     });
 
-    //estado_taquilla
-    const eid_estado_taquilla = form_taquilla.querySelector('#estado_taquilla');
-    const eid_wr_estado_taquilla = form_taquilla.querySelector('#wr_estado_taquilla');
-    eid_estado_taquilla.value = objTaquilla?.estado_taquilla || 'libre';//por defecto -> libre
-    eid_estado_taquilla.onchange = async (e) => {
-        pintContenedorEstado(eid_wr_estado_taquilla, eid_estado_taquilla.value);
-    }
-
+        
+    //estado_taquilla. no hace falta input
     //al crear una taquilla, siempre está libre
     if(taquilla_action == 'nuevo'){
         pintContenedorEstado(eid_wr_estado_taquilla, 'libre');//por defecto -> libre
+        eid_estado_taquilla_text.textContent = 'Libre'; 
+    }else{
+        pintContenedorEstado(eid_wr_estado_taquilla, estado_taquilla_val);
+        eid_estado_taquilla_text.textContent = convertirToTitleCase(estado_taquilla_val); 
     }
 
+
+    //pinto datos del cliente vinculado si hay
+    //si no hay id_cliente, entonces objCliente es {} lo que es correcto para la función
+    pintDatosClienteFinded(eid_datos_cliente_finded, objCliente, input_id_cliente, show_x = false);
+    
+    eid_lupa_buscar_cliente.onclick = (e) => {
+        console.log('eid_lupa_buscar_cliente.onclick');
+        //buildModalBuscarCliente(input_id_cliente);//aki no hace falta.
+    }
+    eid_ojo_ver_cliente.onclick = () => {
+        verCliente(input_id_cliente.value);
+    }
+
+
+    if(cantidad_pedidos){
+        
+        //ordeno pedidos ASC -> 1,2,3...
+        taquilla.arr_pedidos.sort((a, b) =>
+            a.id_pedido - b.id_pedido
+        );
+
+        //Recorrer los pedidos de una taquilla
+        taquilla.arr_pedidos.forEach(item => {
+
+            console.log('item:', item);
+        
+            // Crear el artículo del pedido
+            const item_pedido = {
+                id_pedido: item.id_pedido,
+                id_taquilla: item.id_taquilla,
+                fecha_pedido: item.fecha_pedido,
+                total: Number(item.total),
+                total_pagado: Number(item.total_pagado)
+            };
+
+            // Crear elemento DOM
+            const div_pedido = crearDivPedido(item_pedido);
+
+            function crearDivPedido(obj){
+                console.log('=== function crearDivPedido() ===');
+                console.log('obj (del pedido): ', obj);
+
+                //pedido
+                const diaSemana_val = convertirToTitleCase(getDiaSemana(obj.fecha_pedido));
+                const fecha_pedido_val = fechaMySQLLocal('fecha_hora_corta', obj.fecha_pedido);
+                
+                const fecha_bd = fechaMySQLLocal('solo_fecha', obj.fecha_pedido);
+                const fecha_val = convertirFecha(fecha_bd, 'ver','.');//de '2026-10-18' a '18.10.2026'
+                const hora_val = fechaMySQLLocal('solo_hora_corta', obj.fecha_pedido);
+
+                const total_val = (obj.total) ? escaparHTML(obj.total) : '';
+                const total_text = (obj.total) ? `${formatoImporte(total_val)} €` : '--';
+                
+                const total_pagado_val = (obj.total_pagado) ? escaparHTML(obj.total_pagado) : '';
+                const total_pagado_text = (obj.total_pagado) ? `${formatoImporte(total_pagado_val)} €` : '--';
+
+                const cl_da_total_pagado = (total_pagado_val > 0) ? 'da_total_pagado' : '';
+
+                const div_pedido = document.createElement('div');
+                div_pedido.className = `div_pedido`;
+                div_pedido.dataset.id_pedido = obj.id_pedido;
+                div_pedido.innerHTML = `
+                    <div class="cl_valor">    
+                        <div class="cl_valor_inner">
+                            <div class="nc_val d_flex_v">
+                                <div class="cl_campo_v">id</div>
+                                <div>${obj.id_pedido}</div>
+                            </div> 
+                            <div class="nc_val d_flex_v col_diasem">
+                                <div class="cl_campo_v">día</div>
+                                <div>${diaSemana_val}</div>    
+                            </div> 
+                            <div class="nc_val d_flex_v">
+                                <div class="cl_campo_v">fecha</div>
+                                <div>${fecha_val}</div>    
+                            </div> 
+                            <div class="nc_val d_flex_v">
+                                <div class="cl_campo_v">hora</div>
+                                <div>${hora_val}</div>    
+                            </div> 
+                            <div class="nc_val d_flex_v w_100">
+                                <div class="cl_campo_v">total</div>
+                                <div>${total_text}</div>    
+                            </div>
+                            <div class="nc_val d_flex_v w_100">
+                                <div class="cl_campo_v">pagado</div>
+                                <div class="${cl_da_total_pagado}">${total_pagado_text}</div>
+                            </div> 
+                            <div class="nc_val_x d_flex_v col_ojo">
+                                <img class="btn_img" src="./images/img_ver_white_24x24.png">
+                            </div> 
+                        </div>
+                    </div>
+                `;
+
+                div_pedido.onclick = (e) => {
+                    //click en ojo
+                    if(e.target.closest('.col_ojo')){
+                        verPedido(obj.id_pedido);
+                    }
+                }
+
+                // Eliminar mensaje de lista vacía, si existe
+                eid_datos_pedido_finded.querySelector('.prim')?.remove();
+
+                eid_datos_pedido_finded.append(div_pedido);
+            }
+
+
+            //pinto datos del pedido vinculado si hay pero no permito cambiarlo ni quitar el_pedido
+            //si no hay id_pedido, entonces objPedido es {} lo que es correcto para la función 
+            //pintDatosPedidoFinded(eid_datos_pedido_finded, item_pedido, input_id_pedido = null, show_x = false);
+            
+        });
+
+
+
+
+
+    }
+
+
+    /*
+    //==================================================================================================//
+    // start - aki no hace falta . pero dejo aki el codigo como ejemplo para el futuro en otros ficheros
+    //==================================================================================================//
+    //pinto datos del pedido vinculado si hay pero no permito cambiarlo ni quitar el_pedido
+    //si no hay id_pedido, entonces objPedido es {} lo que es correcto para la función 
+    pintDatosPedidoFinded(eid_datos_pedido_finded, objPedido, input_id_pedido = null, show_x = false);
+    
+    eid_lupa_buscar_pedido.onclick = (e) => {
+        console.log('eid_lupa_buscar_pedido.onclick');
+        //buildModalBuscarPedido(input_id_pedido);//aki no hace falta. se gestiona en pedidos.
+    }
+    eid_ojo_ver_pedido.onclick = () => {
+        verPedido(input_id_pedido.value);
+    }
+    //==================================================================================================//
+    // end - aki no hace falta . pero dejo aki el codigo como ejemplo para el futuro en otros ficheros
+    //==================================================================================================//
+    */
+ 
+
+    //añado action onclick a wr_img_editar_en_ver
+    const element_wr_img_editar_en_ver = form_taquilla.querySelector('.wr_img_editar_en_ver');
+    if(element_wr_img_editar_en_ver){
+        element_wr_img_editar_en_ver.onclick = (e) => {
+            if(e.currentTarget.dataset.action == 'ver'){
+                openModal('full','Editar Taquilla actual',null,'buildTaquilla',true,'editar');//llamo editar
+            }
+            if(e.currentTarget.dataset.action == 'editar') {
+                openModal('full','Eliminar Taquilla actual',null,'buildTaquilla',true,'eliminar');//llamo eliminar
+            }
+        }
+    }
 
     //Reasigno el contenedor
     if(['ver_sm','eliminar'].includes(taquilla_action)){ 
@@ -388,7 +641,9 @@ function buildTaquilla(taquilla_action = null){
         }
     }
 
-    pintAlmacenesOptionsEnSelect(contenedor.querySelector('.sel_almacenes_select'), id_almacen_val);//relleno select de almacenes
+    //=============================================================================//
+    //end - funciones de form. 
+    //=============================================================================//
 
     eid_bl_modalFullInner.append(contenedor);
 
@@ -453,7 +708,6 @@ async function guardarTaquilla(event, modo_guardar = 'normal'){
         const codigo_taquilla = form_taquilla?.querySelector('#codigo_taquilla').value.trim();
         const codigo_apertura_old = form_taquilla?.querySelector('#codigo_apertura_old').value.trim();
         const codigo_apertura = form_taquilla?.querySelector('#codigo_apertura').value.trim();
-        const estado_taquilla = form_taquilla?.querySelector('#estado_taquilla').value.trim();
     
         let errors = [];
 
@@ -490,7 +744,6 @@ async function guardarTaquilla(event, modo_guardar = 'normal'){
             codigo_taquilla,
             codigo_apertura_old,
             codigo_apertura,
-            estado_taquilla,
         }
         console.log('objTaquillaToSend: ',objTaquillaToSend);
     
@@ -1031,6 +1284,41 @@ function pintTaquillaOne(contenedorTaquilla, objTaquillaOne, lugar_de_pintar = '
         console.warn('No hay objeto de taquilla. no lo puedo pintar');
         return;
     }
+
+    const cantidad_pedidos_en_taquilla = objTaquillaOne.arr_pedidos?.length ?? 0;// si no tiene -> asigna 0
+    let cl_wr_pedidos_in_taq = '';//por defecto
+
+    const ejemplo_wr_pedidos_in_taq = `
+        <div class="wr_pedidos_in_taq">
+            <div class="da_id_pedido">15</div>
+            <div class="da_id_pedido">22</div>
+        </div>    
+    `;
+
+    const wr_pedidos_in_taq = document.createElement('div');
+    
+
+    if(cantidad_pedidos_en_taquilla > 0){
+
+        if(cantidad_pedidos_en_taquilla == 1){
+            cl_wr_pedidos_in_taq = 'grid_max_1_columns';
+        }else if(cantidad_pedidos_en_taquilla >= 2 && cantidad_pedidos_en_taquilla <= 8){
+            cl_wr_pedidos_in_taq = 'grid_max_2_columns';
+        }else if(cantidad_pedidos_en_taquilla >= 9){
+            cl_wr_pedidos_in_taq = 'grid_max_3_columns';
+        }
+
+        wr_pedidos_in_taq.className = `wr_pedidos_in_taq ${cl_wr_pedidos_in_taq}`;
+
+        objTaquillaOne.arr_pedidos.forEach(item => {
+            const da_id_pedido = document.createElement('div');
+            da_id_pedido.className = `da_id_pedido`;
+            da_id_pedido.textContent = item.id_pedido;
+
+            // Añado al contenedor suyo
+            wr_pedidos_in_taq.append(da_id_pedido);
+        });
+    }
     
     let cl_da_comm = (objTaquillaOne.comentario) ? '' : 'd-none';//si no hay título, lo oculto 
 
@@ -1043,6 +1331,8 @@ function pintTaquillaOne(contenedorTaquilla, objTaquillaOne, lugar_de_pintar = '
         <div class="datos_taquilla datos_art">
             <div class="da_nombre">${escaparHTML(objTaquillaOne.nombre) || '(nombre no asignado)'}</div>
             <div class="da_codigo_apertura ${objTaquillaOne.codigo_apertura ? '' : 'd-none'}">${objTaquillaOne.codigo_apertura || ''}</div>
+
+            ${(cantidad_pedidos_en_taquilla > 0) ? wr_pedidos_in_taq.outerHTML : ''}
         </div>
 
         <div class="tres_puntos">
@@ -1680,6 +1970,7 @@ function pintTaquillaActiveSoloDatos(){
     // const div_da_com = d_taquilla.querySelector('.da_com');
     // const div_da_codigo_taquilla = d_taquilla.querySelector('.da_codigo_taquilla');
     const div_da_codigo_apertura = d_taquilla.querySelector('.da_codigo_apertura');
+    const div_da_id_pedido = d_taquilla.querySelector('.da_id_pedido');
 
     //nombre
     div_da_nombre.textContent = objTaquilla.nombre || '(nombre no asignado)';
@@ -1693,6 +1984,10 @@ function pintTaquillaActiveSoloDatos(){
     //codigo_apertura
     div_da_codigo_apertura.textContent = objTaquilla.codigo_apertura || '';
     div_da_codigo_apertura.classList.toggle('d-none',!objTaquilla.codigo_apertura);//muestro tenga o no el precio
+
+    //numero_pedido
+    //div_da_id_pedido.textContent = objTaquilla.id_pedido || '';
+    //div_da_id_pedido.classList.toggle('d-none',!objTaquilla.id_pedido);//muestro tenga o no el precio
 
     /*
     //comentario

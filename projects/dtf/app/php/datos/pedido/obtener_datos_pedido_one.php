@@ -81,14 +81,14 @@ $sql = "SELECT
             p.estado_pedido,
             
             p.tipo_pago,
-            p.metodo_pago,
             p.estado_pago,
 
             p.subtotal,
             p.iva_incluido,
             p.iva_total,
             p.total,
-            p.importe_pagado,
+
+            COALESCE(m.total_pagado, 0) AS total_pagado,
 
             p.comentario,
 
@@ -102,6 +102,17 @@ $sql = "SELECT
         LEFT JOIN clientes c ON c.id_cliente = p.id_cliente  
 
         LEFT JOIN taquillas t ON t.id_taquilla = p.id_taquilla
+
+        LEFT JOIN (
+            SELECT
+                id_pedido,
+                SUM(importe) AS total_pagado
+            FROM movimientos
+            WHERE tipo_movimiento = 'ingreso'
+            AND confirmado = 1
+            AND id_pedido IS NOT NULL
+            GROUP BY id_pedido
+        ) m ON m.id_pedido = p.id_pedido
         
         WHERE p.id_pedido = ?
 ";
@@ -121,63 +132,65 @@ if($row){
     //====================================================================//
     // start - Consultar las líneas del pedido
     //====================================================================//
-    $sql_items = "SELECT
-                    id_pedido_item,
-                    tipo_item,
-                    id_producto,
-                    id_bono,
-                    id_servicio,
-                    nombre,
-                    cantidad,
-                    precio,
-                    importe
-                FROM pedido_items
-                WHERE id_pedido = ?
-                ORDER BY id_pedido_item ASC
-    ";
-    $stmt_items = $conn->prepare($sql_items);
-    if (!$stmt_items) {
-        throw new Exception(
-            'Error al preparar la consulta de pedido_items: ' . $conn->error
-        );
-    }
-    $stmt_items->bind_param("i", $id_pedido);
-    $stmt_items->execute();
-    $result_items = $stmt_items->get_result();
-
-    // Preparar el array único de líneas del pedido
-    $arr_items = [];
-
-    while ($item = $result_items->fetch_assoc()) {
-
-        // Obtener el ID según el tipo de item
-        switch ($item['tipo_item']) {
-            case 'producto':
-                $id_item = $item['id_producto'];
-                break;
-
-            case 'bono':
-                $id_item = $item['id_bono'];
-                break;
-
-            case 'servicio':
-                $id_item = $item['id_servicio'];
-                break;
-
-            default:
-                continue 2;
+    if(TRUE){//hago este bloque. lo pongo asi para poder minimizar
+        $sql_items = "SELECT
+                        id_pedido_item,
+                        tipo_item,
+                        id_producto,
+                        id_bono,
+                        id_servicio,
+                        nombre,
+                        cantidad,
+                        precio,
+                        importe
+                    FROM pedido_items
+                    WHERE id_pedido = ?
+                    ORDER BY id_pedido_item ASC
+        ";
+        $stmt_items = $conn->prepare($sql_items);
+        if (!$stmt_items) {
+            throw new Exception(
+                'Error al preparar la consulta de pedido_items: ' . $conn->error
+            );
         }
+        $stmt_items->bind_param("i", $id_pedido);
+        $stmt_items->execute();
+        $result_items = $stmt_items->get_result();
 
-        $arr_items[] = [
-            'tipo_item' => $item['tipo_item'],
-            'id'            => $id_item,
-            'nombre'        => $item['nombre'],
-            'cantidad'      => (float) $item['cantidad'],
-            'precio'        => (float) $item['precio'],
-            'importe'       => (float) $item['importe']
-        ];
+        // Preparar el array único de líneas del pedido
+        $arr_items = [];
+
+        while ($item = $result_items->fetch_assoc()) {
+
+            // Obtener el ID según el tipo de item
+            switch ($item['tipo_item']) {
+                case 'producto':
+                    $id_item = $item['id_producto'];
+                    break;
+
+                case 'bono':
+                    $id_item = $item['id_bono'];
+                    break;
+
+                case 'servicio':
+                    $id_item = $item['id_servicio'];
+                    break;
+
+                default:
+                    continue 2;
+            }
+
+            $arr_items[] = [
+                'tipo_item' => $item['tipo_item'],
+                'id'            => $id_item,
+                'nombre'        => $item['nombre'],
+                'cantidad'      => (float) $item['cantidad'],
+                'precio'        => (float) $item['precio'],
+                'importe'       => (float) $item['importe']
+            ];
+        }
+        $stmt_items->close();
     }
-    $stmt_items->close();
     //====================================================================//
     // end - Consultar las líneas del pedido
     //====================================================================//
@@ -186,52 +199,54 @@ if($row){
     //====================================================================//
     // start - Consultar las líneas pagos del pedido
     //====================================================================//
-    $sql_mov = "SELECT
-                    id_movimiento,
-                    tipo_movimiento,
-                    id_concepto,
-                    id_cliente,
-                    id_pedido,
-                    fecha_movimiento,
-                    importe,
-                    metodo_pago,
-                    titulo,
-                    comentario,
-                    confirmado
-                FROM movimientos
-                WHERE id_pedido = ?
-                ORDER BY fecha_movimiento ASC
-    ";
-    $stmt_mov = $conn->prepare($sql_mov);
-    if (!$stmt_mov) {
-        throw new Exception(
-            'Error al preparar la consulta de pagos en movimientos: ' . $conn->error
-        );
+    if(TRUE){//hago este bloque. lo pongo asi para poder minimizar
+        $sql_mov = "SELECT
+                        id_movimiento,
+                        tipo_movimiento,
+                        id_concepto,
+                        id_cliente,
+                        id_pedido,
+                        fecha_movimiento,
+                        importe,
+                        metodo_pago,
+                        titulo,
+                        comentario,
+                        confirmado
+                    FROM movimientos
+                    WHERE id_pedido = ?
+                    ORDER BY fecha_movimiento ASC
+        ";
+        $stmt_mov = $conn->prepare($sql_mov);
+        if (!$stmt_mov) {
+            throw new Exception(
+                'Error al preparar la consulta de pagos en movimientos: ' . $conn->error
+            );
+        }
+        $stmt_mov->bind_param("i", $id_pedido);
+        $stmt_mov->execute();
+        $result_mov = $stmt_mov->get_result();
+
+        // Preparar el array único de líneas de movimientos de pedido
+        $arr_pagos = [];
+
+        while ($item = $result_mov->fetch_assoc()) {
+
+            $arr_pagos[] = [
+                'id_movimiento'     => $item['id_movimiento'],
+                'tipo_movimiento'   => $item['tipo_movimiento'],
+                'id_concepto'       => $item['id_concepto'],
+                'id_cliente'        => $item['id_cliente'],
+                'id_pedido'         => $item['id_pedido'],
+                'fecha_movimiento'  => $item['fecha_movimiento'],
+                'importe'           => (float) $item['importe'],
+                'metodo_pago'       => $item['metodo_pago'],
+                'titulo'            => $item['titulo'],
+                'comentario'        => $item['comentario'],
+                'confirmado'        => $item['confirmado'],
+            ];
+        }
+        $stmt_mov->close();
     }
-    $stmt_mov->bind_param("i", $id_pedido);
-    $stmt_mov->execute();
-    $result_mov = $stmt_mov->get_result();
-
-    // Preparar el array único de líneas de movimientos de pedido
-    $arr_pagos = [];
-
-    while ($item = $result_mov->fetch_assoc()) {
-
-        $arr_pagos[] = [
-            'id_movimiento'     => $item['id_movimiento'],
-            'tipo_movimiento'   => $item['tipo_movimiento'],
-            'id_concepto'       => $item['id_concepto'],
-            'id_cliente'        => $item['id_cliente'],
-            'id_pedido'         => $item['id_pedido'],
-            'fecha_movimiento'  => $item['fecha_movimiento'],
-            'importe'           => (float) $item['importe'],
-            'metodo_pago'       => $item['metodo_pago'],
-            'titulo'            => $item['titulo'],
-            'comentario'        => $item['comentario'],
-            'confirmado'        => $item['confirmado'],
-        ];
-    }
-    $stmt_mov->close();
     //====================================================================//
     // end - Consultar las líneas pagos del pedido
     //====================================================================//
@@ -265,14 +280,13 @@ if($row){
         'estado_pedido' => $row['estado_pedido'],
         
         'tipo_pago' => $row['tipo_pago'],
-        'metodo_pago' => $row['metodo_pago'],
         'estado_pago' => $row['estado_pago'],
         
         'subtotal' => $row['subtotal'],
         'iva_incluido' => $row['iva_incluido'],
         'iva_total' => $row['iva_total'],
         'total' => $row['total'],
-        'importe_pagado' => $row['importe_pagado'],
+        'total_pagado' => $row['total_pagado'],
 
         'comentario' => $row['comentario'],
 

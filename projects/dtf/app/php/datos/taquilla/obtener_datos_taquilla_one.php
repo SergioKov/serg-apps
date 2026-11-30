@@ -61,6 +61,12 @@ include($niveles_para_subir . 'includes/connect_db.php');
 $sql = "SELECT
             t.id_taquilla, 
             t.id_almacen, 
+            
+            p.id_cliente, 
+            
+            c.nombre AS cliente_nombre,
+            c.telefono AS cliente_telefono,
+
             t.nombre, 
             t.comentario, 
 
@@ -73,6 +79,16 @@ $sql = "SELECT
             t.updated_at
 
         FROM taquillas t
+
+        LEFT JOIN (
+                SELECT
+                    id_taquilla,
+                    id_cliente
+                FROM pedidos
+                WHERE is_deleted = 0
+                GROUP BY id_taquilla, id_cliente
+            ) p ON p.id_taquilla = t.id_taquilla
+        LEFT JOIN clientes c ON c.id_cliente = p.id_cliente
 
         WHERE t.id_taquilla = ?
 ";
@@ -90,12 +106,75 @@ $row = $result->fetch_assoc();
 if($row){   
     //echo_json_x($row, 'row']);
 
+
+    //====================================================================//
+    // start - Consultar las líneas de pedidos de una taquilla
+    //====================================================================//
+    if(TRUE){//hago este bloque. lo pongo asi para poder minimizar
+
+        $sql_ped = "SELECT
+                p.id_pedido,
+                p.id_taquilla,
+                p.fecha_pedido,
+                p.total,
+
+                COALESCE(m.total_pagado, 0) AS total_pagado
+
+            FROM pedidos p
+            LEFT JOIN (
+                SELECT
+                    id_pedido,
+                    SUM(importe) AS total_pagado
+                FROM movimientos
+                WHERE tipo_movimiento = 'ingreso'
+                AND confirmado = 1
+                AND id_pedido IS NOT NULL
+                GROUP BY id_pedido
+            ) m ON m.id_pedido = p.id_pedido
+
+            WHERE p.id_taquilla = ?
+                AND p.is_deleted = 0
+
+            ORDER BY p.fecha_pedido ASC
+        ";
+        $stmt_ped = $conn->prepare($sql_ped);
+        if (!$stmt_ped) {
+            throw new Exception('Error al preparar consulta de pedidos en la taquilla: ' . $conn->error);
+        }
+        $stmt_ped->bind_param("i", $id_taquilla);
+        $stmt_ped->execute();
+        $result_ped = $stmt_ped->get_result();
+
+        $arr_pedidos = [];
+
+        while ($item = $result_ped->fetch_assoc()) {
+
+            $arr_pedidos[] = [
+                'id_pedido'    => $item['id_pedido'],
+                'id_taquilla'  => $item['id_taquilla'],
+                'fecha_pedido' => $item['fecha_pedido'],
+                'total'        => (float) $item['total'],
+                'total_pagado' => (float) $item['total_pagado']
+            ];
+        }
+        $stmt_ped->close();
+    }
+    //====================================================================//
+    // end - Consultar las líneas de pedidos de una taquilla
+    //====================================================================//
+
+
+
     $data = [
         'success' => true,
 
         'id_taquilla' => $row['id_taquilla'],
         'id_almacen' => $row['id_almacen'],
-        
+        'id_cliente' => $row['id_cliente'],
+
+        'cliente_nombre' => $row['cliente_nombre'],
+        'cliente_telefono' => $row['cliente_telefono'],
+
         'nombre' => $row['nombre'],
         'comentario' => $row['comentario'],
 
@@ -106,6 +185,8 @@ if($row){
 
         'created_at' => $row['created_at'],
         'updated_at' => $row['updated_at'],
+
+        'arr_pedidos' => $arr_pedidos,
     
         'valorData' => 'hay_datos'
     ];

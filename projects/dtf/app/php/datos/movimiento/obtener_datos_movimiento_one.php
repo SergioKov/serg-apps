@@ -68,7 +68,9 @@ $sql = "SELECT
             c.telefono,
             c.codigo_cliente,
 
-            m.tipo_movimiento, 
+            m.tipo_movimiento,
+
+            con.nombre as concepto_nombre, 
 
             m.fecha_movimiento,
             m.importe,
@@ -84,6 +86,7 @@ $sql = "SELECT
         FROM movimientos m
 
         LEFT JOIN clientes c ON c.id_cliente = m.id_cliente
+        LEFT JOIN conceptos con ON con.id_concepto = m.id_concepto
 
         WHERE m.id_movimiento = ?
 ";
@@ -113,8 +116,11 @@ if($row){
         'nombre' => $row['nombre'],
         'telefono' => $row['telefono'],
         'codigo_cliente' => $row['codigo_cliente'],
-
+        
         'tipo_movimiento' => $row['tipo_movimiento'],
+        
+        //concepto
+        'concepto_nombre' => $row['concepto_nombre'],
 
         'fecha_movimiento' => $row['fecha_movimiento'],
         'importe' => $row['importe'],

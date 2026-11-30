@@ -56,7 +56,9 @@ $sql_init = "SELECT
             c.telefono,
             c.codigo_cliente,
             
-            m.tipo_movimiento, 
+            m.tipo_movimiento,
+
+            con.nombre as concepto_nombre, 
             
             m.fecha_movimiento,
             m.importe,
@@ -72,9 +74,10 @@ $sql_init = "SELECT
             FROM movimientos m
 
             LEFT JOIN clientes c ON c.id_cliente = m.id_cliente
+            LEFT JOIN conceptos con ON con.id_concepto = m.id_concepto
             
             WHERE m.is_deleted = 0
-            ORDER BY m.fecha_movimiento DESC, m.tipo_movimiento, m.metodo_pago
+            ORDER BY m.fecha_movimiento DESC, m.id_concepto, m.tipo_movimiento, m.metodo_pago, m.titulo, m.comentario
 ";
 $stmt = $conn->prepare($sql_init);
 //$stmt->bind_param();//aki no hace falta por no haber '?'; //ejemplo: $stmt->bind_param("i", $id_movimiento);
@@ -120,6 +123,9 @@ if($result->num_rows > 0){
             'codigo_cliente' => $row['codigo_cliente'],            
     
             'tipo_movimiento' => $row['tipo_movimiento'],
+
+            //concepto
+            'concepto_nombre' => $row['concepto_nombre'],
     
             'fecha_movimiento' => $row['fecha_movimiento'],
             'importe' => $row['importe'],

@@ -61,7 +61,6 @@ async function buildPedido(pedido_action = null){
     let canal_aviso_val = '';
 
     let tipo_pago_val = 'normal';//por defecto 'normal'
-    let metodo_pago_val = '';//por defecto '' que es no asignado'
     let estado_pago_val = 'pendiente';//por defecto 'pendiente'
 
     let subtotal_val = '';
@@ -74,8 +73,8 @@ async function buildPedido(pedido_action = null){
     let total_val = '';
     let total_text = '';
     
-    let importe_pagado_val = '';
-    let importe_pagado_text = '';
+    let total_pagado_val = '';
+    let total_pagado_text = '';
 
     let cantidad_pedido_items = 0;//por defecto. si los hay, se modifica
     let cantidad_pagos = 0;//por defecto. si los hay, se modifica
@@ -109,7 +108,7 @@ async function buildPedido(pedido_action = null){
             iva_incluido: 1,
             iva_total: 0,
             total: 0,
-            importe_pagado: 0,
+            total_pagado: 0,
             saldo: 0
         }
 
@@ -170,7 +169,6 @@ async function buildPedido(pedido_action = null){
         canal_aviso_val = (objPedido.canal_aviso) ? escaparHTML(objPedido.canal_aviso) : '';
 
         tipo_pago_val = (objPedido.tipo_pago) ? escaparHTML(objPedido.tipo_pago) : '';
-        metodo_pago_val = (objPedido.metodo_pago) ? escaparHTML(objPedido.metodo_pago) : '';
         estado_pago_val = (objPedido.estado_pago) ? escaparHTML(objPedido.estado_pago) : 'pendiente';
 
         subtotal_val = (objPedido.subtotal) ? escaparHTML(objPedido.subtotal) : '';
@@ -186,23 +184,20 @@ async function buildPedido(pedido_action = null){
         total_val = (objPedido.total) ? escaparHTML(objPedido.total) : '';
         total_text = (objPedido.total) ? `${total_val} €` : '--';
 
-        importe_pagado_val = (objPedido.importe_pagado) ? escaparHTML(objPedido.importe_pagado) : '';
-        importe_pagado_text = (objPedido.importe_pagado) ? `${importe_pagado_val} €` : '--';
+        total_pagado_val = (objPedido.total_pagado) ? escaparHTML(objPedido.total_pagado) : '';
+        total_pagado_text = (objPedido.total_pagado) ? `${total_pagado_val} €` : '--';
 
         if(objPedido.arr_items){
             pedido.arr_items = structuredClone(objPedido.arr_items);//aki imprescindible structuredClone() y no [...array_new]
             console.log('pedido.arr_items:', pedido.arr_items);
 
-            pedido.importe_pagado = Number(objPedido.importe_pagado) || 0;
-            pedido.saldo = Math.round((objPedido.importe_pagado - objPedido.total) * 100) / 100;
+            pedido.total_pagado = Number(objPedido.total_pagado) || 0;
+            pedido.saldo = Math.round((objPedido.total_pagado - objPedido.total) * 100) / 100;
         }
         
         if(objPedido.arr_pagos){
             pedido.arr_pagos = structuredClone(objPedido.arr_pagos);//aki imprescindible structuredClone() y no [...array_new]
             console.log('pedido.arr_pagos:', pedido.arr_pagos);
-
-            // pedido.importe_pagado = Number(objPedido.importe_pagado) || 0;
-            // pedido.saldo = Math.round((objPedido.importe_pagado - objPedido.total) * 100) / 100;
         }
 
         cantidad_pedido_items = pedido.arr_items.length;
@@ -388,8 +383,13 @@ async function buildPedido(pedido_action = null){
 
                     <div class="wr_bl_buscar_head">
                         <h5>Cliente</h5>
-                        <div id="lupa_buscar_cliente" class="wr_btn_lupa wr_btn_img">
-                            <img class="btn_img" src="./images/search_zoom_icon_white.svg">
+                        <div class="wr_lupa_ojo">
+                            <div id="lupa_buscar_cliente" class="wr_btn_lupa wr_btn_img">
+                                <img class="btn_img" src="./images/search_zoom_icon_white.svg">
+                            </div>
+                            <div id="ojo_ver_cliente" class="wr_btn_ojo wr_btn_img">
+                                <img class="btn_img" src="./images/img_ver_white_24x24.png">
+                            </div>
                         </div>
                     </div>
 
@@ -547,46 +547,7 @@ async function buildPedido(pedido_action = null){
                     </div>
                     <input id="tipo_pago" type="hidden" name="tipo_pago" value="${tipo_pago_val}"> 
                 </div>
-                <!-- /tipo_pago --> 
-
-
-                <!-- metodo_pago -->
-                <div id="wr_metodo_pago" class="wr_sel_opt_estado ${objPedido?.metodo_pago || ''}">
-                    <h5>Método de pago</h5>
-                    <select id="metodo_pago" class="sel_opt_find">
-                        <option value="">(no asignado)</option>
-                        <option value="efectivo">Efectivo</option>
-                        <option value="bizum">Bizum</option>
-                        <option value="tarjeta">Tarjeta</option>
-                        <option value="transferencia">Transferencia</option>
-                    </select>
-                </div>
-                <!-- /metodo_pago -->
-
-
-                <!-- importe_pagado -->
-                <div id="wr_importe_pagado" class="wr_importe form_group wr_input_general">
-                    <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#importe_pagado'); clearImportePagado();">
-                        <img src="images/x_white.png">
-                    </div>
-                    <input 
-                        id="importe_pagado" 
-                        type="text"
-                        inputmode="decimal"
-                        maxlength="10"
-                        name="importe_pagado" 
-                        required="" 
-                        placeholder=" " 
-                        value="${importe_pagado_val}"
-                    >
-                    <label for="importe_pagado">Importe pagado</label>
-                </div>
-                <!-- /importe_pagado -->
-                
-                
-                
-                
-                
+                <!-- /tipo_pago -->                
                 
                 
                 <!-- wr_pagos -->
@@ -607,9 +568,6 @@ async function buildPedido(pedido_action = null){
                     </div>
                 </div>
                 <!-- wr_pagos -->
-
-
-
 
 
                 <!-- estado_pago -->
@@ -637,8 +595,8 @@ async function buildPedido(pedido_action = null){
                                 <span class="sp_importe_total">-- €</span>
                             </div>
                             <div class="row_tot d_pagado">
-                                <span>Importe pagado:</span> 
-                                <span class="sp_importe_pagado">-- €</span>
+                                <span>Total pagado:</span> 
+                                <span class="sp_total_pagado">-- €</span>
                             </div>
                             <div class="row_tot d_saldo d_saldo">
                                 <span class="sp_title_saldo">Saldo:</span> 
@@ -707,13 +665,14 @@ async function buildPedido(pedido_action = null){
         </div>     
     `;
     
-    const eid_datos_cliente_finded = form_pedido.querySelector('#datos_cliente_finded');
-
+    
     //tipo_item // no se guarda en bd. solo para seleccionar concepto_venta para items_pedido
     const eid_d_tipo_item = form_pedido.querySelector('#d_tipo_item');
-
+    
     //buscar_cliente
+    const eid_datos_cliente_finded = form_pedido.querySelector('#datos_cliente_finded');
     const eid_lupa_buscar_cliente = form_pedido.querySelector('#lupa_buscar_cliente');
+    const eid_ojo_ver_cliente = form_pedido.querySelector('#ojo_ver_cliente');
     const input_id_cliente = form_pedido.querySelector('#id_cliente');
     
     //taquilla
@@ -738,18 +697,10 @@ async function buildPedido(pedido_action = null){
     
     //tipo_pago
     const eid_d_tipo_pago = form_pedido.querySelector('#d_tipo_pago');
-    
-    //metodo_pago
-    const eid_wr_metodo_pago = form_pedido.querySelector('#wr_metodo_pago');
-    const select_metodo_pago = form_pedido.querySelector('#metodo_pago');
-        
+           
     //estado_pago
     const eid_wr_estado_pago = form_pedido.querySelector('#wr_estado_pago');
     const input_estado_pago = form_pedido.querySelector('#estado_pago');
-
-    //importe_pagado
-    const eid_wr_importe_pagado = form_pedido.querySelector('#wr_importe_pagado');
-    const input_importe_pagado = form_pedido.querySelector('#importe_pagado');
     
     //pagos
     const eid_wr_pagos = form_pedido.querySelector('#wr_pagos');
@@ -757,19 +708,22 @@ async function buildPedido(pedido_action = null){
     const eid_wr_pago_plus = form_pedido.querySelector('#wr_pago_plus');
     const eid_btn_pago_plus = form_pedido.querySelector('#btn_pago_plus');
 
-    const arr_elementos_importe = [eid_wr_importe_pagado]; 
-
     //=============================================================================//
     //start - funciones de form. 
     //=============================================================================//
 
     //pinto datos del cliente vinculado si hay
-    pintDatosClienteFinded(eid_datos_cliente_finded, objCliente, input_id_cliente);//si no hay id_cliente, entonces objCliente es {} lo que es correcto para la función
+    //si no hay id_cliente, entonces objCliente es {} lo que es correcto para la función
+    pintDatosClienteFinded(eid_datos_cliente_finded, objCliente, input_id_cliente);
 
     eid_lupa_buscar_cliente.onclick = (e) => {
         console.log('eid_lupa_buscar_cliente.onclick');
         buildModalBuscarCliente(input_id_cliente);
     }
+    
+    eid_ojo_ver_cliente.onclick = () => {
+        verCliente(input_id_cliente.value);
+    }    
     
     let tipo_item_anterior_val = 'producto';//por defecto
     eid_d_tipo_item.onclick = (e) => {
@@ -897,7 +851,10 @@ async function buildPedido(pedido_action = null){
 
 
     if(cantidad_pagos){
-        pintPagosFraccionadosEnContenedor(contenedor_pagos, pedido_action);
+        pintPagosEnContenedor(contenedor_pagos, pedido_action);
+        
+        calcularPagos();
+        calcularTotal();
     }
  
 
@@ -932,19 +889,28 @@ async function buildPedido(pedido_action = null){
             eid_contenedor_taquillas_asignar.classList.add(cl_grid_almacen);
             
             objDataTaquillasByAlmacen.arr_data.forEach(objTaquilla => {
-    
+
+                let cl_mismo_cliente = (objTaquilla.id_cliente == objPedido.id_cliente) ? 'mismo_cliente' : '';
+                let cl_estado_taquilla = (objTaquilla.estado_taquilla) ? objTaquilla.estado_taquilla : '';
+
                 //div de cada taquilla de los 20 para seleccionar
-                const d_taq = document.createElement('div');
-                d_taq.className = `d_taq ${objTaquilla.estado_taquilla ? objTaquilla.estado_taquilla : ''}`; 
+                const d_taq = document.createElement('div');    
+                d_taq.className = `d_taq ${cl_mismo_cliente} ${cl_estado_taquilla}`; 
                 d_taq.dataset.id_taquilla = objTaquilla.id_taquilla; 
+                d_taq.dataset.id_cliente = objTaquilla.id_cliente; 
                 d_taq.dataset.t_nombre = objTaquilla.nombre;//es el numero de taquilla
                 d_taq.dataset.estado_taquilla = objTaquilla.estado_taquilla;
                 d_taq.dataset.codigo_apertura = objTaquilla.codigo_apertura;
                 d_taq.textContent = objTaquilla.nombre;//es el numero de taquilla
-                d_taq.onclick = () => {
-                    //alert(objTaquilla.nombre);
-                    //si no es ocupado, lo permito seleccionar
-                    if(!d_taq.classList.contains('ocupado')){
+
+                d_taq.onclick = (e) => {
+                    console.log('d_taq.onclick');
+
+                    //si la taquilla no está ocupado o si tiene 'mismo_cliente', la permito seleccionar
+                    if(
+                        !d_taq.classList.contains('ocupado') || 
+                        d_taq.classList.contains('mismo_cliente')                    
+                    ){
                         eid_contenedor_una_taquilla_asignada.innerHTML = '';//reset
 
                         const id_taquilla = d_taq.dataset.id_taquilla;
@@ -958,8 +924,15 @@ async function buildPedido(pedido_action = null){
                         input_id_taquilla.value = objTaquilla.id_taquilla;
                         //scrollIntoViewInContainer(eid_modcont_body, taq_asignada_new, true, 'top');
     
-                    }else{
-                        showToast('info', 'Taquilla ocupada', 2050, 'center');
+                    }else{//taquilla ocupada
+
+                        //si la taquilla es del mismo cliente, la permito seleccionar
+                        if(objTaquilla?.id_cliente == objPedido.id_cliente){
+                            alert('es el mismo cliente. permito asignar.');
+
+                        }else{//si es otro cliente, no le dejo seleccionar 
+                            showToast('warn', 'Taquilla ocupada', 2050, 'center');
+                        }
                     }
                 } 
     
@@ -1091,16 +1064,10 @@ async function buildPedido(pedido_action = null){
             d_prim.className = 'prim';
             d_prim.textContent = '(no asignada)';
             eid_contenedor_una_taquilla_asignada.append(d_prim);
-            
-            //importe_pagado
-            input_importe_pagado.focus();
-            input_importe_pagado.classList.add('blink_bg');
 
-        }else{
-
-            //importe_pagado
-            //input_importe_pagado.focus();
-            input_importe_pagado.classList.remove('blink_bg');
+            if(pedido.total_pagado == 0){
+                buildModalPago(pedido_action);//aki solo añadir pago nuevo
+            }
         }
     }
 
@@ -1135,31 +1102,20 @@ async function buildPedido(pedido_action = null){
     pintDivSelected('d_tipo_pago', eid_d_tipo_pago, tipo_pago_val);
 
 
-    //metodo_pago
-    select_metodo_pago.value = objPedido?.metodo_pago || '';
-    select_metodo_pago.onchange = async (e) => {
-        const metodo_pago_val = e.target.value;
-        pintContenedorEstado(eid_wr_metodo_pago, metodo_pago_val);
-        hideShowElementos(arr_elementos_importe, metodo_pago_val);
-    }
-    //al cargar el formulario
-    hideShowElementos(arr_elementos_importe, metodo_pago_val);
+    //total_pagado
+    // input_total_pagado.oninput = (e) => {
+    //     const importe_texto = e.target.value;
 
+    //     input_total_pagado.classList.remove('blink_bg');
 
-    //importe_pagado
-    input_importe_pagado.oninput = (e) => {
-        const importe_texto = e.target.value;
-
-        input_importe_pagado.classList.remove('blink_bg');
-
-        if (importe_texto.length > 10) {
-            importe_texto = importe_texto.slice(0, -1);
-            e.target.value = importe_texto;
-        }
-        // Actualizamos el valor numérico del pedido
-        pedido.importe_pagado = Math.max(0, Number(importe_texto) || 0);
-        calcularTotal();
-    }
+    //     if (importe_texto.length > 10) {
+    //         importe_texto = importe_texto.slice(0, -1);
+    //         e.target.value = importe_texto;
+    //     }
+    //     // Actualizamos el valor numérico del pedido
+    //     pedido.total_pagado = Math.max(0, Number(importe_texto) || 0);
+    //     calcularTotal();
+    // }
 
 
     //estado_pago
@@ -1200,23 +1156,23 @@ async function buildPedido(pedido_action = null){
 }
 
 function hideShowElementos(arr_elementos, valor){
-    const input_importe_pagado = document.querySelector('#form_pedido #importe_pagado');
+    const input_total_pagado = document.querySelector('#form_pedido #total_pagado');
 
     if(valor == ''){
-        //oculto importe_pagado
+        //oculto total_pagado
         displayElementos(arr_elementos, false);
 
-        if(input_importe_pagado) {
-            input_importe_pagado.value = '';//reset ya que importe no esta pagado
-            pedido.importe_pagado = 0;
+        if(input_total_pagado) {
+            input_total_pagado.value = '';//reset ya que importe no esta pagado
+            pedido.total_pagado = 0;
         }
     }else{
-        //muestro importe_pagado
+        //muestro total_pagado
         displayElementos(arr_elementos, true);
         
-        if(input_importe_pagado) {
-            input_importe_pagado?.focus();
-            input_importe_pagado.classList.add('blink_bg');
+        if(input_total_pagado) {
+            input_total_pagado?.focus();
+            input_total_pagado.classList.add('blink_bg');
         }
     }
 
@@ -1226,22 +1182,22 @@ function hideShowElementos(arr_elementos, valor){
 function checkEstadoPago(valor){
     console.log('=== function checkEstadoPago() ===');
     
-    const input_importe_pagado = document.querySelector('#form_pedido #importe_pagado');
+    const input_total_pagado = document.querySelector('#form_pedido #total_pagado');
 
-    if(input_importe_pagado){
+    if(input_total_pagado){
         if(valor === 'pendiente'){
-            input_importe_pagado.value = '';//reset ya que importe no esta pagado
-            pedido.importe_pagado = 0;
+            input_total_pagado.value = '';//reset ya que importe no esta pagado
+            pedido.total_pagado = 0;
         }
 
         if(valor === 'parcial'){
             // no reseteo el valor ya que el importe puede estár editandose. solo focus() 
-            input_importe_pagado.focus();
+            input_total_pagado.focus();
         }
     
         if(valor === 'pagado'){
             //el usuario debe introducir el importe MANUALMENTE SIEMPRE!
-            input_importe_pagado.focus();
+            input_total_pagado.focus();
         }
 
         calcularTotal();
@@ -1595,7 +1551,7 @@ function calcularTotal() {
     }
 
     //calculo informe de pago
-    pedido.saldo = Math.round((pedido.importe_pagado - pedido.total) * 100) / 100;
+    pedido.saldo = Math.round((pedido.total_pagado - pedido.total) * 100) / 100;
 
     let cl_saldo = 'color_def';//gris
     let text_informe_info = (pedido.total > 0) 
@@ -1619,7 +1575,7 @@ function calcularTotal() {
     
     //informe pago
     const sp_importe_total = document.querySelector('#contenedor_pago .sp_importe_total');
-    const sp_importe_pagado = document.querySelector('#contenedor_pago .sp_importe_pagado');
+    const sp_total_pagado = document.querySelector('#contenedor_pago .sp_total_pagado');
     const sp_saldo = document.querySelector('#contenedor_pago .sp_saldo');
     const d_saldo = document.querySelector('#contenedor_pago .d_saldo');
 
@@ -1662,9 +1618,9 @@ function calcularTotal() {
     if (sp_importe_total) {
         sp_importe_total.textContent = `${formatoImporte(pedido.total)} €`;
     }
-    //informe pago - importe_pagado
-    if (sp_importe_pagado) {
-        sp_importe_pagado.textContent = `${formatoImporte(pedido.importe_pagado)} €`;
+    //informe pago - total_pagado
+    if (sp_total_pagado) {
+        sp_total_pagado.textContent = `${formatoImporte(pedido.total_pagado)} €`;
     }
     //informe pago - saldo
     if (sp_saldo) {
@@ -1676,11 +1632,11 @@ function calcularTotal() {
     }
 
     if(eid_wr_estado_pago && eid_estado_pago_text && input_estado_pago){
-        if(pedido.total > 0 && pedido.importe_pagado >= pedido.total){
+        if(pedido.total > 0 && pedido.total_pagado >= pedido.total){
             input_estado_pago.value = 'pagado';
-            eid_estado_pago_text.textContent = (pedido.importe_pagado == pedido.total) ? 'Pagado' : 'Pagado +';
+            eid_estado_pago_text.textContent = (pedido.total_pagado == pedido.total) ? 'Pagado' : 'Pagado +';
         }else{
-            if(pedido.importe_pagado > 0 && pedido.importe_pagado < pedido.total){
+            if(pedido.total_pagado > 0 && pedido.total_pagado < pedido.total){
                 input_estado_pago.value = 'parcial';
                 eid_estado_pago_text.textContent = 'Parcial';
             }else{
@@ -1745,12 +1701,12 @@ function calcularSaldoCliente() {
 function clearImportePagado(){
     console.log('=== function clearImportePagado() ===');
 
-    const input_importe_pagado = document.querySelector('#form_pedido #importe_pagado');
-    if(input_importe_pagado){
-        input_importe_pagado.classList.remove('blink_bg');
+    const input_total_pagado = document.querySelector('#form_pedido #total_pagado');
+    if(input_total_pagado){
+        input_total_pagado.classList.remove('blink_bg');
     }
 
-    pedido.importe_pagado = 0;
+    pedido.total_pagado = 0;
     calcularTotal();
 }
 
@@ -1864,8 +1820,6 @@ async function guardarPedido(event, modo_guardar = 'normal'){
         const comentario = form_pedido?.querySelector('#comentario').value.trim();
         const estado_pedido = form_pedido?.querySelector('#estado_pedido').value.trim();
         const tipo_pago = form_pedido?.querySelector('#tipo_pago').value.trim();
-        const metodo_pago = form_pedido?.querySelector('#metodo_pago').value.trim();
-        const importe_pagado = form_pedido?.querySelector('#importe_pagado').value.trim();
         const estado_pago = form_pedido?.querySelector('#estado_pago').value.trim();
     
         let errors = [];
@@ -1900,14 +1854,13 @@ async function guardarPedido(event, modo_guardar = 'normal'){
             return;
         }
 
-        if(metodo_pago != '' && importe_pagado == ''){
+        if(estado_pago == 'entregado' && pedido.total_pagado == 0){
             let aviso_text = `
-                <p>Con el método de pago distinto a <b>(no asignado)</b> el importe pagado no puede ser vacío. Introduce el importe pagado.</p>
-                <p>Si se conoce el método de pago y no se ha pagado nada, introduce '0' (cero).</p>
-                <p>Si todavía no se conoce el método de pago selecciona <b>(no asignado)</b></p>
+                <p>Con el estado de pago <b>Entregado</b> el total pagado no puede ser 0. Introduce pagos correspondientes.</p>
+                <p>Si no se ha pagado nada todavía, el  pedido seguirá con el estado de pago <b>Pendiente</b>.</p>
             `;
-            showToast('error', aviso_text, 50, 'center', true, 'Error en el campo </b>Importe pagado</b>');
-            return;
+            showToast('error', aviso_text, 50, 'center', true, 'Atención');
+            //return;
         }
 
 
@@ -1923,15 +1876,13 @@ async function guardarPedido(event, modo_guardar = 'normal'){
             tipo_pago,
             estado_pedido,
             estado_pago,
-            metodo_pago,
 
             // Datos económicos del pedido
             subtotal: pedido.subtotal,
             iva_incluido: pedido.iva_incluido,
             iva_total: pedido.iva_total,
             total: pedido.total,
-
-            importe_pagado,
+            total_pagado: pedido.total_pagado,
 
             // Líneas del pedido
             arr_items: pedido.arr_items,
@@ -1985,8 +1936,8 @@ async function guardarPedido(event, modo_guardar = 'normal'){
                     //Actualizo d_art 
                     pintPedidoActiveSoloDatos();//en el contenedor_pedidos
 
-                    //si se ha cambiado importe_pagado, hago load de todos movimientos
-                    if(importe_pagado != objPedidoOld.importe_pagado){
+                    //si se ha cambiado total_pagado, hago load de todos movimientos
+                    if(Number(pedido?.total_pagado) != Number(objPedidoOld.total_pagado)){
                         //actualizo movimientos y obj y DOM
                         await loadClientesAll();//para actualizar su saldo
                         await loadMovimientosAll();//para actualizar movimientos
@@ -2413,10 +2364,10 @@ function pintPedidoOne(objPedidoOne, lugar_de_pintar = 'abajo'){//pintar solo un
     const subtotal_text = (objPedidoOne.subtotal) ? `${objPedidoOne.subtotal} €` : '--' ;
     const iva_total_text = (objPedidoOne.iva_total) ? `${objPedidoOne.iva_total} €` : '--' ;
     const total_text = (objPedidoOne.total) ? `${objPedidoOne.total} €` : '--' ;
-    const importe_pagado_text = (objPedidoOne.importe_pagado) ? `${objPedidoOne.importe_pagado} €` : '--' ;
+    const total_pagado_text = (objPedidoOne.total_pagado) ? `${objPedidoOne.total_pagado} €` : '--' ;
 
     let cl_iva_incluido = (objPedidoOne.iva_incluido) ? '' : 'd-none';
-    let cl_importe_pagado = (objPedidoOne.importe_pagado) ? '' : 'd-none';
+    let cl_total_pagado = (objPedidoOne.total_pagado) ? '' : 'd-none';
     let cl_wr_kvadrat = '';
     let cl_da_kvadrat = '';
     let da_kvadrat_html = '';
@@ -2449,33 +2400,37 @@ function pintPedidoOne(objPedidoOne, lugar_de_pintar = 'abajo'){//pintar solo un
     d_pedido.dataset.id_cliente = objPedidoOne.id_cliente;
     d_pedido.dataset.tipo_art = 'pedido';
     d_pedido.innerHTML = `
-        <div class="datos_pedido datos_art">
-            <div class="wr_id_nombre">
-                <div class="da_id">${objPedidoOne.id_pedido}</div>
-                <div class="da_diasem">${diaSemana_val}</div>
+        <div class="datos_art_outer">
+            <div class="datos_pedido datos_art">
+                <div class="wr_nombre_fecha">
+                    <div class="wr_id_nombre">
+                        <div class="da_id">${objPedidoOne.id_pedido}</div>
+                        <div class="da_diasem">${diaSemana_val}</div>
+                    </div>
+                    <div class="da_fechahora">
+                        <div class="da_fecha">${fecha_val}</div>
+                        <div class="da_hora">${hora_val}</div>
+                    </div>
+                </div>
+                <div class="da_nombre">${escaparHTML(objPedidoOne.nombre) || '(nombre no asignado)'} </div>
+                <div class="da_tel">${escaparHTML(objPedidoOne.telefono)}</div>
             </div>
-            <div class="da_fechahora">
-                <div class="da_fecha">${fecha_val}</div>
-                <div class="da_hora">${hora_val}</div>
-            </div>
-            <div class="da_nombre">${escaparHTML(objPedidoOne.nombre) || '(nombre no asignado)'} </div>
-            <div class="da_tel">${escaparHTML(objPedidoOne.telefono)}</div>
-        </div>
 
-        <div class="wr_datos">
-            <div class="art_cols art_col2 wr_kvadrat ${cl_wr_kvadrat}">
-                <div class="da_kvadrat ${cl_da_kvadrat}">${da_kvadrat_html}</div>
+            <div class="wr_datos">
+                <div class="art_cols art_col2 wr_kvadrat ${cl_wr_kvadrat}">
+                    <div class="da_kvadrat ${cl_da_kvadrat}">${da_kvadrat_html}</div>
+                </div>
+                <div class="art_cols art_col3 wr_bola">
+                    <div class="da_bola ${objPedidoOne.estado_pago}">€</div>
+                </div>
             </div>
-            <div class="art_cols art_col3 wr_bola">
-                <div class="da_bola ${objPedidoOne.estado_pago}">€</div>
-            </div>
-        </div>
 
-        <div class="art_cols art_col4">
-            <div class="da_subtotal ${cl_iva_incluido}">${subtotal_text}</div>
-            <div class="da_iva_total ${cl_iva_incluido}">${iva_total_text}</div>
-            <div class="da_total">${total_text}</div>
-            <div class="da_importe_pagado ${cl_importe_pagado}">${importe_pagado_text}</div>
+            <div class="art_cols art_col4">
+                <div class="da_subtotal ${cl_iva_incluido}">${subtotal_text}</div>
+                <div class="da_iva_total ${cl_iva_incluido}">${iva_total_text}</div>
+                <div class="da_total">${total_text}</div>
+                <div class="da_total_pagado ${cl_total_pagado}">${total_pagado_text}</div>
+            </div>
         </div>
 
         <div class="tres_puntos">
@@ -2900,8 +2855,8 @@ function buildBuscarPedido(){
                 <option value="3">3) Todos los campos de texto disponibles</option>
                 <option value="4">4) Todos los campos de números disponibles</option>
                 <option value="5">5) Sólo el identificador de pedido</option>
-                <option value="6">6) Sólo el nombre</option>
-                <option value="7">7) Sólo el teléfono</option>
+                <option value="6">6) Sólo el nombre del cliente</option>
+                <option value="7">7) Sólo el teléfono del cliente</option>
             </select>
 
             <div id="buscar_en_exp_ej" class="wr_btns_exp_ej">
@@ -3109,7 +3064,7 @@ function pintPedidoActiveSoloDatos(){
     const div_da_subtotal = d_pedido.querySelector('.da_subtotal');
     const div_da_iva_total = d_pedido.querySelector('.da_iva_total');
     const div_da_total = d_pedido.querySelector('.da_total');
-    const div_da_importe_pagado = d_pedido.querySelector('.da_importe_pagado');
+    const div_da_total_pagado = d_pedido.querySelector('.da_total_pagado');
 
     //datos
     const diaSemana_val = convertirToTitleCase(getDiaSemana(objPedido.fecha_pedido));
@@ -3120,7 +3075,7 @@ function pintPedidoActiveSoloDatos(){
     const subtotal_text = (objPedido.subtotal) ? `${objPedido.subtotal} €` : '--' ;
     const iva_total_text = (objPedido.iva_total) ? `${objPedido.iva_total} €` : '--' ;
     const total_text = (objPedido.total) ? `${objPedido.total} €` : '--' ;
-    const importe_pagado_text = (objPedido.importe_pagado) ? `${objPedido.importe_pagado} €` : '--' ;
+    const total_pagado_text = (objPedido.total_pagado) ? `${objPedido.total_pagado} €` : '--' ;
 
     let cl_iva_incluido = (objPedido.iva_incluido) ? '' : 'd-none';
     let cl_wr_kvadrat = '';
@@ -3185,9 +3140,9 @@ function pintPedidoActiveSoloDatos(){
     div_da_total.textContent = total_text;
     div_da_total.classList.remove('d-none');//muestro tenga o no el subtotal
 
-    //importe_pagado
-    div_da_importe_pagado.textContent = importe_pagado_text;
-    div_da_importe_pagado.classList.toggle('d-none', !objPedido.importe_pagado);
+    //total_pagado
+    div_da_total_pagado.textContent = total_pagado_text;
+    div_da_total_pagado.classList.toggle('d-none', !objPedido.total_pagado);
 
     //comentario
     //div_da_com.textContent = objPedido.comentario || '(sin comentario)';

@@ -235,8 +235,13 @@ async function buildConcepto(concepto_action = null){
 
                     <div class="wr_bl_buscar_head">
                         <h5>Concepto Padre</h5>
-                        <div id="lupa_buscar_concepto_padre" class="wr_btn_lupa wr_btn_img">
-                            <img class="btn_img" src="./images/search_zoom_icon_white.svg">
+                        <div class="wr_lupa_ojo">
+                            <div id="lupa_buscar_concepto_padre" class="wr_btn_lupa wr_btn_img">
+                                <img class="btn_img" src="./images/search_zoom_icon_white.svg">
+                            </div>
+                            <div id="ojo_ver_concepto_padre" class="wr_btn_ojo wr_btn_img">
+                                <img class="btn_img" src="./images/img_ver_white_24x24.png">
+                            </div>
                         </div>
                     </div>
 
@@ -266,13 +271,14 @@ async function buildConcepto(concepto_action = null){
     `;
 
     const eid_d_tipo_concepto = form_concepto.querySelector('#d_tipo_concepto');
-    const eid_datos_concepto_padre_finded = form_concepto.querySelector('#datos_concepto_padre_finded');
     const input_tipo_concepto = form_concepto.querySelector('#tipo_concepto');
     
     const select_tipo_uso = form_concepto.querySelector('#tipo_uso');
-
+    
     //buscar_concepto
+    const eid_datos_concepto_padre_finded = form_concepto.querySelector('#datos_concepto_padre_finded');
     const eid_lupa_buscar_concepto_padre = form_concepto.querySelector('#lupa_buscar_concepto_padre');
+    const eid_ojo_ver_concepto_padre = form_concepto.querySelector('#ojo_ver_concepto_padre');
     const input_id_concepto_padre = form_concepto.querySelector('#id_concepto_padre');
     
 
@@ -288,7 +294,10 @@ async function buildConcepto(concepto_action = null){
         console.log('eid_lupa_buscar_concepto_padre.onclick');
         buildModalBuscarConcepto(input_id_concepto_padre, input_tipo_concepto);
     }
-    
+    eid_ojo_ver_concepto_padre.onclick = () => {
+        verConcepto(input_id_concepto_padre.value);
+    }
+
 
     let tipo_concepto_anterior_val = objConcepto.tipo_concepto;//por defecto
 
@@ -900,15 +909,17 @@ function pintConceptoOne(objConceptoOne, lugar_de_pintar = 'abajo'){//pintar sol
     d_concepto.dataset.id_concepto = objConceptoOne.id_concepto;
     d_concepto.dataset.tipo_art = 'concepto';
     d_concepto.innerHTML = `
-        <div class="datos_concepto datos_art">
-            <div class="wr_id_nombre">
-                <div class="da_id">${objConceptoOne.id_concepto}</div>
-                <div class="da_nombre">${escaparHTML(objConceptoOne.nombre) || '(nombre no asignado)'}</div>
+        <div class="datos_art_outer">
+            <div class="datos_concepto datos_art">
+                <div class="wr_id_nombre">
+                    <div class="da_id">${objConceptoOne.id_concepto}</div>
+                    <div class="da_nombre">${escaparHTML(objConceptoOne.nombre) || '(nombre no asignado)'}</div>
+                </div>
+                <div class="da_com ${cl_da_comm}">${escaparHTML(objConceptoOne.comentario) || '(sin comentario)'}</div>
             </div>
-            <div class="da_com ${cl_da_comm}">${escaparHTML(objConceptoOne.comentario) || '(sin comentario)'}</div>
-        </div>
-        <div class="art_cols art_col4">
-            <div class="da_tipo_concepto ${objConceptoOne.tipo_concepto}">${escaparHTML(convertirToTitleCase(objConceptoOne.tipo_concepto))}</div>
+            <div class="art_cols art_col4">
+                <div class="da_tipo_concepto ${objConceptoOne.tipo_concepto}">${escaparHTML(convertirToTitleCase(objConceptoOne.tipo_concepto))}</div>
+            </div>
         </div>
 
         <div class="tres_puntos">
@@ -1628,7 +1639,7 @@ async function update_objFindParamsConcepto(){
 }
 
 //======================================================================================//
-async function pintDatosConceptoFinded(contenedor, obj, input_concepto){
+async function pintDatosConceptoFinded(contenedor, obj, input_concepto, show_x = true){
     console.log('=== function pintDatosConceptoFinded() ===');
     console.log('obj (del concepto): ', obj);
 
@@ -1641,6 +1652,8 @@ async function pintDatosConceptoFinded(contenedor, obj, input_concepto){
 
         //concepto
         const nombre_val = escaparHTML(obj.nombre) || '(no asignado)';
+
+        const cl_d_none_close = (show_x) ? '' : 'd_none_close';
 
         contenedor.innerHTML = `
             <div class="cl_valor">    
@@ -1657,7 +1670,7 @@ async function pintDatosConceptoFinded(contenedor, obj, input_concepto){
                         <div class="cl_campo_v">tipo</div>
                         <div class="da_tipo_concepto ${obj.tipo_concepto}">${convertirToTitleCase(obj.tipo_concepto)}</div>    
                     </div> 
-                    <div class="nc_val_x d_flex_v">
+                    <div class="nc_val_x d_flex_v ${cl_d_none_close}">
                         <div class="close">✕</div>
                     </div> 
                 </div>
@@ -1905,17 +1918,19 @@ async function findWordsConceptoSm(find_by = 'words', referencia_modal, input_co
             d_concepto.dataset.id_concepto = el.id_concepto;
             d_concepto.dataset.tipo_art = 'concepto';
             d_concepto.innerHTML = `
-                <div class="datos_concepto datos_art">
-                    <div class="wr_id_nombre">
-                        <div class="da_id">${el.id_concepto}</div>
-                        <div class="da_nombre">${escaparHTML(el.nombre)}</div>
+                <div class="datos_art_outer">
+                    <div class="datos_concepto datos_art">
+                        <div class="wr_id_nombre">
+                            <div class="da_id">${el.id_concepto}</div>
+                            <div class="da_nombre">${escaparHTML(el.nombre)}</div>
+                        </div>
+                        <div class="da_com ${(el.comentario) ? '' : 'd-none'}">
+                            ${escaparHTML(el.comentario) || '(sin comentario)'}
+                        </div>
                     </div>
-                    <div class="da_com ${(el.comentario) ? '' : 'd-none'}">
-                        ${escaparHTML(el.comentario) || '(sin comentario)'}
+                    <div class="art_cols art_col4">
+                        <div class="da_tipo_concepto ${el.tipo_concepto}">${escaparHTML(convertirToTitleCase(el.tipo_concepto))}</div>
                     </div>
-                </div>
-                <div class="art_cols art_col4">
-                    <div class="da_tipo_concepto ${el.tipo_concepto}">${escaparHTML(convertirToTitleCase(el.tipo_concepto))}</div>
                 </div>               
             `;
 

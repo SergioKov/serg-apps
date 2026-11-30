@@ -122,22 +122,22 @@ let objBuscarEnBusquedaPedido = {
     },
     buscar_en5: {
         n: 5,
-        titulo: "5) Identificador",
+        titulo: "5) Identificador pedido",
         desc_sm: "5) Sólo el identificador de pedido",
         desc_full: "Busca únicamente en el identificador del pedido (ID). No se tienen en cuenta otros campos.",
         ejemplo: "Al introducir «123», la búsqueda se realizará únicamente sobre el ID del pedido y no sobre el resto de sus datos."
     },
     buscar_en6: {
         n: 6,
-        titulo: "6) Nombre",
-        desc_sm: "6) Sólo el nombre",
+        titulo: "6) Nombre cliente",
+        desc_sm: "6) Sólo el nombre del cliente",
         desc_full: "Busca únicamente en el nombre del pedido. No se tienen en cuenta otros campos.",
         ejemplo: "Al introducir «naz rom», la búsqueda se realizará únicamente sobre el nombre del pedido, aplicando el modo de búsqueda seleccionado."
     },
     buscar_en7: {
         n: 7,
-        titulo: "7) Teléfono",
-        desc_sm: "7) Sólo el teléfono",
+        titulo: "7) Teléfono cliente",
+        desc_sm: "7) Sólo el teléfono del cliente",
         desc_full: "Busca únicamente en el teléfono del pedido. No se tienen en cuenta otros campos.",
         ejemplo: "Al introducir «612345678», la búsqueda se realizará únicamente sobre el teléfono del pedido, aplicando el modo de búsqueda seleccionado."
     },

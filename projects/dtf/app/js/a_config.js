@@ -320,7 +320,9 @@ let pedido_def = {
     subtotal: 0,
     iva_incluido: 1,
     iva_total: 0,
-    total: 0
+    total: 0,
+    total_pagado: 0,
+    saldo: 0
 };
 
 let pedido = {
@@ -330,9 +332,12 @@ let pedido = {
     iva_incluido: 1,
     iva_total: 0,
     total: 0,
-    importe_pagado: 0,
     total_pagado: 0,
     saldo: 0
+};
+
+let taquilla = {
+    arr_pedidos: []
 };
 
 let cliente = {

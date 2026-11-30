@@ -4,7 +4,7 @@ include('functions.php');
 include('includes/connect_db.php');
 include('includes/base_url.php');
 
-//debug_x("file: /php/verify_email.php");
+//debug_log_x("file: /php/verify_email.php");
 
 
 
@@ -49,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
     $stmt->bind_param("ss", $email, $token);
     $stmt->execute();
     $result = $stmt->get_result();
-    //debug_x($checkQuery_preparada, 'checkQuery_preparada');
+    //debug_log_x($checkQuery_preparada, 'checkQuery_preparada');
 
 
     if($result->num_rows === 1){

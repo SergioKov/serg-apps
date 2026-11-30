@@ -27,18 +27,7 @@ async function buildMovimiento(movimiento_action = null){
     let id_pedido_val = '';
     let id_concepto_val = '';
 
-    let tipo_movimiento_val = '';
-    
-    //objAlmacenUso = objDataAlmacenes?.arr_data?.find(almacen => almacen.id_almacen == id_almacen_uso) || {};
-
-    //cliente
-    let nombre_val = '';
-    let telefono_val = '';
-    let codigo_cliente_val = '';
-    
-    let saldo_val = '';
-    let saldo_text = '';
-    
+    let tipo_movimiento_val = '';    
     let titulo_val = '';
     let comentario_val = '';
 
@@ -61,8 +50,8 @@ async function buildMovimiento(movimiento_action = null){
     //otras vars
     let cl_id_movimiento = 'd-none';//oculto
     let cl_solo_ver = '';
-    //let cl_wr_saldo_cliente = 'd-none';//oculto por defecto. si es 'nuevo' se muestra
     let cl_d_limpiar_input = 'd-none';//oculto en 'ver' y 'eliminar' y muestro en 'editar'
+    let cl_solo_mostrar_si_hay_pedido = 'd-none';//oculto siempre y muestro si hay id_pedido
 
     let contenedor;//general. se asigna luego  
     
@@ -119,12 +108,14 @@ async function buildMovimiento(movimiento_action = null){
         }
 
         if(id_pedido_val){
+            cl_solo_mostrar_si_hay_pedido = '';//muestro
             // en vez de cojer datos del objPedido de objDataPedidos, 
             //cojo los datos del pedido directamente de la bd
             id_pedido = objMovimiento.id_pedido;
             objPedido = await getDataPedidoFromBd(id_pedido);//IMPORTANTE para cojer todos los datos necesarios
             console.log('objPedido: ', objPedido);
         }else{
+            cl_solo_mostrar_si_hay_pedido = 'd-none';//oculto
             objPedido = {};//reset. IMPORTANTE para no cojer el id_pedido seleccionado antes.
         }       
           
@@ -188,6 +179,9 @@ async function buildMovimiento(movimiento_action = null){
 
         case 'editar'://Editar Movimiento - FORMULARIO
             cl_d_limpiar_input = 'd-flex';//muestro porque es 'editar'
+            if(id_pedido_val){
+                cl_solo_ver = 'solo_ver';//coando hay pedido permito solo ver y no manejar ni cambiar datos
+            }
             break;
 
         case 'eliminar'://Eliminar Movimiento - SM => SMALL - vista
@@ -303,10 +297,7 @@ async function buildMovimiento(movimiento_action = null){
                     </div>
                     <input id="tipo_movimiento" type="hidden" name="tipo_movimiento" value="${tipo_movimiento_val}"> 
                 </div>
-                <!-- /tipo_movimiento -->
-
-
-                
+                <!-- /tipo_movimiento -->                
                 
                 
                 <!-- buscar concepto -->
@@ -314,8 +305,13 @@ async function buildMovimiento(movimiento_action = null){
 
                     <div class="wr_bl_buscar_head">
                         <h5>Concepto</h5>
-                        <div id="lupa_buscar_concepto" class="wr_btn_lupa wr_btn_img">
-                            <img class="btn_img" src="./images/search_zoom_icon_white.svg">
+                        <div class="wr_lupa_ojo">
+                            <div id="lupa_buscar_concepto" class="wr_btn_lupa wr_btn_img">
+                                <img class="btn_img" src="./images/search_zoom_icon_white.svg">
+                            </div>
+                            <div id="ojo_ver_concepto" class="wr_btn_ojo wr_btn_img">
+                                <img class="btn_img" src="./images/img_ver_white_24x24.png">
+                            </div>
                         </div>
                     </div>
 
@@ -333,8 +329,13 @@ async function buildMovimiento(movimiento_action = null){
 
                     <div class="wr_bl_buscar_head">
                         <h5>Cliente</h5>
-                        <div id="lupa_buscar_cliente" class="wr_btn_lupa wr_btn_img">
-                            <img class="btn_img" src="./images/search_zoom_icon_white.svg">
+                        <div class="wr_lupa_ojo">
+                            <div id="lupa_buscar_cliente" class="wr_btn_lupa wr_btn_img">
+                                <img class="btn_img" src="./images/search_zoom_icon_white.svg">
+                            </div>
+                            <div id="ojo_ver_cliente" class="wr_btn_ojo wr_btn_img">
+                                <img class="btn_img" src="./images/img_ver_white_24x24.png">
+                            </div>
                         </div>
                     </div>
 
@@ -347,18 +348,18 @@ async function buildMovimiento(movimiento_action = null){
                 <!-- /buscar cliente -->
 
 
-
-
-
-
-
-                <!-- buscar pedido -->
-                <div class="wr_buscar_pedido d_buscar_by_id ${cl_solo_ver}">
+                <!-- buscar pedido aki no hsce falta. se gestiona en pedidos -->
+                <div class="wr_buscar_pedido d_buscar_by_id ${cl_solo_ver} ${cl_solo_mostrar_si_hay_pedido}">
 
                     <div class="wr_bl_buscar_head">
                         <h5>Pedido</h5>
-                        <div id="lupa_buscar_pedido" class="wr_btn_lupa wr_btn_img">
-                            <img class="btn_img" src="./images/search_zoom_icon_white.svg">
+                        <div class="wr_lupa_ojo">
+                            <div id="lupa_buscar_pedido" class="wr_btn_lupa wr_btn_img d-none">
+                                <img class="btn_img" src="./images/search_zoom_icon_white.svg">
+                            </div>
+                            <div id="ojo_ver_pedido" class="wr_btn_ojo wr_btn_img">
+                                <img class="btn_img" src="./images/img_ver_white_24x24.png">
+                            </div>
                         </div>
                     </div>
 
@@ -371,10 +372,6 @@ async function buildMovimiento(movimiento_action = null){
                 <!-- /buscar pedido -->
 
 
-
-
-
-
                 <!-- fecha_movimiento -->
                 <div class="form_group wr_input_general">
                     <input type="datetime-local" id="fecha_movimiento" name="fecha_movimiento" required="" placeholder=" " value="${fecha_movimiento_val}">
@@ -384,7 +381,7 @@ async function buildMovimiento(movimiento_action = null){
 
 
                 <!-- importe -->
-                <div id="wr_importe" class="wr_importe form_group wr_input_general">
+                <div id="wr_importe" class="wr_importe form_group wr_input_general ${cl_solo_ver}">
                     <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#importe');">
                         <img src="images/x_white.png">
                     </div>
@@ -430,7 +427,7 @@ async function buildMovimiento(movimiento_action = null){
 
 
                 <!-- titulo -->
-                <div class="form_group wr_input_general">
+                <div class="form_group wr_input_general ${cl_solo_ver}">
                     <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#titulo')">
                         <img src="images/x_white.png">
                     </div>
@@ -441,7 +438,7 @@ async function buildMovimiento(movimiento_action = null){
 
 
                 <!-- comentario -->
-                <div class="form_group">
+                <div class="form_group ${cl_solo_ver}">
                     <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#comentario')">
                         <img src="images/x_white.png">
                     </div>
@@ -451,37 +448,49 @@ async function buildMovimiento(movimiento_action = null){
                 <!-- /comentario -->
 
 
-                ${ (['nuevo','editar'].includes(movimiento_action)) ? wr_btns_form.outerHTML : '' }
+                ${ (['nuevo','editar'].includes(movimiento_action) && !id_pedido_val) ? wr_btns_form.outerHTML : '' }
 
             </form>
         </div>     
     `;
     
-    const eid_datos_concepto_finded = form_movimiento.querySelector('#datos_concepto_finded');
-    const eid_datos_cliente_finded = form_movimiento.querySelector('#datos_cliente_finded');
-    const eid_datos_pedido_finded = form_movimiento.querySelector('#datos_pedido_finded');
-
+    
     //tipo_movimiento
     const eid_d_tipo_movimiento = form_movimiento.querySelector('#d_tipo_movimiento');
     const input_tipo_movimiento = form_movimiento.querySelector('#tipo_movimiento');
-
+    
     const eid_d_confirmado = form_movimiento.querySelector('#d_confirmado');
-
+    
     //buscar_concepto
+    const eid_datos_concepto_finded = form_movimiento.querySelector('#datos_concepto_finded');
     const eid_lupa_buscar_concepto = form_movimiento.querySelector('#lupa_buscar_concepto');
+    const eid_ojo_ver_concepto = form_movimiento.querySelector('#ojo_ver_concepto');
     const input_id_concepto = form_movimiento.querySelector('#id_concepto');
-
+    
     //buscar_cliente
+    const eid_datos_cliente_finded = form_movimiento.querySelector('#datos_cliente_finded');
     const eid_lupa_buscar_cliente = form_movimiento.querySelector('#lupa_buscar_cliente');
+    const eid_ojo_ver_cliente = form_movimiento.querySelector('#ojo_ver_cliente');
     const input_id_cliente = form_movimiento.querySelector('#id_cliente');
-
+    
     //buscar_pedido
+    const eid_datos_pedido_finded = form_movimiento.querySelector('#datos_pedido_finded');
     const eid_lupa_buscar_pedido = form_movimiento.querySelector('#lupa_buscar_pedido');
+    const eid_ojo_ver_pedido = form_movimiento.querySelector('#ojo_ver_pedido');
     const input_id_pedido = form_movimiento.querySelector('#id_pedido');
     
     //importe
     const eid_wr_importe = form_movimiento.querySelector('#wr_importe');
     const input_importe = form_movimiento.querySelector('#importe');
+    
+    //fecha_movimiento
+    const input_fecha_movimiento = form_movimiento.querySelector('#fecha_movimiento');
+
+    //titulo
+    const input_titulo = form_movimiento.querySelector('#titulo');
+    
+    //comentario
+    const input_comentario = form_movimiento.querySelector('#comentario');
 
     //metodo_pago
     const eid_wr_metodo_pago = form_movimiento.querySelector('#wr_metodo_pago');
@@ -499,6 +508,9 @@ async function buildMovimiento(movimiento_action = null){
         console.log('eid_lupa_buscar_concepto.onclick');
         buildModalBuscarConcepto(input_id_concepto, input_tipo_movimiento);
     }
+    eid_ojo_ver_concepto.onclick = () => {
+        verConcepto(input_id_concepto.value);
+    }
 
 
     //pinto datos del cliente vinculado si hay
@@ -509,15 +521,21 @@ async function buildMovimiento(movimiento_action = null){
         console.log('eid_lupa_buscar_cliente.onclick');
         buildModalBuscarCliente(input_id_cliente);
     }
+    eid_ojo_ver_cliente.onclick = () => {
+        verCliente(input_id_cliente.value);
+    }
 
 
-    //pinto datos del pedido vinculado si hay
+    //pinto datos del pedido vinculado si hay pero no permito cambiarlo ni quitar el_pedido
     //si no hay id_pedido, entonces objPedido es {} lo que es correcto para la función 
-    pintDatosPedidoFinded(eid_datos_pedido_finded, objPedido, input_id_pedido);
+    pintDatosPedidoFinded(eid_datos_pedido_finded, objPedido, input_id_pedido, show_x = false);
     
     eid_lupa_buscar_pedido.onclick = (e) => {
         console.log('eid_lupa_buscar_pedido.onclick');
-        buildModalBuscarPedido(input_id_pedido);
+        //buildModalBuscarPedido(input_id_pedido);//aki no hace falta. se gestiona en pedidos.
+    }
+    eid_ojo_ver_pedido.onclick = () => {
+        verPedido(input_id_pedido.value);
     }
 
 
@@ -615,7 +633,6 @@ async function buildMovimiento(movimiento_action = null){
         }
     }
 
-
     //añado action onclick a wr_img_editar_en_ver
     const element_wr_img_editar_en_ver = form_movimiento.querySelector('.wr_img_editar_en_ver');
     if(element_wr_img_editar_en_ver){
@@ -633,6 +650,34 @@ async function buildMovimiento(movimiento_action = null){
             makeInputsDisabled(contenedor, true);//deshabilito los inputs
         }
     }
+
+    if(id_pedido_val){
+        input_fecha_movimiento.disabled = true;
+        input_importe.disabled = true;
+        select_metodo_pago.disabled = true;
+        input_titulo.disabled = true;
+        input_comentario.disabled = true;
+
+        //if(movimiento_action == 'editar')
+        {
+            const d_prim_pedido = document.createElement('div');
+            d_prim_pedido.className = 'd_prim_pedido';
+            d_prim_pedido.innerHTML = `
+                <p>Este movimiento es un pago del pedido <b>${id_pedido_val}</b>.</p> 
+                <p>Los datos de este pago solo pueden modificarse desde el pedido correspondiente.</p>
+                <div id="btn_to_pedido" class="btn btn_big">Editar pedido <b>${id_pedido_val}</b></div>
+            `;
+            d_prim_pedido.onclick = (e) => {
+                if(e.target.closest('#btn_to_pedido')){
+                    showBlockName('pedidos');
+                    // closeModal(null,true);
+                    // id_pedido = id_pedido_val;
+                    openModal('full','Editar Pedido actual',null,'buildPedido',true,'editar');
+                }
+            }
+            contenedor.prepend(d_prim_pedido);
+        }
+    }    
 
     //=============================================================================//
     //end - funciones de form. 
@@ -1247,33 +1292,39 @@ function pintMovimientoOne(objMovimientoOne, lugar_de_pintar = 'abajo'){//pintar
     d_movimiento.dataset.id_cliente = objMovimientoOne.id_cliente;
     d_movimiento.dataset.tipo_art = 'movimiento';
     d_movimiento.innerHTML = `
-        <div class="datos_movimiento datos_art">
-            <div class="wr_id_nombre">
-                <div class="da_id">${objMovimientoOne.id_movimiento}</div>
-                <div class="da_diasem">${diaSemana_val}</div>
+        <div class="datos_art_outer">
+            <div class="datos_movimiento datos_art">
+                <div class="wr_id_nombre">
+                    <div class="da_id">${objMovimientoOne.id_movimiento}</div>
+                    <div class="da_diasem">${diaSemana_val}</div>
+                </div>
+                <div class="da_fechahora">
+                    <div class="da_fecha">${fecha_val}</div>
+                    <div class="da_hora">${hora_val}</div>
+                </div>
+                <div class="da_nombre ${cl_da_nombre}">${objMovimientoOne.nombre}</div>
+                <div class="da_tel ${cl_da_tel}">${objMovimientoOne.telefono}</div>
             </div>
-            <div class="da_fechahora">
-                <div class="da_fecha">${fecha_val}</div>
-                <div class="da_hora">${hora_val}</div>
+
+            <div class="wr_datos">
+                <div class="art_cols art_col1 wr_concepto">
+                    <div class="da_concepto ${objMovimientoOne.tipo_movimiento}">${objMovimientoOne.concepto_nombre}</div>
+                    <div class="da_tipo_movimiento ${objMovimientoOne.tipo_movimiento}">${escaparHTML(convertirToTitleCase(objMovimientoOne.tipo_movimiento))}</div>
+                </div>
+                <div class="art_cols art_col2 wr_kvadrat ${cl_wr_kvadrat}">
+                    <div class="da_metodo_pago">${escaparHTML(convertirToTitleCase(objMovimientoOne.metodo_pago)) || '(no asignado)'}</div>
+                    <div class="da_pedido ${objMovimientoOne.id_pedido ? '' : 'd-none'}">Pedido ${escaparHTML(objMovimientoOne.id_pedido)}</div>
+                </div>
+                <div class="art_cols art_col3 wr_bola">
+                    <div class="da_bola ${cl_da_bola}">${da_bola_html}</div>
+                </div>
+                <div class="art_cols art_col4">
+                    <div class="da_importe ${objMovimientoOne.tipo_movimiento}">${importe_text}</div>
+                </div>
             </div>
-            <div class="da_tipo_movimiento ${objMovimientoOne.tipo_movimiento}">${escaparHTML(convertirToTitleCase(objMovimientoOne.tipo_movimiento))}</div>            
-            <div class="da_nombre ${cl_da_nombre}">${objMovimientoOne.nombre}</div>
-            <div class="da_tel ${cl_da_tel}">${objMovimientoOne.telefono}</div>
         </div>
 
-        <div class="wr_datos">
-            <div class="art_cols art_col2 wr_kvadrat ${cl_wr_kvadrat}">
-                <div class="da_metodo_pago">${escaparHTML(convertirToTitleCase(objMovimientoOne.metodo_pago)) || '(no asignado)'}</div>
-                <div class="da_pedido ${objMovimientoOne.id_pedido ? '' : 'd-none'}">Pedido ${escaparHTML(objMovimientoOne.id_pedido)}</div>
-            </div>
-            <div class="art_cols art_col3 wr_bola">
-                <div class="da_bola ${cl_da_bola}">${da_bola_html}</div>
-            </div>
-        </div>
-
-        <div class="art_cols art_col4">
-            <div class="da_importe ${objMovimientoOne.tipo_movimiento}">${importe_text}</div>
-        </div>
+        
 
         <div class="tres_puntos">
             <img class="btn_img" src="./images/tres_puntos_vertical_white.svg">

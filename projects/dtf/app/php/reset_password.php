@@ -4,12 +4,12 @@ include('functions.php');
 include('includes/connect_db.php');
 include('includes/base_url.php');
 
-//debug_x('file: /php/reset_password.php');
+//debug_log_x('file: /php/reset_password.php');
 
 
 if ($_SERVER['REQUEST_METHOD'] == 'GET') {
     
-    //debug_x($_GET);
+    //debug_log_x($_GET);
     
     // Escapar el valor de $_GET['email'] para evitar inyecciones SQL
     $email = (isset($_GET['email'])) ? $conn->real_escape_string(strtolower($_GET['email'])) : '' ;
@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
     $arr_params = [$email, $token];
     $checkQuery_preparada = prepararQuery($conn, $checkQuery_prep, $arr_params);
     $result = $conn->query($checkQuery_preparada);
-    //debug_x($checkQuery_preparada, 'checkQuery_preparada');
+    //debug_log_x($checkQuery_preparada, 'checkQuery_preparada');
 
     if($result->num_rows > 0){             
         $location = "Location: " . $protocol . "://" . $host . "/song/reset_password_form.php?email=$email&token=$token";

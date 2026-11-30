@@ -1672,7 +1672,7 @@ async function update_objFindParamsCliente(){
 }
 
 //======================================================================================//
-async function pintDatosClienteFinded(contenedor, obj, input_id_cliente){
+async function pintDatosClienteFinded(contenedor, obj, input_id_cliente, show_x = true){
     console.log('=== function pintDatosClienteFinded() ===');
     console.log('obj (del cliente): ', obj);
 
@@ -1689,6 +1689,8 @@ async function pintDatosClienteFinded(contenedor, obj, input_id_cliente){
         const codigo_cliente_val = escaparHTML(obj.codigo_cliente) || '(no asignado)';
         const saldo_val = (obj.saldo) ? escaparHTML(obj.saldo) : '';
         const saldo_text = (obj.saldo) ? `${formatoImporte(saldo_val)} €` : '--';
+
+        const cl_d_none_close = (show_x) ? '' : 'd_none_close';
 
         contenedor.innerHTML = `
             <div class="cl_valor">    
@@ -1713,7 +1715,7 @@ async function pintDatosClienteFinded(contenedor, obj, input_id_cliente){
                         <div class="cl_campo_v">Saldo</div>
                         <div>${saldo_text}</div>
                     </div> 
-                    <div class="nc_val_x d_flex_v">
+                    <div class="nc_val_x d_flex_v ${cl_d_none_close}">
                         <div class="close">✕</div>
                     </div> 
                 </div>
@@ -1978,6 +1980,9 @@ async function findWordsClienteSm(find_by = 'words', referencia_modal, input_id_
                 if(eid_datos_cliente_finded){
                     pintDatosClienteFinded(eid_datos_cliente_finded, objCliente, input_id_cliente);
 
+                    const contenedor_taquillas_asignar = document.querySelector('#form_pedido #contenedor_taquillas_asignar');
+                    actualizarMismoClienteEnTaquillas(contenedor_taquillas_asignar, id_cliente);
+
                     eid_regs_finded_cliente_sm.classList.add('d-none');
                     
                     console.log('div clicked. cierro modal2');
@@ -1986,9 +1991,7 @@ async function findWordsClienteSm(find_by = 'words', referencia_modal, input_id_
             }
 
             eid_regs_finded_cliente_sm.querySelector('.wr_block_find_body').append(d_cliente);
-        });
-
-        
+        });       
         
     }
 
@@ -1996,4 +1999,23 @@ async function findWordsClienteSm(find_by = 'words', referencia_modal, input_id_
 
     console.timeEnd('time_findWordsClienteSm');
 }
+
+function actualizarMismoClienteEnTaquillas(contenedor, id_cliente){
+    console.log('=== function actualizarMismoClienteEnTaquillas() ===');
+    
+    if(!contenedor){
+        return;
+    }
+
+    contenedor.querySelectorAll('.d_taq').forEach(d_taq => {
+        console.log('d_taq:', d_taq);
+
+        if(d_taq.dataset.id_cliente == id_cliente){
+            d_taq.classList.add('mismo_cliente');
+        }else{
+            d_taq.classList.remove('mismo_cliente');
+        }
+    });
+}
+
 

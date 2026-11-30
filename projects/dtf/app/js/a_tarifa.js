@@ -887,21 +887,23 @@ function pintTarifaOne(objTarifaOne, lugar_de_pintar = 'abajo'){//pintar solo un
     d_tarifa.dataset.id_tarifa = objTarifaOne.id_tarifa;
     d_tarifa.dataset.tipo_art = 'tarifa';
     d_tarifa.innerHTML = `
-        <div class="datos_tarifa datos_art">
-            <div class="wr_id_nombre">
-                <div class="da_id">${objTarifaOne.id_tarifa}</div>
-                <div class="da_nombre">${escaparHTML(objTarifaOne.nombre) || '(nombre no asignado)'}</div>
+        <div class="datos_art_outer">
+            <div class="datos_tarifa datos_art">
+                <div class="wr_id_nombre">
+                    <div class="da_id">${objTarifaOne.id_tarifa}</div>
+                    <div class="da_nombre">${escaparHTML(objTarifaOne.nombre) || '(nombre no asignado)'}</div>
+                </div>
+                <div class="da_com ${cl_da_comm}">${escaparHTML(objTarifaOne.descripcion) || '(sin descripcion)'}</div>
             </div>
-            <div class="da_com ${cl_da_comm}">${escaparHTML(objTarifaOne.descripcion) || '(sin descripcion)'}</div>
-        </div>
+                    
+            <div class="art_cols art_col3">
+                <div class="da_cantidad_desde_hasta">${cantidad_desde_hasta_text}</div>
+            </div>
 
-        <div class="art_cols art_col3">
-            <div class="da_cantidad_desde_hasta">${cantidad_desde_hasta_text}</div>
-        </div>
-
-        <div class="art_cols art_col4">
-            <div class="da_precio">${precio_text}</div>
-        </div>
+            <div class="art_cols art_col4">
+                <div class="da_precio">${precio_text}</div>
+            </div>
+        </div>        
 
         <div class="tres_puntos">
             <img class="btn_img" src="./images/tres_puntos_vertical_white.svg">

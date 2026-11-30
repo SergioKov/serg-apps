@@ -212,9 +212,10 @@ function convertirFecha(fechaStr, formato, separador = '/', validar_partes_fecha
 
 function limpiarInput(selectorInput){
     const input = document.querySelector(selectorInput);
-    if(input){
+    if(input && !input.disabled){
         input.value = '';
         input.focus();
+        input.classList?.remove('blink_bg');
     }
 }
 
@@ -472,7 +473,7 @@ function normalizeSearchText(text) {
         .replace(/(\p{L})'(\p{L})/gu, '$1§§§$2')
 
         // 6) eliminar puntuación y símbolos
-        .replace(/[^\p{L}\p{N}§ ]+/gu, ' ')
+        .replace(/[^\p{L}\p{N}§ \-]+/gu, ' ')//añado guión '-'
 
         // 7) restaurar apóstrofe
         .replace(/§§§/g, "'")

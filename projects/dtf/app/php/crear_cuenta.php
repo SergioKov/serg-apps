@@ -121,8 +121,8 @@ if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
 // $checkQuery_preparada = prepararQuery($conn, $checkQuery_prep, $arr_params);
 // $result = $conn->query($checkQuery_preparada);
 // $result_num_rows = $result->num_rows;
-//debug_x($checkQuery_init);
-//debug_x($checkQuery_preparada);
+//debug_log_x($checkQuery_init);
+//debug_log_x($checkQuery_preparada);
 
 
 //new
@@ -201,8 +201,8 @@ if($resultado->num_rows > 0) {
     // $arr_params = [$username, $password, $hashedPassword, $email, $created_at];
     // $insertQuery_preparada = prepararQuery($conn, $insertQuery_prep, $arr_params);
     // $result_in = $conn->query($insertQuery_preparada);
-    //debug_x($insertQuery_init);
-    //debug_x($insertQuery_preparada);    
+    //debug_log_x($insertQuery_init);
+    //debug_log_x($insertQuery_preparada);    
 
 
     $insertQuery_prep = "INSERT INTO users 

@@ -214,8 +214,8 @@
 }
 
 
-/* Mobilka hasta width 600px */
-@media screen and (min-width: 1px) and (max-width: 600px) {
+/* Mobilka hasta width 500px */
+@media screen and (min-width: 1px) and (max-width: 500px) { /* antes 600px */
     .d_art_row {
         gap: 10px;
         align-items: flex-start;
@@ -224,10 +224,30 @@
         flex-direction: column;
         align-items: flex-end;
     }
+
+    .wr_nombre_fecha {
+        flex-direction: column;
+    }
     
     #contenedor_tipos {
         height: 210px;
     }
+
+    .wr_pedidos_in_taq {
+        grid-template-columns: repeat(1, 1fr);
+    }
+    .art_cols {
+        margin-right: 0;
+    }
+
+}
+
+/* Mobilka desde width 501px */
+@media screen and (min-width: 501px){
+    .art_cols {
+        margin-right: 10px;
+    }
+
 }
 
 
@@ -257,6 +277,12 @@
 
     .d_art {
         gap: 15px;
+    }
+
+    form input[type="datetime-local"],
+    form .wr_importe
+    {
+        max-width: 100%;
     }
 
 }
@@ -295,4 +321,22 @@
 /* mobilka XL - 3 */
 @media screen and (min-width: 641px) and (max-width: 767px) {
     
+}
+
+
+/* mobilka muy pequeña */
+@media screen and (min-width: 1px) and (max-width: 300px) {
+
+    .datos_art_outer {
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+    }
+
+    .art_cols,
+    .wr_datos
+    {
+        align-items: flex-start;
+    }
+
 }

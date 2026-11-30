@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     // $arr_params = [$email];
     // $sql_preparada = prepararQuery($conn, $sql_prep, $arr_params);
     // $result = $conn->query($sql_preparada);
-    // //debug_x($sql_preparada, 'sql_preparada');
+    // //debug_log_x($sql_preparada, 'sql_preparada');
 
 
 

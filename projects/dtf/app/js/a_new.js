@@ -1,6 +1,6 @@
 
 //======================================================================================//
-async function pintDatosPedidoFinded(contenedor, obj, input_id_pedido){
+async function pintDatosPedidoFinded(contenedor, obj, input_id_pedido, show_x = true){
     console.log('=== function pintDatosPedidoFinded() ===');
     console.log('obj (del pedido): ', obj);
 
@@ -22,10 +22,11 @@ async function pintDatosPedidoFinded(contenedor, obj, input_id_pedido){
         const total_val = (obj.total) ? escaparHTML(obj.total) : '';
         const total_text = (obj.total) ? `${formatoImporte(total_val)} €` : '--';
         
-        const importe_pagado_val = (obj.importe_pagado) ? escaparHTML(obj.importe_pagado) : '';
-        const importe_pagado_text = (obj.importe_pagado) ? `${formatoImporte(importe_pagado_val)} €` : '--';
+        const total_pagado_val = (obj.total_pagado) ? escaparHTML(obj.total_pagado) : '';
+        const total_pagado_text = (obj.total_pagado) ? `${formatoImporte(total_pagado_val)} €` : '--';
 
-        const cl_da_importe_pagado = (importe_pagado_val > 0) ? 'da_importe_pagado' : '';
+        const cl_da_total_pagado = (total_pagado_val > 0) ? 'da_total_pagado' : '';
+        const cl_d_none_close = (show_x) ? '' : 'd_none_close';
 
         contenedor.innerHTML = `
             <div class="cl_valor">    
@@ -52,9 +53,9 @@ async function pintDatosPedidoFinded(contenedor, obj, input_id_pedido){
                     </div>
                     <div class="nc_val d_flex_v w_100">
                         <div class="cl_campo_v">pagado</div>
-                        <div class="${cl_da_importe_pagado}">${importe_pagado_text}</div>
+                        <div class="${cl_da_total_pagado}">${total_pagado_text}</div>
                     </div> 
-                    <div class="nc_val_x d_flex_v">
+                    <div class="nc_val_x d_flex_v ${cl_d_none_close}">
                         <div class="close">✕</div>
                     </div> 
                 </div>
@@ -280,11 +281,11 @@ async function findWordsPedidoSm(find_by = 'words', referencia_modal, input_id_p
             const total_val = (el.total) ? escaparHTML(el.total) : '';
             const total_text = (el.total) ? `${formatoImporte(total_val)} €` : '--';
             
-            const importe_pagado_val = (el.importe_pagado) ? escaparHTML(el.importe_pagado) : '';
-            const importe_pagado_text = (el.importe_pagado) ? `${formatoImporte(importe_pagado_val)} €` : '--';
+            const total_pagado_val = (el.total_pagado) ? escaparHTML(el.total_pagado) : '';
+            const total_pagado_text = (el.total_pagado) ? `${formatoImporte(total_pagado_val)} €` : '--';
     
-            const cl_d_importe_pagado = (importe_pagado_val > 0) ? '' : 'd-none';
-            const cl_da_importe_pagado = (importe_pagado_val > 0) ? 'da_importe_pagado' : '';
+            const cl_d_total_pagado = (total_pagado_val > 0) ? '' : 'd-none';
+            const cl_da_total_pagado = (total_pagado_val > 0) ? 'da_total_pagado' : '';
 
             
             const d_pedido = document.createElement('div');
@@ -292,31 +293,33 @@ async function findWordsPedidoSm(find_by = 'words', referencia_modal, input_id_p
             d_pedido.dataset.id_pedido = el.id_pedido;
             d_pedido.dataset.tipo_art = 'pedido';
             d_pedido.innerHTML = `
-                <div class="datos_pedido datos_art">
-                    <div class="wr_id_nombre">
-                        <div class="da_nombre">Pedido:</div>
-                        <div class="da_id">${el.id_pedido}</div>
-                        <div class="da_nombre">${diaSemana_val}</div>
-                        <div class="da_nombre">${fecha_val}</div>
-                        <div class="da_nombre">${hora_val}</div>
-                    </div>
-                    <div class="wr_id_nombre">                    
-                        <div class="da_nombre">Cliente:</div>
-                        <div class="da_id">${el.id_cliente}</div>
-                        <div class="da_tel">${el.nombre}</div>
-                    </div>
-                    <div class="bl_totales">
-                        <div class="bl_totales_inner">
-                            <div class="row_tot d_total">
-                                <span>Total:</span> 
-                                <span class="sp_total">${total_text}</span>
-                            </div>
-                            <div class="row_tot d_importe_pagado ${cl_d_importe_pagado}">
-                                <span>Importe pagado:</span> 
-                                <span class="${cl_da_importe_pagado}">${importe_pagado_text}</span>
+                <div class="datos_art_outer">
+                    <div class="fwp datos_pedido datos_art">
+                        <div class="wr_id_nombre">
+                            <div class="da_nombre">Pedido:</div>
+                            <div class="da_id">${el.id_pedido}</div>
+                            <div class="da_nombre">${diaSemana_val}</div>
+                            <div class="da_nombre">${fecha_val}</div>
+                            <div class="da_nombre">${hora_val}</div>
+                        </div>
+                        <div class="wr_id_nombre">
+                            <div class="da_nombre">Cliente:</div>
+                            <div class="da_id">${el.id_cliente}</div>
+                            <div class="da_tel">${el.nombre}</div>
+                        </div>
+                        <div class="bl_totales">
+                            <div class="bl_totales_inner">
+                                <div class="row_tot d_total">
+                                    <span>Total:</span> 
+                                    <span class="sp_total">${total_text}</span>
+                                </div>
+                                <div class="row_tot d_total_pagado ${cl_d_total_pagado}">
+                                    <span>Total pagado:</span> 
+                                    <span class="${cl_da_total_pagado}">${total_pagado_text}</span>
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    </div>               
                 </div>               
             `;
 
@@ -370,15 +373,6 @@ async function findWordsPedidoSm(find_by = 'words', referencia_modal, input_id_p
 
 
 
-
-
-
-
-
-
-
-
-
 async function buildModalPago(pedido_action, id_movimiento = null, index_item = null) {
     console.log('=== function buildModalPago() ===');
 
@@ -391,6 +385,7 @@ async function buildModalPago(pedido_action, id_movimiento = null, index_item = 
     // }
     
     let titulo_head = '';    
+    let btn_add_nombre = '';    
     const contenido = document.createElement('div');
     contenido.className = 'zzz_new';//luego mirar si lo cambio
 
@@ -410,6 +405,7 @@ async function buildModalPago(pedido_action, id_movimiento = null, index_item = 
         
         titulo_head = 'Crear Pago';
         titulo_pago_html = `<span>Pago (movimiento): <b>NUEVO</b></span>`;
+        btn_add_nombre = 'Añadir Pago';
 
         // Formato YYYY-MM-DD que necesita <input type="date">
         //const fechahora_hoy = new Date().toISOString().split("T")[0];
@@ -420,7 +416,7 @@ async function buildModalPago(pedido_action, id_movimiento = null, index_item = 
     }else{// editar pago
 
         titulo_head = 'Editar Pago';
-        //titulo_pago_html = `<span>Pago (movimiento): <b>${id_movimiento}</b></span>`;
+        btn_add_nombre = 'Editar Pago';
         
         //si hay index_item -> cojo datos de pedido.arr_pagos[]
         pago_item = pedido.arr_pagos[index_item];
@@ -439,7 +435,6 @@ async function buildModalPago(pedido_action, id_movimiento = null, index_item = 
             return;
         }
     }
-
 
 
     //clases css
@@ -469,7 +464,7 @@ async function buildModalPago(pedido_action, id_movimiento = null, index_item = 
                     <input type="datetime-local" id="fecha_movimiento" name="fecha_movimiento" required="" placeholder=" " value="${fecha_movimiento_val}">
                     <label for="fecha_movimiento">Fecha de movimiento</label>
                 </div>
-                <!-- /fecha_movimiento -->                  
+                <!-- /fecha_movimiento -->
 
 
                 <!-- importe -->
@@ -530,7 +525,7 @@ async function buildModalPago(pedido_action, id_movimiento = null, index_item = 
 
                 <div class="wr_btns_form">
                     <button id="" class="btn btn_big" type="reset">Limpiar</button>
-                    <button id="btn_addPago" class="btn btn_big">Añadir</button>
+                    <button id="btn_addPago" class="btn btn_big">${btn_add_nombre}</button>
                 </div>
         
         </form>
@@ -539,7 +534,7 @@ async function buildModalPago(pedido_action, id_movimiento = null, index_item = 
             <!-- aki divs de pedidos encontrados -->
         </div>
     `;
-
+    
     //importe
     const eid_wr_importe = contenido.querySelector('#wr_importe');
     const input_importe = contenido.querySelector('#importe');
@@ -559,11 +554,7 @@ async function buildModalPago(pedido_action, id_movimiento = null, index_item = 
             importe_texto = importe_texto.slice(0, -1);
             e.target.value = importe_texto;
         }
-        // Actualizamos el valor numérico del pedido
-        //pedido.importe = Math.max(0, Number(importe_texto) || 0);
-        //calcularTotal();
     }
-
 
     //metodo_pago
     select_metodo_pago.value = pago_item?.metodo_pago || '';//al cargar formulario
@@ -571,7 +562,15 @@ async function buildModalPago(pedido_action, id_movimiento = null, index_item = 
         const metodo_pago_val = e.target.value;
         pintContenedorEstado(eid_wr_metodo_pago, metodo_pago_val);
         //hideShowElementos(arr_elementos_importe, metodo_pago_val);
+
+        input_importe.classList.remove('blink_bg');
+
+        if(metodo_pago_val == 'efectivo' && input_importe.value == ''){
+            input_importe.focus();
+            input_importe.classList.add('blink_bg');
+        }
     }
+
 
     const btn_addPago = contenido.querySelector('#btn_addPago');
     btn_addPago.onclick = async (e) => {
@@ -611,25 +610,63 @@ function addPago(e, contenido, referencia_modal, pedido_action, id_movimiento = 
         e.preventDefault();
     }
 
+    const select_estado_pedido = document.querySelector('#form_pedido #estado_pedido');
+    const estado_pedido = select_estado_pedido?.value;
+
     const form_pago = contenido.querySelector('.form_pago');
     
     const fecha_movimiento = form_pago?.querySelector('#fecha_movimiento').value.trim();
-    const importe = form_pago?.querySelector('#importe').value.trim();
+    const input_importe = form_pago?.querySelector('#importe');
+    const importe = input_importe.value.trim();
     const metodo_pago = form_pago?.querySelector('#metodo_pago').value.trim();
     const titulo = form_pago?.querySelector('#titulo').value.trim();
     const comentario = form_pago?.querySelector('#comentario').value.trim();
 
     let errors = [];
 
+    if(estado_pedido && estado_pedido == 'entregado'){
+        if( metodo_pago == 'efectivo' && 
+            importe == '' && 
+            pedido.total_pagado == 0 && 
+            pedido.arr_pagos.length == 0
+        ){
+            input_importe.classList.add('blink_bg');
+            const aviso_text = `
+                <p>Como el estado de pedido es <b>Entregado</b> y metodo de pago es <b>Efectivo</b> el importe no puede ser vacío.</p> 
+                <p>Por favor, rellena el campo correspondiente.</p>
+                <p>Si el cliente no ha pagado nada, introduce <b>0</b> (cero).</p>
+            `;        
+            showToast('warn', aviso_text, 50, 'center', true, 'Error en los campos introducidos');
+            return;
+        }
+    }    
+
     if(fecha_movimiento == ''){
         errors.push('Fecha');
     }
-    if(importe == '' || importe == 0){
-        errors.push('Importe');
+
+    if(metodo_pago == 'efectivo'){
+        
+        if (importe == '') {
+            if (pedido.total_pagado == 0 && pedido.arr_pagos.length == 0) {
+                errors.push('Importe (puedes intriducir <b>0</b> (cero))');
+            }else{
+                errors.push(`
+                    Importe. <br><br>
+                    No puedes intriducir <b>0</b> (cero) ya que existen otros pagós de este pedido y sólo un pago con el método de pago <b>Efectivo</b> puede tener importe <b>0.00 €</b>.
+                `);
+            }
+        }
+    }else{//tarjeta, bizum, transferencia
+        if(importe == '' || importe == 0){
+            errors.push(`Importe. Con el método de pago seleccionado <b>${convertirToTitleCase(metodo_pago)}</b> no puedes introducir <b>0</b> (cero).`);
+        }
     }
+
     if(metodo_pago == ''){
         errors.push('Método de pago');
     }
+
    
     if(errors.length > 0){
         
@@ -682,37 +719,32 @@ function addPago(e, contenido, referencia_modal, pedido_action, id_movimiento = 
     }        
     console.log('pedido.arr_pagos: ',pedido.arr_pagos);
 
-    calcularPagosFraccionados();
+    calcularPagos();
+    calcularTotal();
 
     const contenedor_pagos = document.querySelector('#form_pedido #contenedor_pagos');
 
-    pintPagosFraccionadosEnContenedor(contenedor_pagos, pedido_action);   
+    pintPagosEnContenedor(contenedor_pagos, pedido_action);   
 
     //cierro modal
     referencia_modal.cerrarModal2();
 }
 
 
-function calcularPagosFraccionados(){
-    console.log('=== function calcularPagosFraccionados() ===');
+function calcularPagos(){
+    console.log('=== function calcularPagos() ===');
 
     // Sumar los importes de pagos de pedido
-    const total_pagos = pedido.arr_pagos.reduce(
+    const suma_pagos = pedido.arr_pagos.reduce(
         (total, item) => total + (parseFloat(item.importe) || 0),
         0
     );
 
-    pedido.total_pagos = total_pagos;
-    pedido.importe_pagado = total_pagos;
-
-    const input_importe_pagado = document.querySelector('#form_pedido #importe_pagado');
-    if(input_importe_pagado){
-        input_importe_pagado.value = total_pagos;
-    }
+    pedido.total_pagado = suma_pagos;
 
     const sp_total_pf = document.querySelector('#form_pedido #sp_total_pf');
     if(sp_total_pf){
-        sp_total_pf.textContent = `${formatoImporte(pedido.total_pagos)} €`;
+        sp_total_pf.textContent = `${formatoImporte(pedido.total_pagado)} €`;
     }
 
     calcularTotal();
@@ -721,8 +753,8 @@ function calcularPagosFraccionados(){
 }
 
 
-function pintPagosFraccionadosEnContenedor(contenedor, pedido_action){
-    console.log('=== function pintPagosFraccionadosEnContenedor() === ');
+function pintPagosEnContenedor(contenedor, pedido_action){
+    console.log('=== function pintPagosEnContenedor() === ');
 
     if(!contenedor){
         let aviso_text = `<p>No has selecionado contenedor para pagos.`;
@@ -796,8 +828,11 @@ function pintPagosFraccionadosEnContenedor(contenedor, pedido_action){
 
                 pedido.arr_pagos.splice(index_item, 1);//elimino del array
                 div_pago.remove();//elimino delDOM
-                
-                calcularPagosFraccionados();
+
+                //construyo todos los div_pago's
+                pintPagosEnContenedor(contenedor, pedido_action);
+
+                calcularPagos();
                 calcularTotal();
 
                 // Mostrar mensaje si la lista queda vacía
@@ -816,13 +851,7 @@ function pintPagosFraccionadosEnContenedor(contenedor, pedido_action){
             } else {//editar
                 console.log('voy a editar...');
 
-                const id_movimiento = pago_clicked.dataset.id_movimiento || null;//si es vacio => null
                 const index_item = Number(pago_clicked.dataset.index_item);//siempre existe
-
-                // if(id_movimiento){//es pago que tiene id_movimiento, es de bd
-                //     buildModalPago(pedido_action, id_movimiento, null);//aki editar pago
-                // }else{//es pago añadido pero sin guardar. tiene index_item
-                // }
 
                 //siempre existe index_item
                 buildModalPago(pedido_action, null, index_item);
@@ -838,10 +867,40 @@ function pintPagosFraccionadosEnContenedor(contenedor, pedido_action){
     d_total_pf.className = 'd_total_pf row_tot';
     d_total_pf.innerHTML = `
         <span>Total pagado:</span> 
-        <span id="sp_total_pf" class="sp_importe">${formatoImporte(pedido.total_pagos)} €</span>
+        <span id="sp_total_pf" class="sp_importe">${formatoImporte(pedido.total_pagado)} €</span>
     `;
 
     //añado al DOM
-    contenedor_inner.append(d_total_pf);
+    contenedor_inner.append(d_total_pf);    
 }
 
+
+function verConcepto(id_valor){
+    if(!id_valor) return;
+
+    id_concepto = id_valor;
+
+    showBlockName('conceptos');
+    pintConceptoActive();
+    openModal('full','Ver Concepto actual',null,'buildConcepto',true,'ver');
+}
+
+function verCliente(id_valor){
+    if(!id_valor) return;
+
+    id_cliente = id_valor;
+
+    showBlockName('clientes');
+    pintClienteActive();
+    openModal('full','Ver Cliente actual',null,'buildCliente',true,'ver');
+}
+
+function verPedido(id_valor){
+    if(!id_valor) return;
+
+    id_pedido = id_valor;
+
+    showBlockName('pedidos');
+    pintPedidoActive();
+    openModal('full','Ver Pedido actual',null,'buildPedido',true,'ver');
+}

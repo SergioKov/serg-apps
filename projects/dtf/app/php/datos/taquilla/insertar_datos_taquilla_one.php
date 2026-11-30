@@ -118,7 +118,6 @@ if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
     $codigo_taquilla = ($datos['codigo_taquilla'] === '') ? null : $datos['codigo_taquilla'];//si viene vacio => null
     $codigo_apertura_old = ($datos['codigo_apertura_old'] === '') ? null : $datos['codigo_apertura_old'];//si viene vacio => null
     $codigo_apertura = ($datos['codigo_apertura'] === '') ? null : $datos['codigo_apertura'];//si viene vacio => null
-    $estado_taquilla = ($datos['estado_taquilla'] === '') ? null : $datos['estado_taquilla'];//si viene vacio => null
     
     //variables de busqueda
     $taquilla_search = normalizeSearchText($nombre ?? '');
@@ -149,7 +148,7 @@ if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
     $stmt->bind_param("i", $id_taquilla);
     $stmt->execute();
     $result = $stmt->get_result();
-    //debug_x($sql_preparada, 'sql_preparada');
+    //debug_log_x($sql_preparada, 'sql_preparada');
 
     if($result->num_rows > 0){
         $row = $result->fetch_assoc();
@@ -188,7 +187,6 @@ if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
                         codigo_taquilla,                        
                         codigo_apertura_old,
                         codigo_apertura,
-                        estado_taquilla,
                     
                         created_at
                     )        
@@ -198,7 +196,7 @@ if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
                     
                         ?, ?, ?,
                         
-                        ?, ?, ?, ?,
+                        ?, ?, ?,
                     
                         NOW()
                     )
@@ -213,7 +211,6 @@ if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
                         codigo_taquilla = VALUES(codigo_taquilla),
                         codigo_apertura_old = VALUES(codigo_apertura_old),
                         codigo_apertura = VALUES(codigo_apertura),
-                        estado_taquilla = VALUES(estado_taquilla),
                     
                         updated_at = NOW()
     ";
@@ -229,7 +226,7 @@ if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
     $comentario = str_replace(["\r\n", "\r"], "\n", $comentario);
 
     $stmt->bind_param(
-        "iisssisss",
+        "iisssiss",
     
         $id_taquilla_upsert,
         $id_almacen,
@@ -240,8 +237,7 @@ if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
     
         $codigo_taquilla,
         $codigo_apertura_old,
-        $codigo_apertura,
-        $estado_taquilla
+        $codigo_apertura
     );
     $result2 = $stmt->execute();
     $id_taquilla_insertado = $conn->insert_id;//importante! si se inserta tendrá id de insert, lo guardo en esta variable ya que con otras consultas (si hay) $conn->insert_id se modifica y no es el valor correcto para mi!!!

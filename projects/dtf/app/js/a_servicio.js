@@ -765,16 +765,18 @@ function pintServicioOne(objServicioOne, lugar_de_pintar = 'abajo'){//pintar sol
     d_servicio.dataset.id_servicio = objServicioOne.id_servicio;
     d_servicio.dataset.tipo_art = 'servicio';
     d_servicio.innerHTML = `
-        <div class="datos_servicio datos_art">
-            <div class="wr_id_nombre">
-                <div class="da_id">${objServicioOne.id_servicio}</div>
-                <div class="da_nombre">${escaparHTML(objServicioOne.nombre) || '(nombre no asignado)'}</div>
-            </div>        
-            <div class="da_com ${cl_da_comm}">${escaparHTML(objServicioOne.descripcion) || '(sin descripcion)'}</div>
-        </div>
-        
-        <div class="art_cols art_col4">
-            <div class="da_precio">${precio_text}</div>
+        <div class="datos_art_outer">
+            <div class="datos_servicio datos_art">
+                <div class="wr_id_nombre">
+                    <div class="da_id">${objServicioOne.id_servicio}</div>
+                    <div class="da_nombre">${escaparHTML(objServicioOne.nombre) || '(nombre no asignado)'}</div>
+                </div>        
+                <div class="da_com ${cl_da_comm}">${escaparHTML(objServicioOne.descripcion) || '(sin descripcion)'}</div>
+            </div>
+            
+            <div class="art_cols art_col4">
+                <div class="da_precio">${precio_text}</div>
+            </div>
         </div>
 
         <div class="tres_puntos">

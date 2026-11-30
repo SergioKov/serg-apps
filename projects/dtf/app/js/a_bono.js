@@ -904,20 +904,22 @@ function pintBonoOne(objBonoOne, lugar_de_pintar = 'abajo'){//pintar solo un div
     d_bono.dataset.id_bono = objBonoOne.id_bono;
     d_bono.dataset.tipo_art = 'bono';
     d_bono.innerHTML = `
-        <div class="datos_bono datos_art">
-            <div class="wr_id_nombre">
-                <div class="da_id">${objBonoOne.id_bono}</div>
-                <div class="da_nombre">${escaparHTML(objBonoOne.nombre) || '(nombre no asignado)'}</div>
+        <div class="datos_art_outer">
+            <div class="datos_bono datos_art">
+                <div class="wr_id_nombre">
+                    <div class="da_id">${objBonoOne.id_bono}</div>
+                    <div class="da_nombre">${escaparHTML(objBonoOne.nombre) || '(nombre no asignado)'}</div>
+                </div>
+                <div class="da_com ${cl_da_comm}">${escaparHTML(objBonoOne.descripcion) || '(sin descripcion)'}</div>
             </div>
-            <div class="da_com ${cl_da_comm}">${escaparHTML(objBonoOne.descripcion) || '(sin descripcion)'}</div>
-        </div>
 
-        <div class="art_cols art_col3">
-            <div class="da_cantidad">${cantidad_text}</div>
-        </div>
+            <div class="art_cols art_col3">
+                <div class="da_cantidad">${cantidad_text}</div>
+            </div>
 
-        <div class="art_cols art_col4">
-            <div class="da_precio">${precio_text}</div>
+            <div class="art_cols art_col4">
+                <div class="da_precio">${precio_text}</div>
+            </div>
         </div>
 
         <div class="tres_puntos">

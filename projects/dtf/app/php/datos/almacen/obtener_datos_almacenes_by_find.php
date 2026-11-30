@@ -153,7 +153,7 @@ foreach ($params as $p) {
         $finalSQL = substr_replace($finalSQL, $safe, $pos, 1);
     }
 }
-//debug_x($finalSQL, 'finalSQL');//para ver la consulta preparada para debuguear
+//debug_log_x($finalSQL, 'finalSQL');//para ver la consulta preparada para debuguear
 //echo_json_x($finalSQL, 'finalSQL');//para ver la consulta preparada para debuguear
 
 

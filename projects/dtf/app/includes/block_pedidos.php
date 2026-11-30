@@ -60,31 +60,33 @@
                 <div id="contenedor_pedidos" class="wr_d_pedidos wr_d_arts">
 
                     <div class="d_pedido d_art" data-id_pedido="4" data-id_cliente="2" data-tipo_art="pedido">
-                        <div class="datos_pedido datos_art">
-                            <div class="wr_id_nombre">
-                                <div class="da_id">15</div>
-                                <div class="da_diasem">Martes</div>
+                        <div class="datos_art_outer">
+                            <div class="datos_pedido datos_art">
+                                <div class="wr_id_nombre">
+                                    <div class="da_id">15</div>
+                                    <div class="da_diasem">Martes</div>
+                                </div>
+                                <div class="da_fechahora">
+                                    <div class="da_fecha">20.10.2026</div>
+                                    <div class="da_hora">09:59</div>
+                                </div>
+                                <div class="da_nombre">Ejemplo Nombre Cliente</div>
+                                <div class="da_tel">+34 622315345</div>
                             </div>
-                            <div class="da_fechahora">
-                                <div class="da_fecha">20.10.2026</div>
-                                <div class="da_hora">09:59</div>
+
+                            <div class="art_cols art_col2">
+                                <div class="da_kvadrat ocupado"></div>
                             </div>
-                            <div class="da_nombre">Ejemplo Nombre Cliente</div>
-                            <div class="da_tel">+34 622315345</div>
-                        </div>
 
-                        <div class="art_cols art_col2">
-                            <div class="da_kvadrat ocupado"></div>
-                        </div>
+                            <div class="art_cols art_col3">
+                                <div class="da_bola pendiente"></div>
+                            </div>
 
-                        <div class="art_cols art_col3">
-                            <div class="da_bola pendiente"></div>
-                        </div>
-
-                        <div class="art_cols art_col4">
-                            <div class="da_subtotal">100.00 €</div>
-                            <div class="da_iva_total">21.00 €</div>
-                            <div class="da_total">121.00 €</div>
+                            <div class="art_cols art_col4">
+                                <div class="da_subtotal">100.00 €</div>
+                                <div class="da_iva_total">21.00 €</div>
+                                <div class="da_total">121.00 €</div>
+                            </div>
                         </div>
 
                         <div class="tres_puntos">

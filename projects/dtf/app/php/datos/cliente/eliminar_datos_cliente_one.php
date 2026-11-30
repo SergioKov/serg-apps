@@ -90,7 +90,7 @@ $stmt->execute();
 $result = $stmt->get_result();
 
 //echo_json_x($sql_init, 'sql');
-//debug_x($sql_init, 'sql');
+//debug_log_x($sql_init, 'sql');
 
 
 if($result->num_rows > 0){   

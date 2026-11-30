@@ -130,13 +130,11 @@ if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
     $comentario = $datos['comentario'];
     $estado_pedido = $datos['estado_pedido'];
     $estado_pago = $datos['estado_pago'];
-    $metodo_pago = $datos['metodo_pago'];
 
     $subtotal = ($datos['subtotal'] === '') ? null : (float) $datos['subtotal'];//si viene vacio => null
     $iva_incluido = ($datos['iva_incluido'] === '') ? 0 : $datos['iva_incluido'];//si viene vacio => 0
     $iva_total = ($datos['iva_total'] === '') ? null : (float) $datos['iva_total'];//si viene vacio => null
     $total = ($datos['total'] === '') ? null : (float) $datos['total'];//si viene vacio => null
-    $importe_pagado = ($datos['importe_pagado'] === '') ? null : (float) $datos['importe_pagado'];//si viene vacio => null
 
     $arr_items = $datos['arr_items'] ?? [];//si no existe -> asigno array vacío
     $arr_pagos = $datos['arr_pagos'] ?? [];//si no existe -> asigno array vacío
@@ -185,7 +183,6 @@ if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
     //si es nuevo pedido necesito esto
     $stored_id_cliente = null;//si se edita pedido se reasigna
     $stored_id_taquilla = null;//si se edita pedido se reasigna
-    $stored_importe_pagado = 0;//si se edita pedido se reasigna
     
     //variables de busqueda
     // $pedido_search = normalizeSearchText($fecha_pedido ?? '');
@@ -193,22 +190,6 @@ if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
     // if($comentario){
     //     $pedido_search .= ' __|__ ' . normalizeSearchText($comentario ?? '');
     // }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
     
@@ -225,8 +206,7 @@ if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
     $sql_prep = "SELECT 
                 p.id_pedido, 
                 p.id_cliente,
-                p.id_taquilla,
-                p.importe_pagado 
+                p.id_taquilla
                 FROM pedidos p
                 LEFT JOIN clientes c ON p.id_cliente = c.id_cliente 
                 WHERE p.id_pedido = ?
@@ -238,7 +218,7 @@ if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
     $stmt->bind_param("i", $id_pedido);
     $stmt->execute();
     $result = $stmt->get_result();
-    //debug_x($sql_preparada, 'sql_preparada');
+    //debug_log_x($sql_preparada, 'sql_preparada');
 
     if($result->num_rows > 0){
         $row = $result->fetch_assoc();
@@ -246,14 +226,13 @@ if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
         $stored_id_pedido = $row["id_pedido"];//1
         $stored_id_cliente = $row["id_cliente"];//1
         $stored_id_taquilla = $row["id_taquilla"];//1
-        $stored_importe_pagado = (float) $row["importe_pagado"];
 
         $hay_id_pedido_en_tabla = true;
     }else{
         $hay_id_pedido_en_tabla = false;
     }
-
 	//echo_json_x($hay_id_pedido_en_tabla, 'hay_id_pedido_en_tabla');
+
 
 
     //solo reviso si la nueva taquilla es distinta a la taquilla de la bd.
@@ -267,7 +246,12 @@ if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
                         estado_taquilla
 
                         FROM taquillas 
-                        WHERE id_taquilla = ? AND estado_taquilla = 'libre'
+                        WHERE id_taquilla = ? 
+                        AND (
+                            estado_taquilla = 'libre' 
+                            or 
+                            (estado_taquilla = 'ocupado' AND id_cliente = ? )
+                        )
         ";
         $stmt = $conn->prepare($sql_taq);
 
@@ -277,10 +261,14 @@ if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
             );
         }
 
-        $stmt->bind_param("i", $id_taquilla);
+        $stmt->bind_param(
+            "ii", 
+            $id_taquilla,
+            $id_cliente
+        );
         $stmt->execute();
         $result_taq = $stmt->get_result();
-        //debug_x($sql_preparada, 'sql_preparada');
+        //debug_log_x($sql_preparada, 'sql_preparada');
 
         if($result_taq->num_rows > 0){
             $row_taq = $result_taq->fetch_assoc();
@@ -394,14 +382,12 @@ if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
                             estado_pedido,
 
                             tipo_pago,
-                            metodo_pago,
                             estado_pago,
                         
                             subtotal,
                             iva_incluido,
                             iva_total,
                             total,
-                            importe_pagado,
                         
                             created_at
                         )        
@@ -410,8 +396,8 @@ if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
                             ?, ?, ?, ?,
                             ?, ?, ?, ?,
                             ?, 
-                            ?, ?, ?,
-                            ?, ?, ?, ?, ?,
+                            ?, ?,
+                            ?, ?, ?, ?,
                             NOW()
                         )
                         
@@ -422,26 +408,25 @@ if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
                             id_taquilla = VALUES(id_taquilla),
 
                             fecha_pedido = VALUES(fecha_pedido),
-                            comentario = VALUES(comentario),                    
+                            comentario = VALUES(comentario), 
                             canal_venta = VALUES(canal_venta),
                             canal_aviso = VALUES(canal_aviso),
                         
                             estado_pedido = VALUES(estado_pedido),
 
                             tipo_pago = VALUES(tipo_pago),
-                            metodo_pago = VALUES(metodo_pago),
                             estado_pago = VALUES(estado_pago),
 
                             subtotal = VALUES(subtotal),
                             iva_incluido = VALUES(iva_incluido),
                             iva_total = VALUES(iva_total),
-                            total = VALUES(total),                        
-                            importe_pagado = VALUES(importe_pagado),                        
+                            total = VALUES(total),
                         
                             updated_at = NOW()
         ";
         //mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);//para ver el error exacto
         $stmt = $conn->prepare($sql2_upsert);
+        //debug_log_x($stmt, 'stmt');
 
         if (!$stmt) {
             throw new Exception(
@@ -453,7 +438,7 @@ if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
         $comentario = str_replace(["\r\n", "\r"], "\n", $comentario);
 
         $stmt->bind_param(
-            "iiiissssssssdiddd",
+            "iiiisssssssdidd",
         
             $id_pedido_upsert,
             $id_almacen,
@@ -468,16 +453,17 @@ if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
             $estado_pedido,
 
             $tipo_pago,
-            $metodo_pago,
             $estado_pago,
 
             $subtotal,
             $iva_incluido,
             $iva_total,
-            $total,
-            $importe_pagado
+            $total
         );
         $result2 = $stmt->execute();
+        
+        //echo_json_x($result2,'result2');
+        
 
         if (!$result2) {
             throw new Exception(
@@ -1270,139 +1256,7 @@ if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
         //===============================================================//
 
         
-        //ahora ya no hace falta!
-        //===============================================================//
-        // start - Gestionar cambios de importe_pagado en movimientos
-        //===============================================================//
-        if (FALSE /* $importe_pagado != $stored_importe_pagado */){
 
-            
-            // 2. Registrar el ingreso si existe un pago
-            if ((float) $importe_pagado > 0) {
-
-                //busco concepto con pago_pedido
-                //busco si hay registro en la tabla a donde insertar array
-                $sql_prep = "SELECT id_concepto 
-                    FROM conceptos 
-                    WHERE tipo_uso = 'pago_pedido' 
-                ";
-                $stmt = $conn->prepare($sql_prep);
-                if (!$stmt) {
-                    throw new Exception($conn->error);
-                }
-                $stmt->execute();
-                $result = $stmt->get_result();
-
-                $row = $result->fetch_assoc();
-                $id_concepto_pago_pedido = $row['id_concepto'] ?? null;
-                $stmt->close();
-
-
-                //saco movimiento vinculado con este pedido
-                $sql = "SELECT id_movimiento
-                        FROM movimientos
-                        WHERE id_pedido = ?
-                        AND id_concepto = ?
-                ";
-                $stmt = $conn->prepare($sql);
-                $stmt->bind_param(
-                    'ii',
-                    $id_pedido_val,
-                    $id_concepto_pago_pedido
-                );
-                $stmt->execute();
-                $result_mov = $stmt->get_result();
-                
-                $row_mov = $result_mov->fetch_assoc();
-                $id_movimiento = $row_mov['id_movimiento'] ?? null;
-                $stmt->close();
-
-                if ($id_movimiento !== null) {
-                    // Actualizar movimiento existente
-                    $sql = "UPDATE movimientos SET
-                                id_cliente = ?,
-                                importe = ?,
-                                fecha_movimiento = ?,
-                                updated_at = NOW()
-                            WHERE id_movimiento = ?
-                    ";
-                    $stmt = $conn->prepare($sql);
-
-                    $stmt->bind_param(
-                        'idsi',
-                        $id_cliente,
-                        $importe_pagado,
-                        $fecha_pedido,
-                        $id_movimiento
-                    );
-
-                }else{
-                    
-                    //aki $tipo_movimiento siempre ingreso, ya que se paga por el pedido
-                    $tipo_movimiento = 'ingreso';
-                    $titulo = 'Pago de pedido ' . $id_pedido_val;
-                    $comentario .= ' | El pago se ha hecho automáticamente al introducir importe pagado de ' . $importe_pagado . ' €.';
-                    $confirmado = 1;//aki si
-
-                    // Crear movimiento nuevo
-                    $sql = "INSERT INTO movimientos (
-                            id_concepto,
-                            id_cliente,
-                            id_pedido,
-
-                            tipo_movimiento,
-                            fecha_movimiento,
-                            importe,
-
-                            metodo_pago,
-                            titulo,
-                            comentario,
-                            confirmado,
-
-                            created_at
-
-                        ) VALUES (
-                            ?, ?, ?,
-
-                            ?, ?, ?,
-
-                            ?, ?, ?, ?,
-
-                            NOW()
-                        )
-                    ";
-                    $stmt = $conn->prepare($sql);
-                    if (!$stmt) {
-                        die("2. Error SQL: " . $conn->error);
-                    }
-                    $stmt->bind_param(
-                        'iiissdsssi',
-                        $id_concepto_pago_pedido,
-                        $id_cliente,
-                        $id_pedido_val,
-
-                        $tipo_movimiento,
-                        $fecha_pedido,
-                        $importe_pagado,
-
-                        $metodo_pago,
-                        $titulo,
-                        $comentario,
-                        $confirmado
-                    );
-                }
-
-                //ejecuto
-                $result_ex_mov = $stmt->execute();
-                if (!$result_ex_mov) {
-                    throw new Exception($stmt->error);
-                }
-                $stmt->close();                
-            }                  
-        }
-        //=============================================//
-        // end - Gestionar cambios de importe_pagado en movimientos
-        //=============================================//
         
   
 

@@ -69,19 +69,19 @@ switch ($buscar_en) {
     case '1'://Todos los campos por defecto disponibles (rápido)
     default:
         //'t.taquilla_search' -> campo optimizado para busquedas con indice fulltext 
-        $arr_campos = ['t.id_taquilla', 't.nombre', 't.codigo_taquilla', 't.codigo_apertura_old', 't.codigo_apertura', 't.comentario', 't.taquilla_search'];
+        $arr_campos = ['t.id_taquilla', 'c.nombre', 'c.telefono', 't.nombre', 't.codigo_taquilla', 't.codigo_apertura_old', 't.codigo_apertura', 't.comentario', 't.taquilla_search'];
         break;
 
     case '2'://Todos los campos disponibles (lento)
-        $arr_campos = ['t.id_taquilla', 't.nombre', 't.comentario', 't.taquilla_search', 't.codigo_taquilla', 't.codigo_apertura', 't.estado_taquilla'];
+        $arr_campos = ['t.id_taquilla', 'c.nombre', 'c.telefono', 't.nombre', 't.comentario', 't.taquilla_search', 't.codigo_taquilla', 't.codigo_apertura', 't.estado_taquilla'];
         break;
     
     case '3'://Todos los campos de texto disponibles
-        $arr_campos = ['t.nombre', 't.comentario'];
+        $arr_campos = ['t.nombre', 't.comentario', 'c.nombre'];
         break;
 
     case '4'://Todos los campos de números disponibles
-        $arr_campos = ['t.id_taquilla', 't.codigo_taquilla', 't.codigo_apertura'];
+        $arr_campos = ['t.id_taquilla', 't.codigo_taquilla', 't.codigo_apertura', 'c.telefono'];
         break;
 
     case '5'://Sólo el identificador de taquilla
@@ -104,6 +104,11 @@ switch ($buscar_en) {
 $campos_permitidos = [
     'id_taquilla'          => 't.id_taquilla',
     'id_almacen'           => 't.id_almacen',
+    'id_cliente'           => 't.id_cliente',
+
+    'cliente_nombre'       => 'c.nombre',
+    'cliente_telefono'     => 'c.telefono',
+    
     'nombre'               => 't.nombre',
     'codigo_taquilla'      => 't.codigo_taquilla',
     'codigo_apertura_old'  => 't.codigo_apertura_old',
@@ -135,6 +140,13 @@ $sql_init = "SELECT
                 t.id_taquilla,
                 t.id_almacen,
 
+                p.id_cliente,
+
+                c.nombre AS cliente_nombre,
+                c.telefono AS cliente_telefono,
+
+                p.id_pedido,
+
                 t.nombre, 
                 t.comentario, 
 
@@ -147,6 +159,18 @@ $sql_init = "SELECT
                 t.updated_at
 
             FROM taquillas t
+
+            LEFT JOIN (
+                SELECT
+                id_pedido,
+                    id_taquilla,
+                    id_cliente
+                FROM pedidos
+                WHERE is_deleted = 0
+                GROUP BY id_taquilla, id_cliente
+            ) p ON p.id_taquilla = t.id_taquilla
+
+            LEFT JOIN clientes c ON c.id_cliente = p.id_cliente
             
             WHERE $where
             ORDER BY t.id_taquilla DESC, t.nombre, t.comentario
@@ -163,7 +187,7 @@ foreach ($params as $p) {
         $finalSQL = substr_replace($finalSQL, $safe, $pos, 1);
     }
 }
-//debug_x($finalSQL, 'finalSQL');//para ver la consulta preparada para debuguear
+//debug_log_x($finalSQL, 'finalSQL');//para ver la consulta preparada para debuguear
 //echo_json_x($finalSQL, 'finalSQL');//para ver la consulta preparada para debuguear
 
 
@@ -172,7 +196,7 @@ $stmt->bind_param($types, ...$params);
 $stmt->execute();
 $result = $stmt->get_result();
 //echo_json_x($sql_init, 'sql');
-//debug_x($sql_init, 'sql');
+//debug_log_x($sql_init, 'sql');
 
 
 
@@ -208,6 +232,9 @@ if($result->num_rows > 0){
 
             'id_taquilla' => $row['id_taquilla'],
             'id_almacen' => $row['id_almacen'],
+
+            'cliente_nombre' => $row['cliente_nombre'],
+            'cliente_telefono' => $row['cliente_telefono'],
 
             'nombre' => $row['nombre'],
             'comentario' => $row['comentario'],

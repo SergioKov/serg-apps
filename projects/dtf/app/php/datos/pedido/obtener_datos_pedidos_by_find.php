@@ -69,15 +69,15 @@ switch ($buscar_en) {
     case '1'://Todos los campos por defecto disponibles (rápido)
     default:
         //'p.pedido_search' -> campo optimizado para busquedas con indice fulltext //aki no hace falta
-        $arr_campos = ['p.id_pedido', 'p.id_cliente', 'c.nombre', 'c.telefono', 'p.canal_venta' ,'p.canal_aviso', 'p.estado_pedido', 'p.tipo_pago', 'p.metodo_pago', 'p.estado_pago', 'p.subtotal', 'p.total', 'p.comentario'];
+        $arr_campos = ['p.id_pedido', 'p.id_cliente', 'c.nombre', 'c.telefono', 'p.canal_venta' ,'p.canal_aviso', 'p.estado_pedido', 'p.tipo_pago', 'p.estado_pago', 'p.subtotal', 'p.total', 'p.comentario'];
         break;
 
     case '2'://Todos los campos disponibles (lento)
-        $arr_campos = ['p.id_pedido', 'p.id_cliente', 'c.nombre', 'c.telefono', 'p.fecha_pedido', 'p.canal_venta' ,'p.canal_aviso', 'p.estado_pedido', 'p.tipo_pago', 'p.metodo_pago', 'p.estado_pago', 'p.subtotal', 'p.iva_total', 'p.total', 'p.comentario'];
+        $arr_campos = ['p.id_pedido', 'p.id_cliente', 'c.nombre', 'c.telefono', 'p.fecha_pedido', 'p.canal_venta' ,'p.canal_aviso', 'p.estado_pedido', 'p.tipo_pago', 'p.estado_pago', 'p.subtotal', 'p.iva_total', 'p.total', 'p.comentario'];
         break;
     
     case '3'://Todos los campos de texto disponibles
-        $arr_campos = ['c.nombre', 'p.canal_venta' ,'p.canal_aviso', 'p.estado_pedido', 'p.tipo_pago', 'p.metodo_pago', 'p.estado_pago', 'p.comentario'];
+        $arr_campos = ['c.nombre', 'p.canal_venta' ,'p.canal_aviso', 'p.estado_pedido', 'p.tipo_pago', 'p.estado_pago', 'p.comentario'];
         break;
 
     case '4'://Todos los campos de números disponibles
@@ -88,12 +88,12 @@ switch ($buscar_en) {
         $arr_campos = ['p.id_pedido'];
         break;
 
-    case '6'://Sólo el canal_venta
-        $arr_campos = ['p.canal_venta'];
+    case '6'://Sólo el nombre del cliente
+        $arr_campos = ['c.nombre'];
         break;
 
-    case '7'://Sólo el comentario
-        $arr_campos = ['p.comentario'];
+    case '7'://Sólo el teléfono del cliente
+        $arr_campos = ['c.telefono'];
         break;
 }
 
@@ -114,14 +114,12 @@ $campos_permitidos = [
     'canal_venta'         => 'p.canal_venta',
     'estado_pedido'       => 'p.estado_pedido',
     'tipo_pago'           => 'p.tipo_pago',
-    'metodo_pago'         => 'p.metodo_pago',
     'estado_pago'         => 'p.estado_pago',
     'canal_aviso'         => 'p.canal_aviso',
     'subtotal'            => 'p.subtotal',
     'iva_incluido'        => 'p.iva_incluido',
     'iva_total'           => 'p.iva_total',
     'total'               => 'p.total',
-    'importe_pagado'      => 'p.importe_pagado',
     'is_deleted'          => 'p.is_deleted',
 ];
 
@@ -166,14 +164,14 @@ $sql_init = "SELECT
             p.estado_pedido,
 
             p.tipo_pago,
-            p.metodo_pago,
             p.estado_pago,
 
             p.subtotal,
             p.iva_incluido,
             p.iva_total,
             p.total,
-            p.importe_pagado,
+
+            COALESCE(m.total_pagado, 0) AS total_pagado,
 
             p.comentario,
 
@@ -187,10 +185,21 @@ $sql_init = "SELECT
             LEFT JOIN clientes c ON c.id_cliente = p.id_cliente
 
             LEFT JOIN taquillas t ON t.id_taquilla = p.id_taquilla
+
+            LEFT JOIN (
+                SELECT
+                    id_pedido,
+                    SUM(importe) AS total_pagado
+                FROM movimientos
+                WHERE tipo_movimiento = 'ingreso'
+                  AND confirmado = 1
+                  AND id_pedido IS NOT NULL
+                GROUP BY id_pedido
+            ) m ON m.id_pedido = p.id_pedido
             
             WHERE $where
 
-            ORDER BY p.id_pedido DESC, p.canal_venta, p.comentario
+            ORDER BY p.fecha_pedido DESC, p.id_almacen, p.id_cliente, p.canal_venta, p.comentario
 ";
 
 
@@ -204,7 +213,7 @@ foreach ($params as $p) {
         $finalSQL = substr_replace($finalSQL, $safe, $pos, 1);
     }
 }
-//debug_x($finalSQL, 'finalSQL');//para ver la consulta preparada para debuguear
+//debug_log_x($finalSQL, 'finalSQL');//para ver la consulta preparada para debuguear
 //echo_json_x($finalSQL, 'finalSQL');//para ver la consulta preparada para debuguear
 
 
@@ -213,7 +222,7 @@ $stmt->bind_param($types, ...$params);
 $stmt->execute();
 $result = $stmt->get_result();
 //echo_json_x($sql_init, 'sql');
-//debug_x($sql_init, 'sql');
+//debug_log_x($sql_init, 'sql');
 
 
 
@@ -272,14 +281,13 @@ if($result->num_rows > 0){
             'estado_pedido' => $row['estado_pedido'],
 
             'tipo_pago' => $row['tipo_pago'],
-            'metodo_pago' => $row['metodo_pago'],
             'estado_pago' => $row['estado_pago'],
             
             'subtotal' => $row['subtotal'],
             'iva_incluido' => $row['iva_incluido'],
             'iva_total' => $row['iva_total'],
             'total' => $row['total'],
-            'importe_pagado' => $row['importe_pagado'],
+            'total_pagado' => $row['total_pagado'],
     
             'comentario' => $row['comentario'],
     

@@ -307,7 +307,7 @@ header:not(#myModal header) {
 
 .grid_container {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+    /* grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); */
     grid-template-columns: repeat(1, 1fr);
     gap: 5px;
 }
@@ -315,18 +315,31 @@ header:not(#myModal header) {
     direction: ltr;
 }
 
+.grid_max_1_columns{
+    grid-template-columns: repeat(1, 1fr) !important;
+}
 .grid_max_2_columns{
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, 1fr) !important;
+}
+.grid_max_3_columns{
+    grid-template-columns: repeat(3, 1fr) !important;
+}
+.grid_max_4_columns{
+    grid-template-columns: repeat(4, 1fr) !important;
 }
 .grid_max_5_columns{
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, 1fr) !important;
+}
+.grid_max_6_columns{
+    grid-template-columns: repeat(6, 1fr) !important;
 }
 .grid_max_10_columns{
-    grid-template-columns: repeat(10, 1fr);
+    grid-template-columns: repeat(10, 1fr) !important;
 }
 .grid_max_20_columns{
-    grid-template-columns: repeat(20, 1fr);
+    grid-template-columns: repeat(20, 1fr) !important;
 }
+
 .d_taquilla {
     min-height: 80px;
 }
@@ -447,7 +460,9 @@ header:not(#myModal header) {
     background: #362000;
     outline: 3px solid #ff9800;
 }
-
+.d_art:not(.wr_block_find .d_art) {
+    overflow: auto;
+}
 
 .datos_art {
     width: 100%;
@@ -465,14 +480,23 @@ header:not(#myModal header) {
 }
 
 .taq_codigo_apertura,
-.da_codigo_apertura {
+.da_codigo_apertura,
+.da_id_pedido
+{
     background: black;
     padding: 2px 3px 0px;
     border-radius: 3px;
     outline: 1px solid #FF9800;
     color: #FF9800;
+    font-size: 80%;
 }
 
+.da_id_pedido {
+    background: #03A9F4;
+    color: #b6e8ff;
+    outline: 1px solid #b6e8ff;
+    text-align: center;
+}
 .da_kvadrat .taq_codigo_apertura{
     padding: 2px 3px 2px;
 }
@@ -515,12 +539,17 @@ header:not(#myModal header) {
     white-space: nowrap;
 }
 
+.art_cols .da_concepto{
+    white-space: normal;
+}
+
 .wr_d_pedidos .art_cols {
     width: stretch;
 }
 
 .wr_kvadrat,
-.wr_bola
+.wr_bola,
+.wr_concepto
 {
     min-width: 25px;
     gap: 5px;
@@ -985,6 +1014,12 @@ p.p_aviso a {
     color: #FF9800;
 }
 
+.wr_lupa_ojo {
+    /* background: purple; */
+    display: flex;
+    gap: 25px;
+}
+
 .wr_btn_img {
     /* background: red; */
     padding: 10px;
@@ -1208,6 +1243,23 @@ p.prim .btn.tres_puntos .btn_img {
     height: 18px;
 }
 
+.d_prim_pedido {
+    display: flex;
+    gap: 10px;
+    flex-direction: column;
+    margin-bottom: 10px;
+    padding: 10px;
+    background: #FF9800;
+    color: #000000;
+    border-radius: 5px;
+    text-align: center;
+    border: 1px solid #744500;
+}
+.d_prim_pedido b {
+    color: #ff1100;
+    white-space: nowrap;
+}
+
 
 .wr_btns_vertical {
     display: flex;
@@ -1353,7 +1405,7 @@ p.prim .btn.tres_puntos .btn_img {
 }
 .da_bola .btn_img {
     position: relative;
-    top: 2px;
+    top: 1px;
     left: 1px;
     height: 20px;
     width: 20px;
@@ -1524,7 +1576,9 @@ p.prim .btn.tres_puntos .btn_img {
     background: #03A9F4 !important;
 }
 
-.da_metodo_pago {
+.da_metodo_pago,
+.da_concepto
+{
     font-size: 70%;
     color: grey;
 }
@@ -1559,11 +1613,14 @@ p.prim .btn.tres_puntos .btn_img {
     font-family: 'roboto';
 }
 
+.da_concepto.ingreso, 
 .da_importe.ingreso, 
-.da_importe_pagado
+.da_total_pagado
 {
     color:#03A9F4 !important;
 }
+
+.da_concepto.gasto,
 .da_importe.gasto {
     color:red !important;
 }
@@ -1628,6 +1685,10 @@ p.prim .btn.tres_puntos .btn_img {
     display: flex !important;
     flex-direction: column;
     align-items: center !important;
+}
+/* despues de .d_flex_v */
+.d_none_close {
+    display: none !important;
 }
 
 
@@ -1717,10 +1778,12 @@ p.prim .btn.tres_puntos .btn_img {
     color: white;
 }
 
-.d_taq:not(.d_taq.ocupado) {
+.d_taq:not(.d_taq.ocupado), 
+.mismo_cliente 
+{
     cursor: pointer;
 }
-.d_taq.ocupado {
+.d_taq.ocupado:not(.mismo_cliente.ocupado) {
     opacity: 0.2;
     cursor: no-drop;
 }
@@ -1784,6 +1847,14 @@ p.prim .btn.tres_puntos .btn_img {
 }
 #contenedor_select_servicio {
     /* background: purple; */
+}
+
+.wr_nombre_fecha {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0px 10px;
 }
 
 .wr_id_nombre {
@@ -2067,7 +2138,8 @@ p.prim .btn.tres_puntos .btn_img {
 
     .wr_input_data_buscar,
     .wr_btn_lupa, 
-    .nc_val_x 
+    .nc_val_x,
+    .d_limpiar_input 
     {
         display: none !important;
     }
@@ -2163,4 +2235,45 @@ p.prim .btn.tres_puntos .btn_img {
 
 #btn_pago_plus {
     font-size: 170%;
+}
+
+.datos_art_outer {
+    /* background: orange; */
+    width: 100%;
+    gap: 10px;
+
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+}
+
+
+
+
+.wr_pedidos_in_taq {
+    /* background: grey; */
+    display: grid;
+    grid-template-columns: repeat(1, 1fr);
+    gap: 5px;
+}
+
+
+.div_pedido {
+    width: 100%;
+}
+
+.col_diasem {
+    min-width: 80px;
+}
+
+.col_ojo {
+    cursor: pointer;
+}
+.col_ojo img {
+    margin: 3px;
+    opacity: 0.7;
+    transition: opacity 0.3s ease;    
+}
+.col_ojo:hover img{
+    opacity: 1;
 }

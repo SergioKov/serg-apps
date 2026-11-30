@@ -156,7 +156,7 @@ if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
     $stmt->bind_param("i", $id_cliente);
     $stmt->execute();
     $result = $stmt->get_result();
-    //debug_x($sql_preparada, 'sql_preparada');
+    //debug_log_x($sql_preparada, 'sql_preparada');
 
     if($result->num_rows > 0){
         $row = $result->fetch_assoc();

@@ -787,20 +787,22 @@ function pintProductoOne(objProductoOne, lugar_de_pintar = 'abajo'){//pintar sol
     d_producto.dataset.id_producto = objProductoOne.id_producto;
     d_producto.dataset.tipo_art = 'producto';
     d_producto.innerHTML = `
-        <div class="datos_producto datos_art">
-            <div class="wr_id_nombre">
-                <div class="da_id">${objProductoOne.id_producto}</div>
-                <div class="da_nombre">${escaparHTML(objProductoOne.nombre) || '(nombre no asignado)'}</div>
+        <div class="datos_art_outer">
+            <div class="datos_producto datos_art">
+                <div class="wr_id_nombre">
+                    <div class="da_id">${objProductoOne.id_producto}</div>
+                    <div class="da_nombre">${escaparHTML(objProductoOne.nombre) || '(nombre no asignado)'}</div>
+                </div>
+                <div class="da_com ${cl_da_comm}">${escaparHTML(objProductoOne.descripcion) || '(sin descripcion)'}</div>
             </div>
-            <div class="da_com ${cl_da_comm}">${escaparHTML(objProductoOne.descripcion) || '(sin descripcion)'}</div>
-        </div>
 
-        <div class="art_cols art_col3">
-            <div class="da_precio_compra">${precio_compra_text}</div>
-        </div>
+            <div class="art_cols art_col3">
+                <div class="da_precio_compra">${precio_compra_text}</div>
+            </div>
 
-        <div class="art_cols art_col4">
-            <div class="da_precio_venta">${precio_venta_text}</div>
+            <div class="art_cols art_col4">
+                <div class="da_precio_venta">${precio_venta_text}</div>
+            </div>
         </div>
 
         <div class="tres_puntos">
