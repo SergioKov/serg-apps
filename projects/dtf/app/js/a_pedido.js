@@ -937,7 +937,7 @@ async function buildPedido(pedido_action = null){
                                 <p>Selecciona una taquilla libre o una taquilla ocupada por el mismo cliente <b>${objCliente.nombre}</b>.</p>
                             `;
 
-                            showToast('warn', aviso_text, 50, 'center');
+                            showToast('warn', aviso_text, 50, 'center', true, 'Atención');
                         }
                     }
                 } 
