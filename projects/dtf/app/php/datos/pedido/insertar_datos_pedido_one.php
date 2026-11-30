@@ -242,6 +242,7 @@ if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
         //busco si la taquilla está libre para poder ocuparse
         $sql_taq = "SELECT     
                         id_taquilla,
+                        id_cliente,
                         nombre,
                         estado_taquilla
 
@@ -1208,7 +1209,9 @@ if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
             // Si hay una nueva taquilla, marcarla como ocupada
             if ($id_taquilla) {
                 $sql = "UPDATE taquillas
-                        SET estado_taquilla = 'ocupado'
+                        SET 
+                            estado_taquilla = 'ocupado',
+                            id_cliente = ?
                         WHERE id_taquilla = ?
                 ";
                 $stmt = $conn->prepare($sql);
@@ -1218,7 +1221,11 @@ if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
                         . $conn->error
                     );
                 }
-                $stmt->bind_param("i", $id_taquilla);
+                $stmt->bind_param(
+                    "ii", 
+                    $id_cliente,
+                    $id_taquilla
+                );
                 if (!$stmt->execute()) {
                     throw new Exception(
                         'Error al marcar la nueva taquilla como ocupada: '
@@ -1231,7 +1238,9 @@ if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
             // Si existía una taquilla anterior, liberarla
             if ($stored_id_taquilla) {
                 $sql = "UPDATE taquillas
-                        SET estado_taquilla = 'libre'
+                        SET 
+                            estado_taquilla = 'libre',
+                            id_cliente = NULL
                         WHERE id_taquilla = ?
                 ";
                 $stmt = $conn->prepare($sql);

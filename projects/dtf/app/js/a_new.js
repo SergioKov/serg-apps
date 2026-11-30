@@ -405,7 +405,7 @@ async function buildModalPago(pedido_action, id_movimiento = null, index_item = 
         
         titulo_head = 'Crear Pago';
         titulo_pago_html = `<span>Pago (movimiento): <b>NUEVO</b></span>`;
-        btn_add_nombre = 'Añadir Pago';
+        btn_add_nombre = 'Añadir';
 
         // Formato YYYY-MM-DD que necesita <input type="date">
         //const fechahora_hoy = new Date().toISOString().split("T")[0];
@@ -416,7 +416,7 @@ async function buildModalPago(pedido_action, id_movimiento = null, index_item = 
     }else{// editar pago
 
         titulo_head = 'Editar Pago';
-        btn_add_nombre = 'Editar Pago';
+        btn_add_nombre = 'Editar';
         
         //si hay index_item -> cojo datos de pedido.arr_pagos[]
         pago_item = pedido.arr_pagos[index_item];
