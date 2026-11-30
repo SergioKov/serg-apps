@@ -930,8 +930,14 @@ async function buildPedido(pedido_action = null){
                         if(objTaquilla?.id_cliente == objPedido.id_cliente){
                             alert('es el mismo cliente. permito asignar.');
 
-                        }else{//si es otro cliente, no le dejo seleccionar 
-                            showToast('warn', 'Taquilla ocupada', 2050, 'center');
+                        }else{//si es otro cliente, no le dejo seleccionar
+                            const aviso_text = `
+                                <p>Taquilla ocupada por otro cliente.</p> 
+                                <p>No se puede asignar.</p> 
+                                <p>Selecciona una taquilla libre o una taquilla ocupada por el mismo cliente <b>${objCliente.nombre}</b>.</p>
+                            `;
+
+                            showToast('warn', aviso_text, 50, 'center');
                         }
                     }
                 } 
