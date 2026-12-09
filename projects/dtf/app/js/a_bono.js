@@ -683,7 +683,7 @@ async function deleteBono(event){
             console.error('data.dic_code: ',data.dic_code);
 
             let text_error = data.error;
-            showToast('error', text_error, 500,'center');
+            showToast('error', text_error, 500, 'center', true, 'Error');
 
         }
 
@@ -940,7 +940,7 @@ function pintBonoOne(objBonoOne, lugar_de_pintar = 'abajo'){//pintar solo un div
     `;
 
     d_bono.onclick = async (e) => {
-        // showToast('info', '3. p_song clicked en 3755', 1500);//test
+        // showToast('warn', '3. p_song clicked en 3755', 1500);//test
 
         console.log('e.currentTarget: ', e.currentTarget);
 
@@ -1386,12 +1386,12 @@ function buildBuscarBono(){
 
         if(tipo_btn === 'exp'){//Explicación
             aviso_text = objModoBusquedaBono[`modo${objFindParamsBono.modo}`].desc_full;
-            showToast('info', aviso_text, 50, 'center', true, 'Explicación');
+            showToast('warn', aviso_text, 50, 'center', true, 'Explicación');
         }
 
         if(tipo_btn === 'ej'){//Ejemplo
             aviso_text = objModoBusquedaBono[`modo${objFindParamsBono.modo}`].ejemplo;
-            showToast('info', aviso_text, 50, 'center', true, 'Ejemplo');
+            showToast('warn', aviso_text, 50, 'center', true, 'Ejemplo');
         }
     }
 
@@ -1410,12 +1410,12 @@ function buildBuscarBono(){
 
         if(tipo_btn === 'exp'){//Explicación
             aviso_text = objBuscarEnBusquedaBono[`buscar_en${objFindParamsBono.buscar_en}`].desc_full;
-            showToast('info', aviso_text, 50, 'center', true, 'Explicación');
+            showToast('warn', aviso_text, 50, 'center', true, 'Explicación');
         }
 
         if(tipo_btn === 'ej'){//Ejemplo
             aviso_text = objBuscarEnBusquedaBono[`buscar_en${objFindParamsBono.buscar_en}`].ejemplo;
-            showToast('info', aviso_text, 50, 'center', true, 'Ejemplo');
+            showToast('warn', aviso_text, 50, 'center', true, 'Ejemplo');
         }
     }
 

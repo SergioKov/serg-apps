@@ -15,6 +15,10 @@
         flex-direction: row;
     }
 
+    .grid_pestanias {
+        grid-template-columns: repeat(4, 1fr);
+    } 
+
 }
 
 
@@ -77,6 +81,8 @@
     .d_taquilla {
         min-height: 140px;
     }
+
+
 
 }
 
@@ -305,6 +311,10 @@
         height: 3px;
     }
 
+    .grid_pestanias {
+        grid-template-columns: repeat(3, 1fr);
+    } 
+
 }
 
 
@@ -323,6 +333,28 @@
     
 }
 
+
+
+/* mobilka grande - Mobile L  */
+@media screen and (min-width: 376px) and (max-width: 425px) {
+    .grid_pestanias {
+        grid-template-columns: repeat(2, 1fr);
+    } 
+}
+
+/* mobilka mediana - Mobile M  */
+@media screen and (min-width: 321px) and (max-width: 375px) {
+    .grid_pestanias {
+        grid-template-columns: repeat(1, 1fr);
+    } 
+}
+
+/* mobilka pequeña - Mobile S */
+@media screen and (min-width: 1px) and (max-width: 320px) {
+    .grid_pestanias {
+        grid-template-columns: repeat(1, 1fr);
+    } 
+}
 
 /* mobilka muy pequeña */
 @media screen and (min-width: 1px) and (max-width: 300px) {

@@ -10,7 +10,7 @@ function addCliente(){
 }
 
 
-function buildCliente(cliente_action = null){
+async function buildCliente(cliente_action = null){
     console.log('=== function buildCliente() ===');
 
     console.log('cliente_action: ', cliente_action);
@@ -45,10 +45,8 @@ function buildCliente(cliente_action = null){
     
     if(cliente_action == 'nuevo'){//si es nueva
         
-        //mostrarPrim = false;    
-        //ocultarElementosPrimEn(lista_option_inner);
-        //ocultarElementosEditablesEn(lista_option_inner);
-        //mySizeCancion();//importante después de quitar opt_prim y mostrar opt_edit 
+        id_cliente = null;//reset
+        objCliente = {};//reset
 
     }else{//si es: ver, editar, eliminar
         
@@ -62,7 +60,12 @@ function buildCliente(cliente_action = null){
             `;
             openModal('center','Aviso Cliente',aviso_outer,'showAviso2');
             return; // <- se detiene aquí si no hay id_cliente
-        } 
+        }
+        
+        //Cojo datos del cliente desde BD
+        //objCliente = await getDataClienteFromBd(id_cliente);//IMPORTANTE para cojer todos los datos necesarios
+        //console.log('objCliente: ', objCliente);
+
         id_cliente_val = objCliente.id_cliente;
         nombre_val = escaparHTML(objCliente.nombre) || '';
         telefono_val = escaparHTML(objCliente.telefono) || '';
@@ -730,7 +733,7 @@ async function deleteCliente(event){
             console.error('data.dic_code: ',data.dic_code);
 
             let text_error = data.error;
-            showToast('error', text_error, 500,'center');
+            showToast('error', text_error, 500, 'center', true, 'Error');
 
         }
 
@@ -975,7 +978,7 @@ function pintClienteOne(objClienteOne, lugar_de_pintar = 'abajo'){//pintar solo 
     `;
 
     d_cliente.onclick = async (e) => {
-        // showToast('info', '3. p_song clicked en 3755', 1500);//test
+        // showToast('warn', '3. p_song clicked en 3755', 1500);//test
 
         console.log('e.currentTarget: ', e.currentTarget);
 
@@ -1421,12 +1424,12 @@ function buildBuscarCliente(){
 
         if(tipo_btn === 'exp'){//Explicación
             aviso_text = objModoBusquedaCliente[`modo${objFindParamsCliente.modo}`].desc_full;
-            showToast('info', aviso_text, 50, 'center', true, 'Explicación');
+            showToast('warn', aviso_text, 50, 'center', true, 'Explicación');
         }
 
         if(tipo_btn === 'ej'){//Ejemplo
             aviso_text = objModoBusquedaCliente[`modo${objFindParamsCliente.modo}`].ejemplo;
-            showToast('info', aviso_text, 50, 'center', true, 'Ejemplo');
+            showToast('warn', aviso_text, 50, 'center', true, 'Ejemplo');
         }
     }
 
@@ -1445,12 +1448,12 @@ function buildBuscarCliente(){
 
         if(tipo_btn === 'exp'){//Explicación
             aviso_text = objBuscarEnBusquedaCliente[`buscar_en${objFindParamsCliente.buscar_en}`].desc_full;
-            showToast('info', aviso_text, 50, 'center', true, 'Explicación');
+            showToast('warn', aviso_text, 50, 'center', true, 'Explicación');
         }
 
         if(tipo_btn === 'ej'){//Ejemplo
             aviso_text = objBuscarEnBusquedaCliente[`buscar_en${objFindParamsCliente.buscar_en}`].ejemplo;
-            showToast('info', aviso_text, 50, 'center', true, 'Ejemplo');
+            showToast('warn', aviso_text, 50, 'center', true, 'Ejemplo');
         }
     }
 

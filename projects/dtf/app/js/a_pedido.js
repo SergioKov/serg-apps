@@ -29,11 +29,9 @@ async function buildPedido(pedido_action = null){
 
     //campos de input
     let id_pedido_val = '';
-    let id_almacen_val = id_almacen_uso || '';
+    let id_almacen_val = '';
     let id_cliente_val = '';
     let id_taquilla_val = '';
-    
-    objAlmacenUso = objDataAlmacenes?.arr_data?.find(almacen => almacen.id_almacen == id_almacen_uso) || {};
 
     //cliente
     let nombre_val = '';
@@ -62,6 +60,7 @@ async function buildPedido(pedido_action = null){
 
     let tipo_pago_val = 'normal';//por defecto 'normal'
     let estado_pago_val = 'pendiente';//por defecto 'pendiente'
+    let estado_pedido_val = 'en_preparacion';//por defecto 'en_preparacion'
 
     let subtotal_val = '';
     let subtotal_text = '';
@@ -88,6 +87,11 @@ async function buildPedido(pedido_action = null){
     let cl_d_subtotal = '';//muestro ya que por defecto iva_incluido = 1
     let cl_d_iva_total = '';//muestro ya que por defecto iva_incluido = 1
     let cl_solo_ver = '';
+    let cl_solo_ver_taquilla = '';
+    let cl_solo_ver_pagos = '';
+    let cl_solo_estados = '';
+    let cl_wr_btns_editar_estado = '';//por defecto
+    let attr_disabled = '';
     let cl_wr_saldo_cliente = 'd-none';//oculto por defecto. si es 'nuevo' se muestra
     let cl_d_limpiar_input = 'd-none';//oculto en 'ver' y 'eliminar' y muestro en 'editar'
 
@@ -96,7 +100,16 @@ async function buildPedido(pedido_action = null){
     if(pedido_action == 'nuevo'){//si es nuevo pedido
         console.log('es pedido nuevo');
 
+        //objAlmacenUso = objDataAlmacenes?.arr_data?.find(almacen => almacen.id_almacen == id_almacen_uso) || {};
+        
+        //almacen
+        id_almacen = objAlmacenUso.id_almacen;
+        id_almacen_val = objAlmacenUso.id_almacen;
+        objAlmacen = await getDataAlmacenFromBd(id_almacen);//IMPORTANTE para cojer todos los datos necesarios
+        console.log('objAlmacen: ', objAlmacen);
+
         id_pedido = null;//reset ya que se va a crear un id_pedido nuevo
+        id_cliente = null;//reset ya que se va a crear un id_pedido nuevo
         objPedido = {};//reset
         objCliente = {};//reset para que no construya eid_datos_cliente_finded
 
@@ -130,6 +143,11 @@ async function buildPedido(pedido_action = null){
         id_almacen_val = objPedido.id_almacen;
         id_cliente_val = objPedido.id_cliente;
         id_taquilla_val = objPedido.id_taquilla || '';
+
+        //almacen
+        id_almacen = objPedido.id_almacen;
+        objAlmacen = await getDataAlmacenFromBd(id_almacen);//IMPORTANTE para cojer todos los datos necesarios
+        console.log('objAlmacen: ', objAlmacen);
 
         // reasigno objeto de cliente según el cliente del pedido
         // objCliente = objDataClientes?.arr_data?.find(cliente => cliente.id_cliente == objPedido.id_cliente) || {};
@@ -170,6 +188,7 @@ async function buildPedido(pedido_action = null){
 
         tipo_pago_val = (objPedido.tipo_pago) ? escaparHTML(objPedido.tipo_pago) : '';
         estado_pago_val = (objPedido.estado_pago) ? escaparHTML(objPedido.estado_pago) : 'pendiente';
+        estado_pedido_val = (objPedido.estado_pedido) ? escaparHTML(objPedido.estado_pedido) : 'en_preparacion';
 
         subtotal_val = (objPedido.subtotal) ? escaparHTML(objPedido.subtotal) : '';
         subtotal_text = (objPedido.subtotal) ? `${subtotal_val} €` : '--';
@@ -205,7 +224,7 @@ async function buildPedido(pedido_action = null){
     }
 
     //si es ver o editar, muestro id
-    if(['ver','editar'].includes(pedido_action)){
+    if(['ver','editar','editar_estados'].includes(pedido_action)){
         
         p_mensaje.innerHTML = `
             <span class="sp_id">
@@ -219,7 +238,7 @@ async function buildPedido(pedido_action = null){
             wr_img_editar_en_ver.innerHTML = `
                 <img class="img_acts img_editar" src="./images/img_editar_white_24x24.png">
             `;
-            p_mensaje.append(wr_img_editar_en_ver);
+            p_mensaje.append(wr_img_editar_en_ver);           
         }
     }
 
@@ -237,10 +256,21 @@ async function buildPedido(pedido_action = null){
         
         default:
         case 'ver'://Ver Pedido - FORMULARIO
-            //console.log('(editar) --- arr_lista_bucle: ', arr_lista_bucle);
             cl_id_pedido = '';//muestro
             cl_d_limpiar_input = 'd-none';//oculto porque es 'ver'
             cl_solo_ver = 'solo_ver';//permito solo ver y no manejar el click
+            cl_solo_ver_taquilla = 'solo_ver';//permito solo ver y no manejar el click
+            cl_solo_ver_pagos = 'solo_ver';//permito solo ver y no manejar el click
+            break;
+
+        case 'editar_estados'://Editar estados del Pedido - FORMULARIO
+            cl_d_limpiar_input = 'd-none';//oculto porque es 'ver'
+            cl_solo_ver = 'solo_ver';//permito solo ver y no manejar el click
+            cl_solo_ver_taquilla = '';//permito solo ver y no manejar el click
+            cl_solo_ver_pagos = '';//permito solo ver y no manejar el click
+            cl_solo_estados = 'solo_estados';//permito solo ver y no manejar el click
+            cl_wr_btns_editar_estado = 'wr_btns_editar_estado';//margin-top: -25px
+            attr_disabled = 'disabled';//permito solo ver y no manejar el click
             break;
 
         case 'editar'://Editar Pedido - FORMULARIO
@@ -349,10 +379,10 @@ async function buildPedido(pedido_action = null){
     
     //Botones de FORMULARIO
     const wr_btns_form = document.createElement('div');
-    wr_btns_form.className = 'wr_btns_form';
+    wr_btns_form.className = `wr_btns_form ${cl_wr_btns_editar_estado}`;
     wr_btns_form.innerHTML = `
         <button id="btn_ResetForm" class="btn btn_big" type="reset">Limpiar</button>
-        <button id="btn_GuardarForm" class="btn btn_big" onclick="guardarPedido(event)">Guardar</button>
+        <button id="btn_GuardarForm" class="btn btn_big" on-click="guardarPedido(event)">Guardar</button>
     `;
 
     //FORMULARIO
@@ -370,7 +400,7 @@ async function buildPedido(pedido_action = null){
                 <div class="form_group wr_input_general">
                     <label class="lab_varios_btns">Almacen de uso</label>
                     <div id="d_almacen_uso" class="wr_varios_btns ">
-                        <div class="dbtn active w_100 cursor_def">${objAlmacenUso?.nombre || '(almacén no asignado)'}</div>
+                        <div class="dbtn active w_100 cursor_def">${objAlmacen?.nombre || '(almacén no asignado)'}</div>
                     </div>
                     <input id="id_almacen" type="hidden" name="id_almacen" value="${id_almacen_val}">    
                 </div>
@@ -384,10 +414,10 @@ async function buildPedido(pedido_action = null){
                     <div class="wr_bl_buscar_head">
                         <h5>Cliente</h5>
                         <div class="wr_lupa_ojo">
-                            <div id="lupa_buscar_cliente" class="wr_btn_lupa wr_btn_img">
+                            <div id="lupa_buscar_cliente" class="wr_btn_lupa wr_btn_img ${cl_solo_estados}">
                                 <img class="btn_img" src="./images/search_zoom_icon_white.svg">
                             </div>
-                            <div id="ojo_ver_cliente" class="wr_btn_ojo wr_btn_img">
+                            <div id="ojo_ver_cliente" class="wr_btn_ojo wr_btn_img ${cl_solo_estados}">
                                 <img class="btn_img" src="./images/img_ver_white_24x24.png">
                             </div>
                         </div>
@@ -404,14 +434,14 @@ async function buildPedido(pedido_action = null){
 
                 <!-- fecha_pedido -->
                 <div class="form_group wr_input_general">
-                    <input type="datetime-local" id="fecha_pedido" name="fecha_pedido" required="" placeholder=" " value="${fecha_pedido_val}">
+                    <input type="datetime-local" id="fecha_pedido" name="fecha_pedido" required="" placeholder=" " value="${fecha_pedido_val}" ${attr_disabled}>
                     <label for="fecha_pedido">Fecha de pedido</label>
                 </div>
                 <!-- /fecha_pedido -->
 
 
                 <!-- canal_venta -->
-                <div class="form_group wr_input_general">
+                <div class="form_group wr_input_general ${cl_solo_estados}">
                     <label class="lab_varios_btns">Canal de venta</label>
                     <div id="d_canal_venta" class="wr_varios_btns ${cl_solo_ver}">
                         <div class="dbtn" data-value="whatsapp">WhatsApp</div>
@@ -424,7 +454,7 @@ async function buildPedido(pedido_action = null){
 
 
                 <!-- Tipo de item -->
-                <div id="wr_tipo_items" class="wr_sel_opt_estado ${cl_solo_ver}">
+                <div id="wr_tipo_items" class="wr_sel_opt_estado ${cl_solo_ver} ${cl_solo_estados}">
 
                     <h5>Tipo de item</h5>
                     <div id="d_tipo_item" class="wr_varios_btns ${cl_solo_ver}">
@@ -490,7 +520,7 @@ async function buildPedido(pedido_action = null){
 
 
                 <!-- iva_incluido -->
-                <div class="form_group wr_input_general">
+                <div class="form_group wr_input_general ${cl_solo_estados}">
                     <label class="lab_varios_btns">Iva incluido</label>
                     <div id="d_iva_incluido" class="wr_varios_btns ${cl_solo_ver}">
                         <div class="dbtn dbtn_no" data-value="0">Sin IVA</div>
@@ -502,7 +532,7 @@ async function buildPedido(pedido_action = null){
 
 
                 <!-- taquilla asignada -->
-                <div id="wr_taquilla_asignada" class="wr_sel_opt_estado ${cl_solo_ver}">
+                <div id="wr_taquilla_asignada" class="wr_sel_opt_estado ${cl_solo_ver_taquilla}">
                     <h5>Taquilla</h5>
 
                     <input id="id_taquilla" type="hidden" name="id_taquilla" value="${id_taquilla_val}">
@@ -511,7 +541,7 @@ async function buildPedido(pedido_action = null){
                         <!-- aki se mete la taquilla asignada si hay -->
                     </div>
 
-                    <div id="outer_asignar_taquilla" class="${cl_solo_ver}">
+                    <div id="outer_asignar_taquilla" class="${cl_solo_ver_taquilla}">
                                         
                         <div id="dbtn_asignar_taquilla" class="btn btn_big" onclick="toggleContenedor('contenedor_taquillas_asignar', 'dbtn_asignar_taquilla', 'grid')">Mostrar taquillas</div>
                     
@@ -525,13 +555,13 @@ async function buildPedido(pedido_action = null){
 
 
                 <!-- estado_pedido -->
-                <div id="wr_estado_pedido" class="wr_sel_opt_estado ${objPedido?.estado_pedido || ''}">
+                <div id="wr_estado_pedido" class="wr_sel_opt_estado ${estado_pedido_val}">
                     <h5>Estado de pedido</h5>
                     <select id="estado_pedido" class="sel_opt_find">
-                        <option value="">(no asignado)</option>
                         <option value="en_preparacion">En preparación</option>
-                        <option value="impreso">impreso</option>
+                        <option value="impreso">Impreso</option>
                         <option value="en_oficina">En oficina</option>
+                        <option value="en_taquilla">En taquilla</option>
                         <option value="entregado">Entregado</option>
                     </select>
                 </div>
@@ -539,7 +569,7 @@ async function buildPedido(pedido_action = null){
 
 
                 <!-- tipo_pago -->
-                <div class="form_group wr_input_general">
+                <div class="form_group wr_input_general ${cl_solo_estados}">
                     <label class="lab_varios_btns">Tipo de pago</label>
                     <div id="d_tipo_pago" class="wr_varios_btns ${cl_solo_ver}">
                         <div class="dbtn" data-value="normal">Normal</div>
@@ -551,7 +581,7 @@ async function buildPedido(pedido_action = null){
                 
                 
                 <!-- wr_pagos -->
-                <div id="wr_pagos" class="wr_sel_opt_estado ${cl_solo_ver}">
+                <div id="wr_pagos" class="wr_sel_opt_estado ${cl_solo_ver_pagos}">
                     <h5>
                         <span>Pagos:</span>
                         <div class="d_info_sm" onclick="showInfo('pagos')">i</div>                    
@@ -571,7 +601,7 @@ async function buildPedido(pedido_action = null){
 
 
                 <!-- estado_pago -->
-                <div id="wr_estado_pago" class="wr_sel_opt_estado ${objPedido?.estado_pago || ''}">
+                <div id="wr_estado_pago" class="wr_sel_opt_estado ${estado_pago_val}">
                     <h5 id="h5_estado_pago" class="h5_flex">
                         <span>Estado de pago:</span>
                         <span id="estado_pago_text">Pendiente</span>
@@ -609,7 +639,7 @@ async function buildPedido(pedido_action = null){
 
 
                 <!-- Saldo del Cliente -->
-                <div id="wr_saldo_cliente" class="wr_sel_opt_estado ${cl_wr_saldo_cliente} ${cl_solo_ver}">
+                <div id="wr_saldo_cliente" class="wr_sel_opt_estado ${cl_wr_saldo_cliente} ${cl_solo_ver} ${cl_solo_estados}">
                     <h5>
                         <span>Saldo del Cliente:</span>
                         <div class="d_info_sm" onclick="showInfo('cliente');">i</div>
@@ -636,7 +666,7 @@ async function buildPedido(pedido_action = null){
 
 
                 <!-- canal_aviso -->
-                <div class="form_group wr_input_general">
+                <div class="form_group wr_input_general ${cl_solo_estados}">
                     <label class="lab_varios_btns">Canal de aviso</label>
                     <div id="d_canal_aviso" class="wr_varios_btns ${cl_solo_ver}">
                         <div class="dbtn" data-value="whatsapp">WhatsApp</div>
@@ -649,7 +679,7 @@ async function buildPedido(pedido_action = null){
 
 
                 <!-- comentario -->
-                <div class="form_group">
+                <div class="form_group ${cl_solo_estados}">
                     <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#comentario')">
                         <img src="images/x_white.png">
                     </div>
@@ -659,7 +689,7 @@ async function buildPedido(pedido_action = null){
                 <!-- /comentario -->
 
 
-                ${ (['nuevo','editar'].includes(pedido_action)) ? wr_btns_form.outerHTML : '' }
+                ${ (['nuevo','editar', 'editar_estados'].includes(pedido_action)) ? wr_btns_form.outerHTML : '' }
 
             </form>
         </div>     
@@ -707,7 +737,7 @@ async function buildPedido(pedido_action = null){
     const contenedor_pagos = form_pedido.querySelector('#contenedor_pagos');
     const eid_wr_pago_plus = form_pedido.querySelector('#wr_pago_plus');
     const eid_btn_pago_plus = form_pedido.querySelector('#btn_pago_plus');
-
+    
     //=============================================================================//
     //start - funciones de form. 
     //=============================================================================//
@@ -869,8 +899,11 @@ async function buildPedido(pedido_action = null){
         eid_contenedor_una_taquilla_asignada.append(d_prim);
     }
 
-    //filtro taquillas por id_almacen_uso
-    objDataTaquillasByAlmacen.arr_data = objDataTaquillas?.arr_data?.filter(taq => taq.id_almacen == id_almacen_uso);
+    //filtro taquillas por id_almacen_uso//antes
+    //objDataTaquillasByAlmacen.arr_data = objDataTaquillas?.arr_data?.filter(taq => taq.id_almacen == id_almacen_uso);
+
+    //filtro taquillas por id_almacen //test
+    objDataTaquillasByAlmacen.arr_data = objDataTaquillas?.arr_data?.filter(taq => taq.id_almacen == id_almacen);
 
     if(eid_contenedor_taquillas_asignar){
 
@@ -880,8 +913,8 @@ async function buildPedido(pedido_action = null){
             
             let cl_grid_almacen = '';
 
-            if([1,2].includes(id_almacen_uso)){
-                cl_grid_almacen = obj_classes_almacen_grid[id_almacen_uso];//grid_a,grid_f
+            if([1,2].includes(id_almacen)){
+                cl_grid_almacen = obj_classes_almacen_grid[id_almacen];//grid_a,grid_f
             }else{
                 cl_grid_almacen = obj_classes_almacen_grid['default'];//grid_o
             }
@@ -922,7 +955,9 @@ async function buildPedido(pedido_action = null){
                         eid_contenedor_una_taquilla_asignada.append(taq_asignada_new);
                         
                         input_id_taquilla.value = objTaquilla.id_taquilla;
-                        //scrollIntoViewInContainer(eid_modcont_body, taq_asignada_new, true, 'top');
+                        
+                        //oculto taquillas
+                        ocultarContenedor('contenedor_taquillas_asignar', 'dbtn_asignar_taquilla', 'grid');
     
                     }else{//taquilla ocupada
 
@@ -945,7 +980,7 @@ async function buildPedido(pedido_action = null){
                 eid_contenedor_taquillas_asignar.append(d_taq);
             });       
     
-            if(id_almacen_uso == 1){//Alcorcón (51 taquillas)
+            if(id_almacen == 1){//Alcorcón (51 taquillas)
                 addDivsInvisible(eid_contenedor_taquillas_asignar, '.d_taq');
             }
 
@@ -1053,7 +1088,7 @@ async function buildPedido(pedido_action = null){
 
 
     //estado_pedido
-    select_estado_pedido.value = objPedido?.estado_pedido || '';
+    select_estado_pedido.value = estado_pedido_val;
     select_estado_pedido.onchange = async (e) => {
         pintContenedorEstado(eid_wr_estado_pedido, select_estado_pedido.value);
 
@@ -1140,6 +1175,14 @@ async function buildPedido(pedido_action = null){
     if(element_wr_img_editar_en_ver){
         element_wr_img_editar_en_ver.onclick = () => {
             openModal('full','Editar Pedido actual',null,'buildPedido',true,'editar');
+        }
+    }
+
+    //btn Guardar
+    const btn_GuardarForm = form_pedido.querySelector('#btn_GuardarForm');
+    if(btn_GuardarForm){
+        btn_GuardarForm.onclick = (e) => {
+            guardarPedido(e, pedido_action);
         }
     }
 
@@ -1294,6 +1337,7 @@ function crearDivItem(obj){
     div_item.dataset.nombre = obj.nombre;
     div_item.dataset.precio = obj.precio;
     div_item.dataset.cantidad = obj.cantidad;
+    div_item.dataset.cantidad_min = obj.cantidad_min;
     div_item.innerHTML = `
         <div class="d_art_row">
             <div class="datos_item datos_art">
@@ -1380,10 +1424,14 @@ function crearDivItem(obj){
             wr_btns_menos_mas.className = 'wr_btns_menos_mas';
             wr_btns_menos_mas.innerHTML = `
                 <div class="row row_big">
-                    <div class="dbtn" data-action="valor_menos">-</div>
-                    <div class="dbtn" data-action="valor_mas">+</div>
+                    <div class="dbtn" data-action="valor_menos">1 -</div>
+                    <div class="dbtn" data-action="valor_mas">1 +</div>
                 </div>
 
+                <div class="row row_sm ${cl_row_sm}">
+                    <div class="dbtn" data-action="valor_mitad_menos">0.5 -</div>
+                    <div class="dbtn" data-action="valor_mitad_mas">0.5 +</div>
+                </div>
                 <div class="row row_sm ${cl_row_sm}">
                     <div class="dbtn" data-action="decivalor_menos">0.1 -</div>
                     <div class="dbtn" data-action="decivalor_mas">0.1 +</div>
@@ -1406,6 +1454,14 @@ function crearDivItem(obj){
 
                     case 'valor_mas':
                         cambiarValor(div_item, 1);
+                        break;
+
+                    case 'valor_mitad_menos':
+                        cambiarValor(div_item, -0.5);
+                        break;
+
+                    case 'valor_mitad_mas':
+                        cambiarValor(div_item, 0.5);
                         break;
 
                     case 'decivalor_menos':
@@ -1439,6 +1495,7 @@ function cambiarValor(contenedor, incremento) {
 
     const tipo_item = contenedor.dataset.tipo_item;
     const id_item = contenedor.dataset.id_item;
+    
 
     // Buscar el artículo en el array único
     const item = pedido.arr_items.find(
@@ -1449,13 +1506,17 @@ function cambiarValor(contenedor, incremento) {
 
     if (!item) return;
 
+    // Obtener cantidad minima del item (0.5 o 1)
+    const cantidad_min_item = Number(contenedor.dataset.cantidad_min) || 1;
+
     // Obtener cantidad actual (metros o unidades)
-    let cantidad_item = parseFloat(item.cantidad) || 1;
+    let cantidad_item = parseFloat(item.cantidad) || cantidad_min_item;
 
     cantidad_item = Math.round((cantidad_item + incremento) * 10) / 10;
 
-    // No permitir valores inferiores a 1
-    cantidad_item = Math.max(1, cantidad_item);
+    // No permitir valores inferiores a cantidad_min_item
+    // cantidad_item = Math.max(1, cantidad_item);//antes
+    cantidad_item = Math.max(cantidad_min_item, cantidad_item);
 
     // Actualizar cantidad en item
     item.cantidad = cantidad_item;
@@ -1469,14 +1530,21 @@ function cambiarValor(contenedor, incremento) {
     const precio_item = Number(item.precio);
 
     // Actualizar artículo, importe y subtotal
-    calcularImporteItem(contenedor, cantidad_item, precio_item);
+    calcularImporteItem(
+        contenedor, 
+        cantidad_item, 
+        cantidad_min_item, 
+        precio_item
+    );
+
     calcularTotal();
 }
 
-function calcularImporteItem(contenedor, cantidad, precio) {
+function calcularImporteItem(contenedor, cantidad, cantidad_min, precio) {
     console.log('=== function calcularImporteItem() ===');
 
-    const cantidad_val = parseFloat(cantidad) || 1;
+    const cantidad_min_val = parseFloat(cantidad_min);
+    const cantidad_val = parseFloat(cantidad) || cantidad_min_val;
     const precio_val = parseFloat(precio);
     const importe_val = cantidad_val * precio_val;
 
@@ -1796,9 +1864,7 @@ function meterValor(nombre_valor, contenedor, valor){//nombre_valor: 'canal_vent
     }    
 }
 
-async function guardarPedido(event, modo_guardar = 'normal'){
-    //modo_guardar: 'normal' o 'fast' (para guardar rápido sin pasar por el formulario, 
-    //solo con los datos actuales de objLista y arr_lista)
+async function guardarPedido(event, pedido_action){
     console.log('=== function guardarPedido() ===');
     
     if(event){
@@ -1813,7 +1879,7 @@ async function guardarPedido(event, modo_guardar = 'normal'){
         //     aviso_text += ` <a onclick="showBlockCookies(); closeModal(null,true);">${obj_lang.d316}</a>.`;//Seleccionar Coockies
         //     openModal('center','Cookies',aviso_text,'showAviso');
         //     return;
-        // }
+        // }      
 
         const form_pedido = document.getElementById('form_pedido');
 
@@ -1829,10 +1895,6 @@ async function guardarPedido(event, modo_guardar = 'normal'){
         const estado_pago = form_pedido?.querySelector('#estado_pago').value.trim();
     
         let errors = [];
-
-        // if(modo_guardar === 'fast'){
-        //     nombre = objPedido.nombre;
-        // }
 
         if(id_cliente == ''){
             errors.push('Cliente');
@@ -1867,6 +1929,41 @@ async function guardarPedido(event, modo_guardar = 'normal'){
             `;
             showToast('error', aviso_text, 50, 'center', true, 'Atención');
             //return;
+        }
+
+
+
+        if(pedido_action == 'editar_estado'){
+            
+            objTaquilla = await getDataTaquillaFromBd(id_taquilla);
+            console.log('objTaquilla: ', objTaquilla);
+
+            const pregunta = `
+                <h3>¿Estás seguro de que quieres guardar el pedido con los siguientes datos?</h3> 
+                <p><span class="cl_campo mw_campo_100">id:</span> ${id_pedido}</p> 
+                <p><span class="cl_campo mw_campo_100">Cliente:</span> ${escaparHTML(objCliente.nombre) || '(no asignado)'}</p> 
+                <p><span class="cl_campo mw_campo_100">Taquilla:</span> ${escaparHTML(objTaquilla.nombre) || '(no asignado)'}</p> 
+                <p><span class="cl_campo mw_campo_100">Estado de pedido:</span> ${escaparHTML(convertirToTitleCase(estado_pedido)) || '--'}</p> 
+                <p><span class="cl_campo">Estado de pago:</span> ${escaparHTML(convertirToTitleCase(estado_pago)) || '--'}</p> 
+            `;
+
+            const respuesta = await openModal( //aqui await es importante!
+                'center',
+                'Guardar pedido',
+                pregunta,
+                'confirmGuardar',
+                true,
+                id_pedido
+            );
+
+            if(!respuesta){
+                //console.log("7755. Cancelar..."); //clic en "Cancelar"
+                return;
+            }
+
+            let text1 = 'sigo adelante para eliminar el pedido...'; //clic en "Aceptar"
+            console.log(text1);
+            //alert(text1);
         }
 
 
@@ -1928,6 +2025,7 @@ async function guardarPedido(event, modo_guardar = 'normal'){
 
                 //guardo el objeto antiguo para comparar después con el nuevo
                 const objPedidoOld = structuredClone(objPedido);
+                const objClienteOld = structuredClone(objCliente);//para actualizar saldo si se ha cambiado total_pagado
 
                 //Cojo datos del pedido desde BD
                 objPedido = await getDataPedidoFromBd(id_pedido);//IMPORTANTE para cojer todos los datos necesarios
@@ -1966,6 +2064,26 @@ async function guardarPedido(event, modo_guardar = 'normal'){
                     //3. new -> pero en vez de uno pinto todos para actualizar div filtros aplicados
                     //pintPedidoOne(objPedido, 'arriba');//div de pedido se pinta al inicio (arriba)
                     await loadPedidosAll();
+                }
+
+                //si se ha cambiado total_pagado, actualizo objCliente
+                if(Number(objPedidoOld.total_pagado) !== Number(objPedido.total_pagado)){
+                    const objClienteOld = structuredClone(objCliente);//para actualizar saldo si se ha cambiado total_pagado
+                    
+                    //Cojo datos del pedido desde BD
+                    objCliente = await getDataClienteFromBd(objPedido.id_cliente);//IMPORTANTE para cojer todos los datos necesarios
+                    console.log('objCliente: ', objCliente);
+
+                    const itemClienteUpdate = objDataClientes?.arr_data?.find(item => item.id_cliente == objPedido.id_cliente);
+                    if (itemClienteUpdate) {//es update del cliente existente
+        
+                        Object.assign(itemClienteUpdate, objCliente);
+                        // el objeto dentro de arr_data ya está actualizado
+
+                        //Actualizo d_art 
+                        pintClienteActiveSoloDatos();//en el contenedor_clientes
+                    }
+
                 }
 
                 //actualizo Taquillas y obj y DOM
@@ -2135,11 +2253,14 @@ async function deletePedido(event){
                 eid_block_pedidos.scrollIntoView({behavior: 'smooth'});//hago scroll al top del formulario donde hay mensaje
 
                 id_pedido = null;
-                objPedido = {};//reseteo objeto song
+                objPedido = {};//reseteo objeto pedido
 
                 //al eliminar uno pinto todos los registros para actualizar div filtros aplicados
                 await loadPedidosAll();
 
+                //actualizo clientes para calcular su saldo 
+                await loadClientesAll();
+                
                 //actualizo taquillas
                 await loadTaquillasAll();
 
@@ -2153,7 +2274,7 @@ async function deletePedido(event){
             console.error('data.dic_code: ',data.dic_code);
 
             let text_error = data.error;
-            showToast('error', text_error, 500,'center');
+            showToast('error', text_error, 500, 'center', true, 'Error');
 
         }
 
@@ -2444,6 +2565,9 @@ function pintPedidoOne(objPedidoOne, lugar_de_pintar = 'abajo'){//pintar solo un
         </div>
 
         <div class="tres_puntos_menu">
+            <div class="d_estados">
+                <span>Estados</span>
+            </div>
             <div class="d_ver">
                 <img class="img_acts img_ver" src="./images/img_ver_white_24x24.png">
             </div>
@@ -2457,7 +2581,7 @@ function pintPedidoOne(objPedidoOne, lugar_de_pintar = 'abajo'){//pintar solo un
     `;
 
     d_pedido.onclick = async (e) => {
-        // showToast('info', '3. p_song clicked en 3755', 1500);//test
+        // showToast('warn', '3. p_song clicked en 3755', 1500);//test
 
         console.log('e.currentTarget: ', e.currentTarget);
 
@@ -2492,6 +2616,7 @@ function pintPedidoOne(objPedidoOne, lugar_de_pintar = 'abajo'){//pintar solo un
             console.log('clic fuera de (tres puntos)');
 
             let mostrar_por_defecto = false;
+            let mostrar_estados = false;
             let mostrar_ver = false;
             let mostrar_editar = false;
             let mostrar_eliminar = false;
@@ -2515,6 +2640,10 @@ function pintPedidoOne(objPedidoOne, lugar_de_pintar = 'abajo'){//pintar solo un
                     console.log('clic en el boton de ver');
                     mostrar_ver = true;
                 }
+                else if(e.target.classList.contains('d_estados') || e.target.closest('.d_estados')){//clic en el boton de editar
+                    console.log('clic en el boton de estados');
+                    mostrar_estados = true;
+                }
                 else if(e.target.classList.contains('d_editar') || e.target.closest('.d_editar')){//clic en el boton de editar
                     console.log('clic en el boton de editar');
                     mostrar_editar = true;
@@ -2529,6 +2658,9 @@ function pintPedidoOne(objPedidoOne, lugar_de_pintar = 'abajo'){//pintar solo un
             //acción
             if(mostrar_por_defecto || mostrar_ver){
                 openModal('full','Pedido actual',null,'buildPedido',true,'ver');
+            }
+            else if(mostrar_estados){
+                openModal('full','Editar Estados del Pedido actual',null,'buildPedido',true,'editar_estados');
             }
             else if(mostrar_editar){
                 openModal('full','Editar Pedido actual',null,'buildPedido',true,'editar');
@@ -2900,12 +3032,12 @@ function buildBuscarPedido(){
 
         if(tipo_btn === 'exp'){//Explicación
             aviso_text = objModoBusquedaPedido[`modo${objFindParamsPedido.modo}`].desc_full;
-            showToast('info', aviso_text, 50, 'center', true, 'Explicación');
+            showToast('warn', aviso_text, 50, 'center', true, 'Explicación');
         }
 
         if(tipo_btn === 'ej'){//Ejemplo
             aviso_text = objModoBusquedaPedido[`modo${objFindParamsPedido.modo}`].ejemplo;
-            showToast('info', aviso_text, 50, 'center', true, 'Ejemplo');
+            showToast('warn', aviso_text, 50, 'center', true, 'Ejemplo');
         }
     }
 
@@ -2924,12 +3056,12 @@ function buildBuscarPedido(){
 
         if(tipo_btn === 'exp'){//Explicación
             aviso_text = objBuscarEnBusquedaPedido[`buscar_en${objFindParamsPedido.buscar_en}`].desc_full;
-            showToast('info', aviso_text, 50, 'center', true, 'Explicación');
+            showToast('warn', aviso_text, 50, 'center', true, 'Explicación');
         }
 
         if(tipo_btn === 'ej'){//Ejemplo
             aviso_text = objBuscarEnBusquedaPedido[`buscar_en${objFindParamsPedido.buscar_en}`].ejemplo;
-            showToast('info', aviso_text, 50, 'center', true, 'Ejemplo');
+            showToast('warn', aviso_text, 50, 'center', true, 'Ejemplo');
         }
     }
 

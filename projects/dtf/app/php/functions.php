@@ -2,6 +2,8 @@
 //=====================================================================================//
 // FUNCTIONS - START
 //=====================================================================================//
+//exit("fichero [functions.php] conectado correctamente");
+
 
 function debug($variable, $name_var = null){
     if($name_var != null) echo"<h3>$name_var: </h3>";
@@ -470,6 +472,7 @@ function get_client_ip_short(): ?string {
 /* uso */
 //echo get_client_ip_short() ?? 'IP no encontrada';
 
+
 /*
     Esta versión normalizeSearchText():
     funciona con intl (intl debe habilitarse en el hosting)
@@ -510,7 +513,7 @@ function normalizeSearchText(string $text): string {
 
     // 6) eliminar puntuación y símbolos
     $text = preg_replace(
-        '/[^\p{L}\p{N}§ ]+/u',
+        '/[^\p{L}\p{N}§ \-]+/u',//añado guión '-'
         ' ',
         $text
     );
@@ -592,9 +595,10 @@ function writeLog($message, $level = 'INFO') {
     //return;//test
     
     // Definir la ruta al archivo
-    $log_directory = '../logs';
+    //$log_directory = '../logs';//antes y mal
+    $log_directory = __DIR__ . '/logs';//ok
     
-    if($_SERVER['HTTP_HOST'] == 'holy-songs.com'){//HOSTALIA
+    if($_SERVER['HTTP_HOST'] === 'serg-apps.com'){//HOSTALIA
         $logFile = $log_directory . '/app_prod.log';  // Define la ruta del archivo de log en Hostalia
     }else{//LOCALHOST
         $logFile = $log_directory . '/app_local.log';  // Define la ruta del archivo de log en Localhost
@@ -631,12 +635,60 @@ function writeLog($message, $level = 'INFO') {
         $callingfile_short = $callingFile;
     }    
 
-    $logMessage = date('Y-m-d H:i:s') . " [$level] - $message - Archivo: [$callingfile_short] línea: [$callingLine]";
+    //Mensaje de log con fecha, nivel, mensaje, archivo y línea
+    //ejemplo:
+    //2026-12-03 15:27:58 [INFO] - texto_de_mensaje - Archivo: [test.php] - Línea: [14] - Ruta completa: [C:\xampp\htdocs\serg-apps\projects\dtf\app\php\datos\concepto\test.php] 
+    $logMessage = date('Y-m-d H:i:s') 
+        . " [$level] - $message" 
+        . " - Archivo: [$callingfile_short]" 
+        . " - Línea: [$callingLine]" 
+        . " - Ruta completa: [$callingFile]";
     
     // Escribe el mensaje en el archivo de log
-    error_log($logMessage . PHP_EOL, 3, $logFile);
+    $resultado = error_log($logMessage . PHP_EOL, 3, $logFile);
+
+    if (!$resultado) {
+        error_log(date('Y-m-d H:i:s') . ' No se pudo escribir en el archivo: ' . $logFile);
+    }
 }
 
+
+
+/*
+Lista de códigos HTTP más utilizados
+---------------------------------------------------------------------
+|                   Situación                                 Código|
+---------------------------------------------------------------------
+| Consulta realizada correctamente	                            200 |
+---------------------------------------------------------------------
+| Registro creado correctamente	                                201 |
+---------------------------------------------------------------------
+| Registro eliminado correctamente	                            200 |
+---------------------------------------------------------------------
+| Datos recibidos incorrectos                                   400 |
+---------------------------------------------------------------------
+| Usuario no autenticado	                                    401 |
+---------------------------------------------------------------------
+| Usuario sin permisos	                                        403 |
+---------------------------------------------------------------------
+| Concepto o pedido no encontrado                               404 |
+---------------------------------------------------------------------
+| Método HTTP no permitido	                                    405 |
+---------------------------------------------------------------------
+| Conflicto: no se puede eliminar un concepto con movimientos   409 |
+---------------------------------------------------------------------
+| Error de validación de campos	                                422 |
+---------------------------------------------------------------------
+| Error inesperado de PHP o SQL	                                500 |
+---------------------------------------------------------------------
+*/
+function responderJSON($respuesta, $http_code = 200) {
+    http_response_code($http_code);//aki se pone el código HTTP de respuesta
+    header('Content-Type: application/json; charset=utf-8');//pongo header para no ponerlo en cada fichero
+    
+    echo json_encode($respuesta, JSON_UNESCAPED_UNICODE);
+    exit;
+}
 
 
 //=====================================================================================//

@@ -87,7 +87,7 @@ async function buildTaquilla(taquilla_action = null){
             objCliente = {};//reset. IMPORTANTE para no cojer el id_cliente seleccionado antes.
         }
 
-        if(objTaquilla?.arr_pedidos.length > 0){
+        if(objTaquilla?.arr_pedidos?.length > 0){
             cl_solo_mostrar_si_hay_pedidos = '';//muestro
             taquilla.arr_pedidos = structuredClone(objTaquilla.arr_pedidos);//aki imprescindible structuredClone() y no [...array_new]
             console.log('taquilla.arr_pedidos:', taquilla.arr_pedidos);
@@ -984,7 +984,7 @@ async function deleteTaquilla(event){
             console.error('data.dic_code: ',data.dic_code);
 
             let text_error = data.error;
-            showToast('error', text_error, 500,'center');
+            showToast('error', text_error, 500, 'center', true, 'Error');
 
         }
 
@@ -1199,6 +1199,7 @@ async function pintTaquillasAll(){//pintar todos los div de taquillas, o al load
             console.log('objAlmacen: ', objAlmacen); 
 
             const id_almacen = objAlmacen.id_almacen;
+            const nombre_almacen = objAlmacen.nombre;
 
             //creo boton de taquillas según almacen
             const dbtn_almacen = document.createElement('div');
@@ -1241,7 +1242,7 @@ async function pintTaquillasAll(){//pintar todos los div de taquillas, o al load
 
             //hay taquillas en almacen
             if(objDataTaquillasByAlmacen.arr_data.length > 0){
-                console.log(`Hay ${objDataTaquillasByAlmacen.arr_data.length} taquillas en el almacen ${id_almacen}`);
+                console.log(`Hay ${objDataTaquillasByAlmacen.arr_data.length} taquillas en el almacen ${id_almacen} con el nombre ${nombre_almacen}`);
 
                 //CREAR DIV'S de taquillas según almacen
                 //Recorrer taquillas ... 
@@ -1252,7 +1253,7 @@ async function pintTaquillasAll(){//pintar todos los div de taquillas, o al load
                     pintTaquillaOne(contenedor, obj, 'abajo');
                 });
 
-                if(id_almacen_uso == 1){//Alcorcón (51 taquillas)
+                if(id_almacen == 1){//Alcorcón (51 taquillas)
                     addDivsInvisible(contenedor, '.d_taquilla');
                 }
 
@@ -1261,7 +1262,7 @@ async function pintTaquillasAll(){//pintar todos los div de taquillas, o al load
                 const d_prim = document.createElement('div');
                 d_prim.className = 'prim';
                 d_prim.innerHTML = `
-                    <span>Almacen no tiene taquillas.</span>
+                    <span>No se han encontrado taquillas en este almacén.</span>
                 `;
                 //quito grid_almacen para que el mensaje se vea centrado y no en grid
                 contenedor.querySelector('.contenedor_taquillas_inner').classList.remove(cl_grid_almacen);//quito 'grid_o'
@@ -1353,7 +1354,7 @@ function pintTaquillaOne(contenedorTaquilla, objTaquillaOne, lugar_de_pintar = '
     `;
 
     d_taquilla.onclick = async (e) => {
-        // showToast('info', '3. p_song clicked en 3755', 1500);//test
+        // showToast('warn', '3. p_song clicked en 3755', 1500);//test
 
         console.log('e.currentTarget: ', e.currentTarget);
 
@@ -1538,8 +1539,6 @@ async function findWordsTaquilla(){
                 objDataTaquillas = structuredClone(objDataTaquillasFinded);
                 console.log('objDataTaquillas: ', objDataTaquillas);
 
-
-
                 const modo_val = objModoBusquedaTaquilla[`modo${objFindParamsTaquilla.modo}`].titulo;
                 const buscar_en_val = objBuscarEnBusquedaTaquilla[`buscar_en${objFindParamsTaquilla.buscar_en}`].titulo;
 
@@ -1568,6 +1567,7 @@ async function findWordsTaquilla(){
                 pintFiltrosAplicados(eid_bl_buscar_taquillas, objDataPint);               
                                 
                 pintTaquillasAll();
+                showTaquillasByAlmacen('todos');
                 closeModal(null,true);
             }
         }
@@ -1799,12 +1799,12 @@ function buildBuscarTaquilla(){
 
         if(tipo_btn === 'exp'){//Explicación
             aviso_text = objModoBusquedaTaquilla[`modo${objFindParamsTaquilla.modo}`].desc_full;
-            showToast('info', aviso_text, 50, 'center', true, 'Explicación');
+            showToast('warn', aviso_text, 50, 'center', true, 'Explicación');
         }
 
         if(tipo_btn === 'ej'){//Ejemplo
             aviso_text = objModoBusquedaTaquilla[`modo${objFindParamsTaquilla.modo}`].ejemplo;
-            showToast('info', aviso_text, 50, 'center', true, 'Ejemplo');
+            showToast('warn', aviso_text, 50, 'center', true, 'Ejemplo');
         }
     }
 
@@ -1823,12 +1823,12 @@ function buildBuscarTaquilla(){
 
         if(tipo_btn === 'exp'){//Explicación
             aviso_text = objBuscarEnBusquedaTaquilla[`buscar_en${objFindParamsTaquilla.buscar_en}`].desc_full;
-            showToast('info', aviso_text, 50, 'center', true, 'Explicación');
+            showToast('warn', aviso_text, 50, 'center', true, 'Explicación');
         }
 
         if(tipo_btn === 'ej'){//Ejemplo
             aviso_text = objBuscarEnBusquedaTaquilla[`buscar_en${objFindParamsTaquilla.buscar_en}`].ejemplo;
-            showToast('info', aviso_text, 50, 'center', true, 'Ejemplo');
+            showToast('warn', aviso_text, 50, 'center', true, 'Ejemplo');
         }
     }
 

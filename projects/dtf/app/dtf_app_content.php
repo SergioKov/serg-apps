@@ -86,62 +86,8 @@ if (isset($_SESSION['login']) && $_SESSION['login'] === true) {
 
 <body>
 
-    <!-- Header de arriba - contenedor de ajustes de Transponer... -->
-    <header>
-
-        <!-- Menu de Header arriba - contenedor de transponer arriba ... -->
-        <div id="menu_contenido" class="">
-            <div id="menu_contenido_inner">
-
-                <div id="head_block_l" onclick="hideShowPuntosMenu()">
-                    <div id="hamburger" class="hamburger">
-                        <span></span>
-                        <span></span>
-                        <span></span>
-                    </div>
-                </div>
-
-                <div id="head_block_c">
-                    <div id="head_block_almacen_uso" class="btn d-none" onclick="showBlockName('almacenes')">...</div>
-                    <a href="<?= RUTA_APP ?>home">
-                        <img class="logo_sm" src="<?= RUTA_APP ?>images/dtf_app_logo_sm.png" alt="Logo de DTF App">
-                    </a>
-                </div>
-
-                <div id="head_block_r">
-                    <div class="wr_login" onclick="manejarLogin();" data-block_name="login" title="Login">
-                        <img id="img_login" class="btn_img" src="<?= RUTA_APP ?>./app/images/login2_yellow.svg">
-                    </div>
-                </div>
-
-            </div>
-        </div><!--/#menu_contenido-->
-
-        <!-- Puntos Menu - contenedor de menu desplegable... -->
-        <div id="puntosMenu" class="">
-            <ul>
-                <li onclick="showBlockName(this.dataset.block_name)" data-block_name="almacenes">Almacenes</li>
-                <li onclick="showBlockName(this.dataset.block_name)" data-block_name="clientes">Clientes</li>
-                <li onclick="showBlockName(this.dataset.block_name)" data-block_name="productos">Productos</li>
-                <li onclick="showBlockName(this.dataset.block_name)" data-block_name="bonos">Bonos</li>
-                <li onclick="showBlockName(this.dataset.block_name)" data-block_name="servicios">Servicios</li>
-                <li onclick="showBlockName(this.dataset.block_name)" data-block_name="tarifas">Tarifas</li>
-                <li onclick="showBlockName(this.dataset.block_name)" data-block_name="taquillas">Taquillas</li>
-                <li onclick="showBlockName(this.dataset.block_name)" data-block_name="pedidos">Pedidos</li>
-                <li onclick="showBlockName(this.dataset.block_name)" data-block_name="movimientos">Movimientos</li>
-
-                <li onclick="showBlockName(this.dataset.block_name)" data-block_name="conceptos">Conceptos</li>
-
-                <li class="d-none" on-click="" data-block_name="ingresos">Ingresos</li>
-                <li class="d-none" on-click="" data-block_name="gastos">Gastos</li>
-                <li class="d-none" on-click="" data-block_name="usuarios">Usuarios</li>
-                <li>---</li>
-                <li><a href="/home">Serg-Apps.com</a></li>
-            </ul>
-        </div><!--/#puntosMenu-->
-
-    </header><!--/header--><!---->
-
+    <!-- Header -->
+    <?php include __DIR__ . '/includes/header.php'; ?>   
 
 
     <!-- Main -->
@@ -165,11 +111,14 @@ if (isset($_SESSION['login']) && $_SESSION['login'] === true) {
 
         <?php include __DIR__ . '/includes/block_movimientos.php'; ?>
 
+        <?php include __DIR__ . '/includes/block_pestanias.php'; ?>
+
         <!-- pendiente de hacer... -->
         <?php include __DIR__ . '/includes/block_conceptos.php'; ?>
 
 
-    </div><!--/#main-->
+    </div>
+    <!--/#main-->
 
 
 
@@ -250,7 +199,8 @@ if (isset($_SESSION['login']) && $_SESSION['login'] === true) {
             </div><!--/wr_modcont-->
 
         </div><!--/myModalContent-->
-    </div><!--/myModal-->
+    </div>
+    <!--/myModal-->
 
 
 

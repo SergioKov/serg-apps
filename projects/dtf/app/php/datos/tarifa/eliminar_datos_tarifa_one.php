@@ -135,7 +135,7 @@ if($result->num_rows > 0){
 }else{
     
     $data = [
-        'success' => true,//AUNQUE NO TIENE DATOS , PONGO TRUE PARA QUE ENTRE EN EL BLOQUE
+        'success' => true,//AUNQUE NO TIENE DATOS, PONGO TRUE PARA QUE ENTRE EN EL BLOQUE
         'valorData' => 'no_tiene_datos'
     ];
 

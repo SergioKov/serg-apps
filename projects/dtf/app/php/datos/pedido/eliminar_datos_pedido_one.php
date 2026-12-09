@@ -4,169 +4,246 @@ $niveles_para_subir = '../../';
 include($niveles_para_subir . 'includes/config.php');
 session_start();//importante para ver al usuario logueado
 include($niveles_para_subir . 'functions.php');
+include($niveles_para_subir . 'includes/connect_db.php');
+include($niveles_para_subir . 'includes/validar_metodo_y_obtener_datos.php');
 
-/*
+
 //HACER PRUEBAS...
-echo json_encode([
-    'HACIENDO_PRUEBAS' => 'DESCOMENTAR EN PROD',
-    'success' => false,
-    'valorCampo' => 'no_tiene_datos',
-    'error' => 'No hay todos los parametros necesarios.',
-    'dic_code' => 'd251'
-],JSON_UNESCAPED_UNICODE);
-exit;
-*/
-
-
-
-
-
-//si los datos SÍ VIENEN desde el metodo permitido
-//es lo mismo que => if ($_SERVER['REQUEST_METHOD'] === 'POST' || $_SERVER['REQUEST_METHOD'] === 'GET'){
-if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
-    
-    if($_SERVER['REQUEST_METHOD'] === 'POST'){
-        // Obtener datos del cuerpo de la solicitud (en formato JSON)
-        $inputJSON = file_get_contents('php://input');
-        $datos = json_decode($inputJSON, true);
-        //debug($inputJSON, 'inputJSON');
-        //echo json_encode(['$datos' => $datos],JSON_UNESCAPED_UNICODE);
-        // Verificar que se decodificó correctamente
-
-        if ($datos === null) {
-            http_response_code(400);
-            echo json_encode([
-                'success' => false,
-                'valorData' => 'no_tiene_datos',
-                'error' => 'No hay todos los parametros necesarios.',
-                'dic_code' => 'd251'
-            ],JSON_UNESCAPED_UNICODE);
-            exit;
-        }
-
-        $id_pedido = $datos['id_pedido'];
-    } 
-
+if(FALSE){
+    $respuesta = [
+        'HACIENDO_PRUEBAS' => 'DESCOMENTAR EN PROD',
+        'success' => false,
+        'valorCampo' => 'no_tiene_datos',
+        'error' => 'No hay todos los parametros necesarios.',
+        'dic_code' => 'd251'
+    ];
+    responderJSON($respuesta);
 }
 
 
+// ===============================================================
+// 3. VALIDAR ID
+// ===============================================================
+// $id_pedido = $datos['id_pedido'];//aki no hace falta $conn->real_escape_string(...) ya que uso consultas preparadas
+$id_pedido = filter_var(
+    $datos['id_pedido'] ?? null,
+    FILTER_VALIDATE_INT
+);
 
-include($niveles_para_subir . 'includes/connect_db.php');
+if (!$id_pedido || $id_pedido <= 0) {
+    $respuesta = [
+        'success' => false,
+        'error' => 'El ID del pedido no es válido.',
+        'dic_code' => 'd251'
+    ];
+    responderJSON($respuesta, 400);//400 - Datos recibidos incorrectos 
+}
+// ===============================================================
+// end - 3. VALIDAR ID
+// ===============================================================
 
-$id_pedido = $datos['id_pedido'];//aki no hace falta $conn->real_escape_string(...) ya que uso consultas preparadas
 
 $id_user_logged = isset($_SESSION['id_user']) ? $_SESSION['id_user'] : null ;
 //echo_json_x($datos, 'datos');
 
-//luego añadire comprobacion de permisos de usuario para eliminar pedidos
+
+/*
+//luego añadire comprobacion de permisos de usuario para eliminar conceptos
 //por ahora lo comento...!
-// if(/*!$_SESSION['id_user'] || */ $_SESSION['email'] != 'sergiokovalchuk@gmail.com'){
-//     echo json_encode([
-//         'success' => false,
-//         'valorData' => '80.no_tiene_datos',
-//         'error' => 'El usuario no tiene permisos para eliminar pedidos.',
-//         'dic_code' => 'd...'
-//     ],JSON_UNESCAPED_UNICODE);
-//     exit;
-// }
-
-
-//busco si hay registro
-// Preparar y ejecutar la consulta
-$sql_init = "SELECT 
-                id_pedido, 
-                id_almacen, 
-                id_cliente, 
-                id_taquilla,
-
-                fecha_pedido, 
-                comentario, 
-
-                total,
-                created_at, 
-                updated_at
-                
-            FROM pedidos 
-            WHERE id_pedido = ?
-";
-$stmt = $conn->prepare($sql_init);
-$stmt->bind_param("i", $id_pedido);
-$stmt->execute();
-$result = $stmt->get_result();
-
-//echo_json_x($sql_init, 'sql');
-//debug_log_x($sql_init, 'sql');
-
-
-if($result->num_rows > 0){   
-    $row = $result->fetch_assoc();
-    //echo_json_x($row, 'row']);
-    
-    $id_pedido_bd = $row['id_pedido'];
-    $id_almacen_bd = $row['id_almacen'];
-    $id_cliente_bd = $row['id_cliente'];
-    $id_taquilla_bd = $row['id_taquilla'];
-
-    $data = [
-        'success' => true,
-        'id_pedido' => $row['id_pedido'],
-        'id_almacen' => $row['id_almacen'],
-        'id_cliente' => $row['id_cliente'],
-        'id_taquilla' => $row['id_taquilla'],
-        'fecha_pedido' => $row['fecha_pedido'],
-        'comentario' => $row['comentario'],
-        'total' => $row['total'],
-        'created_at' => $row['created_at'],
-        'updated_at' => $row['updated_at'],
-        'valorData' => 'hay_datos'
+if (
+    empty($_SESSION['id_user']) ||
+    !isset($_SESSION['email']) ||
+    $_SESSION['email'] !== 'sergiokovalchuk@gmail.com'
+) {
+    $respuesta = [
+        'success' => false,
+        'valorData' => '80.no_tiene_permisos',
+        'error' => 'El usuario no tiene permisos para eliminar conceptos.',
+        'dic_code' => 'd...'
     ];
+    responderJSON($respuesta, 403);
+}
+*/
 
-    //consulta para eliminar
-    $sql_delete = "DELETE FROM 
-                    pedidos 
-                   WHERE id_pedido = ?
+
+// ===============================================================
+// 4. ELIMINAR CONCEPTO
+// ===============================================================
+$transaccion_iniciada = false;
+$http_code = 200;//respuesta correcta por defecto. luego se reasigna si hay errores.
+
+try {
+
+    $conn->begin_transaction();
+    $transaccion_iniciada = true;
+
+    // -----------------------------------------------------------
+    // 4.1. Buscar y bloquear el pedido
+    // -----------------------------------------------------------
+    $sql_init = "SELECT 
+                    id_pedido, 
+                    id_almacen, 
+                    id_cliente, 
+                    id_taquilla,
+
+                    fecha_pedido, 
+                    comentario, 
+
+                    total,
+                    created_at, 
+                    updated_at
+                    
+                FROM pedidos 
+                WHERE id_pedido = ?
+                LIMIT 1
+                FOR UPDATE
     ";
-    $stmt = $conn->prepare($sql_delete);
-    $stmt->bind_param("i", $id_pedido_bd);
-    $result_delete = $stmt->execute();
+    $stmt = $conn->prepare($sql_init);
+    if (!$stmt) {
+        throw new Exception(
+            'Error al preparar la consulta del pedido: ' . $conn->error
+        );
+    }
+    $stmt->bind_param("i", $id_pedido);
+    if (!$stmt->execute()) {
+        throw new Exception(
+            'Error al buscar el pedido: ' . $stmt->error
+        );
+    }
+    $result = $stmt->get_result();
+    $row = $result->fetch_assoc();
+    $stmt->close();
+    // debug_log_x($row, 'row');
 
 
-    //si pedido tiene taquilla, actualizo su estado => libre
-    if($id_taquilla_bd){
-        $sql = "UPDATE taquillas
-                SET estado_taquilla = 'libre'
-                WHERE id_taquilla = ?
+    if (!$row) {//no existe el registro
+
+        $conn->rollback();
+        $transaccion_iniciada = false;
+
+        //$http_code = 404;//Concepto no encontrado
+        //$http_code es correcto. pero lo comento para mostrar aviso por JS
+
+        $respuesta = [
+            'success' => false,
+            'valorData' => 'no_tiene_datos',
+            'error' => 'El pedido no existe.'
+        ];
+
+    } else {//existe el registro
+
+        $id_pedido_bd = (int) $row['id_pedido'];
+        $id_almacen_bd = (int) $row['id_almacen'];
+        $id_cliente_bd = (int) $row['id_cliente'];
+        $id_taquilla_bd = (int) $row['id_taquilla'];
+        
+
+        //consulta para eliminar
+        $sql_delete = "DELETE FROM 
+                        pedidos 
+                    WHERE id_pedido = ?
         ";
-        $stmt = $conn->prepare($sql);
-        $stmt->bind_param("i", $id_taquilla_bd);
-        $result_taquilla3 = $stmt->execute();
+        $stmt_delete = $conn->prepare($sql_delete);
+        if (!$stmt_delete) {
+            throw new Exception(
+                'Error al preparar DELETE: ' . $conn->error
+            );
+        }
+        $stmt_delete->bind_param("i", $id_pedido_bd);
+        if (!$stmt_delete->execute()) {
+            throw new Exception(
+                'Error al eliminar pedido: ' . $stmt_delete->error
+            );
+        }
+        $filas_eliminadas = $stmt_delete->affected_rows;
+        $stmt_delete->close();
+        if ($filas_eliminadas !== 1) {
+            throw new Exception(
+                'No se pudo confirmar la eliminación del pedido.'
+            );
+        }
+
+        //los pedido_items se eliminan automáticamente por la relación ON DELETE CASCADE en la base de datos, 
+        //así que no hace falta eliminarlos manualmente.
+        
+
+        // ---------------------------------------------------
+        // si pedido tiene taquilla, actualizo su estado_taquilla => libre; id_cliente => NULL
+        // ---------------------------------------------------
+        if($id_taquilla_bd){
+            $sql = "UPDATE taquillas
+                    SET 
+                        id_cliente = NULL,
+                        estado_taquilla = 'libre'
+                    WHERE id_taquilla = ?
+            ";
+            $stmt = $conn->prepare($sql);
+            $stmt->bind_param("i", $id_taquilla_bd);
+            if (!$stmt->execute()) {
+                throw new Exception(
+                    'Error al actualizar taquilla: ' . $stmt->error
+                );
+            }
+        }
+        // ---------------------------------------------------
+        // end - si pedido tiene taquilla, actualizo su estado => libre
+        // ---------------------------------------------------
+
+
+        // Confirmar transacción
+        $conn->commit();
+        $transaccion_iniciada = false;
+
+        $respuesta = [
+            'success' => true,
+            'valorData' => 'registro_eliminado',
+
+            'id_pedido' => $row['id_pedido'],
+            'id_almacen' => $row['id_almacen'],
+            'id_cliente' => $row['id_cliente'],
+            'id_taquilla' => $row['id_taquilla'],
+
+            'fecha_pedido' => $row['fecha_pedido'],
+            'comentario' => $row['comentario'],
+            'total' => $row['total'],
+            'created_at' => $row['created_at'],
+            'updated_at' => $row['updated_at'],
+
+            'fecha_hora' => date('Y-m-d H:i:s')
+        ];
+
     }
-    
 
-    // Obtener la fecha y hora actual
-    $fechaHoraActual = date("Y-m-d H:i:s");
+} catch (Throwable $e) {
 
-
-    if($result_delete === TRUE){
-        $data['success'] = true;
-        $data['valorData'] = 'registro_eliminado';
-        $data['fecha_hora'] = $fechaHoraActual;
+    if ($transaccion_iniciada) {
+        $conn->rollback();
     }
 
-}else{
-    
-    $data = [
-        'success' => true,//AUNQUE NO TIENE DATOS , PONGO TRUE PARA QUE ENTRE EN EL BLOQUE
-        'valorData' => 'no_tiene_datos'
+    error_log('Error al eliminar pedido: ' . $e->getMessage());
+
+    //$http_code = 500;//Error inesperado de PHP o SQL
+    //$http_code es correcto. pero lo comento para mostrar aviso por JS
+
+    $respuesta = [
+        'success' => false,
+        'error' => 'No se pudo eliminar el pedido. No se aplicaron los cambios.'
     ];
+
+} finally {
+
+    // ===============================================================
+    // 5. CERRAR CONEXIÓN
+    // ===============================================================
+    $conn->close();
 
 }
 
-//Cierro conexion con bd
-$conn->close();
 
-// Enviar respuesta al pedido en formato JSON
-header('Content-Type: application/json; charset=utf-8');
-echo json_encode($data,JSON_UNESCAPED_UNICODE);
+// ===============================================================
+// 6. DEVOLVER RESPUESTA
+// ===============================================================
+// Enviar respuesta en formato JSON
+responderJSON($respuesta, $http_code);
 
 ?>

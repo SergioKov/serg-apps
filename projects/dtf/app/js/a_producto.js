@@ -21,6 +21,7 @@ function buildProducto(producto_action = null){
     //campos de input
     let id_producto_val = '';
     let nombre_val = '';
+    let cantidad_min_val = 1;//por defecto
     let descripcion_val = '';
 
     let precio_compra_val = '';
@@ -39,10 +40,8 @@ function buildProducto(producto_action = null){
     
     if(producto_action == 'nuevo'){//si es nueva
         
-        //mostrarPrim = false;    
-        //ocultarElementosPrimEn(lista_option_inner);
-        //ocultarElementosEditablesEn(lista_option_inner);
-        //mySizeCancion();//importante después de quitar opt_prim y mostrar opt_edit 
+        id_producto = null;//reset
+        objProducto = {};//reset
 
     }else{//si es: ver, editar, eliminar
         
@@ -58,6 +57,7 @@ function buildProducto(producto_action = null){
         } 
         id_producto_val = objProducto.id_producto;
         nombre_val = escaparHTML(objProducto.nombre) || '';
+        cantidad_min_val = objProducto.cantidad_min || 1;//def -> 1
         descripcion_val = escaparHTML(objProducto.descripcion) || '';
         
         precio_compra_val = (objProducto.precio_compra) ? escaparHTML(objProducto.precio_compra) : '';
@@ -209,6 +209,25 @@ function buildProducto(producto_action = null){
                     <input id="nombre" type="text" name="nombre" required="" placeholder=" " value="${nombre_val}">
                     <label for="nombre">Nombre del producto</label>
                 </div>
+
+
+                <!-- cantidad_min -->
+                <div class="form_group wr_input_general">
+                    <select id="cantidad_min" name="cantidad_min" class="sel_productos_select sel_opt">
+                        <option value="1">1 m</option>
+                        <option value="0.9">0.9 m</option>
+                        <option value="0.8">0.8 m</option>
+                        <option value="0.7">0.7 m</option>
+                        <option value="0.6">0.6 m</option>
+                        <option value="0.5">0.5 m</option>
+                        <option value="0.4">0.4 m</option>
+                        <option value="0.3">0.3 m</option>
+                        <option value="0.2">0.2 m</option>
+                        <option value="0.1">0.1 m</option>
+                    </select>
+                    <label for="cantidad_min">Cantidad mínima</label>
+                </div>
+                <!-- /cantidad_min -->
                
 
                 <!-- precio_compra -->
@@ -246,6 +265,17 @@ function buildProducto(producto_action = null){
             </form>
         </div>     
     `;
+
+    const select_cantidad_min = form_producto.querySelector('#cantidad_min');
+
+    //=============================================================================//
+    //start - funciones de form. 
+    //=============================================================================// 
+    
+    //cantidad_min
+    select_cantidad_min.value = cantidad_min_val;//al cargar formulario
+
+
 
     //añado action onclick a wr_img_editar_en_ver
     const element_wr_img_editar_en_ver = form_producto.querySelector('.wr_img_editar_en_ver');
@@ -292,18 +322,18 @@ async function guardarProducto(event, modo_guardar = 'normal'){
         const form_producto = document.getElementById('form_producto');
 
         const nombre = form_producto?.querySelector('#nombre').value.trim();
+        const cantidad_min = form_producto?.querySelector('#cantidad_min').value.trim();
         const descripcion = form_producto?.querySelector('#descripcion').value.trim();
         const precio_compra = form_producto?.querySelector('#precio_compra').value.trim();
         const precio_venta = form_producto?.querySelector('#precio_venta').value.trim();
     
         let errors = [];
 
-        if(modo_guardar === 'fast'){
-            nombre = objProducto.nombre;
-        }
-
         if(nombre == ''){
             errors.push('Nombre del producto');
+        }
+        if(cantidad_min == ''){
+            errors.push('Cantidad mínima del producto');
         }
        
         if(errors.length > 0){
@@ -323,6 +353,7 @@ async function guardarProducto(event, modo_guardar = 'normal'){
         const objProductoToSend = {
             id_producto: id_producto || null, //ya que se añade un nuevo producto, entonces no hay id_producto
             nombre,
+            cantidad_min,
             descripcion,
             precio_compra,
             precio_venta,
@@ -566,7 +597,7 @@ async function deleteProducto(event){
             console.error('data.dic_code: ',data.dic_code);
 
             let text_error = data.error;
-            showToast('error', text_error, 500,'center');
+            showToast('error', text_error, 500, 'center', true, 'Error');
 
         }
 
@@ -779,6 +810,7 @@ function pintProductoOne(objProductoOne, lugar_de_pintar = 'abajo'){//pintar sol
     
     let cl_da_comm = (objProductoOne.descripcion) ? '' : 'd-none';//si no hay título, lo oculto
     
+    const cantidad_min_text = (objProductoOne.cantidad_min) ? `${objProductoOne.cantidad_min} m` : '' ;
     const precio_compra_text = (objProductoOne.precio_compra) ? `${objProductoOne.precio_compra} €` : '--' ;
     const precio_venta_text = (objProductoOne.precio_venta) ? `${objProductoOne.precio_venta} €` : '--' ;
 
@@ -795,13 +827,18 @@ function pintProductoOne(objProductoOne, lugar_de_pintar = 'abajo'){//pintar sol
                 </div>
                 <div class="da_com ${cl_da_comm}">${escaparHTML(objProductoOne.descripcion) || '(sin descripcion)'}</div>
             </div>
+            
+            <div class="wr_datos">
+                <div class="art_cols art_col2">
+                    <div class="da_cantidad_min">${cantidad_min_text}</div>
+                </div>
+                <div class="art_cols art_col3">
+                    <div class="da_precio_compra">${precio_compra_text}</div>
+                </div>
 
-            <div class="art_cols art_col3">
-                <div class="da_precio_compra">${precio_compra_text}</div>
-            </div>
-
-            <div class="art_cols art_col4">
-                <div class="da_precio_venta">${precio_venta_text}</div>
+                <div class="art_cols art_col4">
+                    <div class="da_precio_venta">${precio_venta_text}</div>
+                </div>
             </div>
         </div>
 
@@ -823,7 +860,7 @@ function pintProductoOne(objProductoOne, lugar_de_pintar = 'abajo'){//pintar sol
     `;
 
     d_producto.onclick = async (e) => {
-        // showToast('info', '3. p_song clicked en 3755', 1500);//test
+        // showToast('warn', '3. p_song clicked en 3755', 1500);//test
 
         console.log('e.currentTarget: ', e.currentTarget);
 
@@ -1269,12 +1306,12 @@ function buildBuscarProducto(){
 
         if(tipo_btn === 'exp'){//Explicación
             aviso_text = objModoBusquedaProducto[`modo${objFindParamsProducto.modo}`].desc_full;
-            showToast('info', aviso_text, 50, 'center', true, 'Explicación');
+            showToast('warn', aviso_text, 50, 'center', true, 'Explicación');
         }
 
         if(tipo_btn === 'ej'){//Ejemplo
             aviso_text = objModoBusquedaProducto[`modo${objFindParamsProducto.modo}`].ejemplo;
-            showToast('info', aviso_text, 50, 'center', true, 'Ejemplo');
+            showToast('warn', aviso_text, 50, 'center', true, 'Ejemplo');
         }
     }
 
@@ -1293,12 +1330,12 @@ function buildBuscarProducto(){
 
         if(tipo_btn === 'exp'){//Explicación
             aviso_text = objBuscarEnBusquedaProducto[`buscar_en${objFindParamsProducto.buscar_en}`].desc_full;
-            showToast('info', aviso_text, 50, 'center', true, 'Explicación');
+            showToast('warn', aviso_text, 50, 'center', true, 'Explicación');
         }
 
         if(tipo_btn === 'ej'){//Ejemplo
             aviso_text = objBuscarEnBusquedaProducto[`buscar_en${objFindParamsProducto.buscar_en}`].ejemplo;
-            showToast('info', aviso_text, 50, 'center', true, 'Ejemplo');
+            showToast('warn', aviso_text, 50, 'center', true, 'Ejemplo');
         }
     }
 
@@ -1426,9 +1463,11 @@ function pintProductoActiveSoloDatos(){
 
     const div_da_nombre = d_producto.querySelector('.da_nombre');
     const div_da_com = d_producto.querySelector('.da_com');
+    const div_da_cantidad_min = d_producto.querySelector('.da_cantidad_min');
     const div_da_precio_compra = d_producto.querySelector('.da_precio_compra');
     const div_da_precio_venta = d_producto.querySelector('.da_precio_venta');
 
+    const cantidad_min_text = (objProducto.cantidad_min) ? `${objProducto.cantidad_min} m` : '--' ;
     const precio_compra_text = (objProducto.precio_compra) ? `${objProducto.precio_compra} €` : '--' ;
     const precio_venta_text = (objProducto.precio_venta) ? `${objProducto.precio_venta} €` : '--' ;
 
@@ -1436,6 +1475,10 @@ function pintProductoActiveSoloDatos(){
     //nombre
     div_da_nombre.textContent = objProducto.nombre || '(nombre no asignado)';
     div_da_nombre.classList.remove('d-none');//muestro tenga o no el nombre
+
+    //cantidad_min
+    div_da_cantidad_min.textContent = cantidad_min_text;
+    div_da_cantidad_min.classList.remove('d-none');//muestro tenga o no el precio
 
     //precio_compra
     div_da_precio_compra.textContent = precio_compra_text;

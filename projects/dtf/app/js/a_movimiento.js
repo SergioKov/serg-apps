@@ -84,7 +84,7 @@ async function buildMovimiento(movimiento_action = null){
 
         id_movimiento_val = objMovimiento.id_movimiento;
         id_concepto_val = objMovimiento.id_concepto;        
-        id_cliente_val = objMovimiento.id_cliente;
+        id_cliente_val = objMovimiento.id_cliente || '';//para input hace falta '' y no 'null'
         id_pedido_val = objMovimiento.id_pedido;
 
         if(id_concepto_val){
@@ -130,7 +130,7 @@ async function buildMovimiento(movimiento_action = null){
                 
         titulo_val = (objMovimiento.titulo) ? escaparHTML(objMovimiento.titulo) : '';
         comentario_val = (objMovimiento.comentario) ? escaparHTML(objMovimiento.comentario) : '';
-        confirmado_val = (objMovimiento.confirmado) ? escaparHTML(objMovimiento.confirmado) : '';
+        confirmado_val = objMovimiento.confirmado;//0 or 1
 
         metodo_pago_val = (objMovimiento.metodo_pago) ? escaparHTML(objMovimiento.metodo_pago) : '';
 
@@ -257,7 +257,7 @@ async function buildMovimiento(movimiento_action = null){
                     </span>
                     <span class="linea_fx">
                         <span class="cl_campo">Importe:</span>
-                        <span>${importe_val} €</span>
+                        <span>${formatoImporte(importe_val)} €</span>
                     </span>
                 </span><!--/.detalles_inner-->
             </p>
@@ -266,7 +266,7 @@ async function buildMovimiento(movimiento_action = null){
         ${(titulo_val) ? titulo_detalles.outerHTML : '' }
         ${(comentario_val) ? comentario_detalles.outerHTML : '' }
         
-        ${(movimiento_action == 'eliminar') ? wr_btns_eliminar.outerHTML : '' }
+        ${(movimiento_action == 'eliminar' && !id_pedido_val) ? wr_btns_eliminar.outerHTML : '' }
     `;
     
     //Botones de FORMULARIO
@@ -831,38 +831,36 @@ async function guardarMovimiento(event, modo_guardar = 'normal'){
                     await loadMovimientosAll();
                 }
 
-
-                //Cojo datos del cliente desde BD
-                objCliente = await getDataClienteFromBd(id_cliente);//IMPORTANTE para cojer todos los datos necesarios
-                console.log('objCliente: ', objCliente);
-
-                const itemClienteUpdate = objDataClientes?.arr_data?.find(item => item.id_cliente == id_cliente);
-                if(itemClienteUpdate){
-                    Object.assign(itemClienteUpdate, objCliente);
-                    // el objeto dentro de arr_data ya está actualizado
-
-                    //Actualizo d_art 
-                    pintClienteActiveSoloDatos();//en el contenedor_clientes
+                if(id_cliente){
+                    //Cojo datos del cliente desde BD
+                    objCliente = await getDataClienteFromBd(id_cliente);//IMPORTANTE para cojer todos los datos necesarios
+                    console.log('objCliente: ', objCliente);
+    
+                    const itemClienteUpdate = objDataClientes?.arr_data?.find(item => item.id_cliente == id_cliente);
+                    if(itemClienteUpdate){
+                        Object.assign(itemClienteUpdate, objCliente);
+                        // el objeto dentro de arr_data ya está actualizado
+    
+                        //Actualizo d_art 
+                        pintClienteActiveSoloDatos();//en el contenedor_clientes
+                    }
                 }
 
 
-
-                //Cojo datos del pedido desde BD
-                objPedido = await getDataPedidoFromBd(id_pedido);//IMPORTANTE para cojer todos los datos necesarios
-                console.log('objPedido: ', objPedido);
-
-                const itemPedidoUpdate = objDataPedidos?.arr_data?.find(item => item.id_pedido == id_pedido);
-                if(itemPedidoUpdate){
-                    Object.assign(itemPedidoUpdate, objPedido);
-                    // el objeto dentro de arr_data ya está actualizado
-
-                    //Actualizo d_art 
-                    pintPedidoActiveSoloDatos();//en el contenedor_pedidos
+                if(id_pedido){
+                    //Cojo datos del pedido desde BD
+                    objPedido = await getDataPedidoFromBd(id_pedido);//IMPORTANTE para cojer todos los datos necesarios
+                    console.log('objPedido: ', objPedido);
+    
+                    const itemPedidoUpdate = objDataPedidos?.arr_data?.find(item => item.id_pedido == id_pedido);
+                    if(itemPedidoUpdate){
+                        Object.assign(itemPedidoUpdate, objPedido);
+                        // el objeto dentro de arr_data ya está actualizado
+    
+                        //Actualizo d_art 
+                        pintPedidoActiveSoloDatos();//en el contenedor_pedidos
+                    }
                 }
-
-
-
-
 
                 //actualizo Taquillas y obj y DOM
                 await loadTaquillasAll();
@@ -1049,7 +1047,7 @@ async function deleteMovimiento(event){
             console.error('data.dic_code: ',data.dic_code);
 
             let text_error = data.error;
-            showToast('error', text_error, 500,'center');
+            showToast('error', text_error, 500, 'center', true, 'Error');
 
         }
 
@@ -1344,7 +1342,7 @@ function pintMovimientoOne(objMovimientoOne, lugar_de_pintar = 'abajo'){//pintar
     `;
 
     d_movimiento.onclick = async (e) => {
-        // showToast('info', '3. p_song clicked en 3755', 1500);//test
+        // showToast('warn', '3. p_song clicked en 3755', 1500);//test
 
         console.log('e.currentTarget: ', e.currentTarget);
 
@@ -1787,12 +1785,12 @@ function buildBuscarMovimiento(){
 
         if(tipo_btn === 'exp'){//Explicación
             aviso_text = objModoBusquedaMovimiento[`modo${objFindParamsMovimiento.modo}`].desc_full;
-            showToast('info', aviso_text, 50, 'center', true, 'Explicación');
+            showToast('warn', aviso_text, 50, 'center', true, 'Explicación');
         }
 
         if(tipo_btn === 'ej'){//Ejemplo
             aviso_text = objModoBusquedaMovimiento[`modo${objFindParamsMovimiento.modo}`].ejemplo;
-            showToast('info', aviso_text, 50, 'center', true, 'Ejemplo');
+            showToast('warn', aviso_text, 50, 'center', true, 'Ejemplo');
         }
     }
 
@@ -1811,12 +1809,12 @@ function buildBuscarMovimiento(){
 
         if(tipo_btn === 'exp'){//Explicación
             aviso_text = objBuscarEnBusquedaMovimiento[`buscar_en${objFindParamsMovimiento.buscar_en}`].desc_full;
-            showToast('info', aviso_text, 50, 'center', true, 'Explicación');
+            showToast('warn', aviso_text, 50, 'center', true, 'Explicación');
         }
 
         if(tipo_btn === 'ej'){//Ejemplo
             aviso_text = objBuscarEnBusquedaMovimiento[`buscar_en${objFindParamsMovimiento.buscar_en}`].ejemplo;
-            showToast('info', aviso_text, 50, 'center', true, 'Ejemplo');
+            showToast('warn', aviso_text, 50, 'center', true, 'Ejemplo');
         }
     }
 
@@ -1976,6 +1974,9 @@ function pintMovimientoActiveSoloDatos(){
     if(objMovimiento.confirmado){
         da_bola_html = `<img class="btn_img" src="./images/icon_ok_green.svg"></img>`;
         cl_da_bola = 'confirmado';
+    }else{
+        da_bola_html = `?`;//znak voprosa
+        cl_da_bola = 'no_confirmado';
     }
 
     if(objMovimiento.id_cliente){

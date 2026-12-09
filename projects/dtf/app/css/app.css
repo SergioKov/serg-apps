@@ -380,6 +380,13 @@ header:not(#myModal header) {
     gap: 5px;
 }
 
+/* pestañas en movil */
+.grid_pestanias {
+    display: grid;
+    grid-template-columns: repeat(1, 1fr);
+    gap: 10px;
+}
+
 .grid_f [data-id_almacen="1"] {
     /* display: none; */
 }
@@ -452,6 +459,7 @@ header:not(#myModal header) {
     cursor: pointer;
     position: relative;
     gap: 20px;
+    min-height: 56px;
 }
 .d_art:hover {
     background: #545454;
@@ -460,7 +468,8 @@ header:not(#myModal header) {
     background: #362000;
     outline: 3px solid #ff9800;
 }
-.d_art:not(.wr_block_find .d_art) {
+
+.d_art:not(.wr_block_find .d_art, .d_taquilla.d_art) {
     overflow: auto;
 }
 
@@ -478,6 +487,12 @@ header:not(#myModal header) {
     gap: 5px;
     justify-content: space-evenly;
 }
+
+
+.datos_pestania {
+    align-items: center;
+}
+
 
 .taq_codigo_apertura,
 .da_codigo_apertura,
@@ -633,7 +648,8 @@ header:not(#myModal header) {
 .tres_puntos_menu {
     background: grey;
     position: absolute;
-    top: 10px;
+    /* top: 10px; */
+    /* top: calc(50% - 27px); */
     padding: 10px;
     border-radius: 5px;
     display: flex;
@@ -664,12 +680,24 @@ header:not(#myModal header) {
     text-align: center;
     cursor: pointer;
 }
-.tres_puntos_menu div .img_acts{
+
+.tres_puntos_menu div .img_acts,
+.tres_puntos_menu .d_estados span
+{
     opacity: 0.7;
     transition: opacity 0.3s ease;
 }
-.tres_puntos_menu div:hover .img_acts{
+
+.tres_puntos_menu div:hover .img_acts,
+.tres_puntos_menu .d_estados:hover span
+{
     opacity: 1;
+}
+
+.d_estados {
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 
@@ -812,6 +840,22 @@ p.p_aviso a {
     min-width: 85px;
     display: inline-block;
     text-align: justify;
+}
+
+.mw_campo_90 {
+    min-width: 90px;
+}
+.mw_campo_95 {
+    min-width: 95px;
+}
+.mw_campo_100 {
+    min-width: 100px;
+}
+.mw_campo_105 {
+    min-width: 105px;
+}
+.mw_campo_110 {
+    min-width: 110px;
 }
 
 .no_visto {
@@ -1625,6 +1669,13 @@ p.prim .btn.tres_puntos .btn_img {
     color:red !important;
 }
 
+#d_confirmado .dbtn_no.active {
+    background: #FFEB3B !important;
+    color: brown;
+}
+#d_confirmado .dbtn_si.active {
+    background: green !important;
+}
 
 
 
@@ -1806,7 +1857,7 @@ p.prim .btn.tres_puntos .btn_img {
 
 #contenedor_tipos {
     overflow: auto;
-    height: 140px;
+    height: 250px;
 }
 
 #contenedor_lista_items{
@@ -2165,6 +2216,9 @@ p.prim .btn.tres_puntos .btn_img {
     }
 }
 
+.solo_estados {
+    display: none;
+}
 
 .d_buscar_by_id .wr_bl_buscar_head {
     padding-bottom: 0;
@@ -2245,6 +2299,7 @@ p.prim .btn.tres_puntos .btn_img {
     display: flex;
     flex-direction: row;
     align-items: flex-start;
+    align-items: center;
 }
 
 
@@ -2274,6 +2329,29 @@ p.prim .btn.tres_puntos .btn_img {
     opacity: 0.7;
     transition: opacity 0.3s ease;    
 }
-.col_ojo:hover img{
+.col_ojo:hover img {
     opacity: 1;
+}
+
+.da_subtotal,
+.da_iva_total
+{
+    display: none;
+}
+
+.d_frase {
+    display: flex;
+    flex-direction: column;
+    background: #f0e0c8;
+    padding: 5px;
+    border-radius: 5px;
+    color: grey;
+    margin: 10px 0;
+}
+
+.d_frase p {
+    display: flex;
+    justify-content: space-between;
+    padding: 3px 0px !important;
+    border-bottom: 1px dotted #a4a4a4;
 }

@@ -4,112 +4,100 @@ $niveles_para_subir = '../../';
 include($niveles_para_subir . 'includes/config.php');
 session_start();//importante para ver al usuario logueado
 include($niveles_para_subir . 'functions.php');
+include($niveles_para_subir . 'includes/connect_db.php');
+include($niveles_para_subir . 'includes/validar_metodo_y_obtener_datos.php');
 
 
-
-
-
-//si los datos NO VIENEN desde el metodo permitido
-if (!in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
-	// Manejar solicitudes incorrectas
-    http_response_code(400);
-    echo json_encode([
+//HACER PRUEBAS...
+if(FALSE){
+    $respuesta = [
+        'HACIENDO_PRUEBAS' => 'DESCOMENTAR EN PROD',
         'success' => false,
-        'error' => 'Solicitud incorrecta.',
-        'dic_code' => 'd250'
-    ],JSON_UNESCAPED_UNICODE);
-    exit;
+        'valorCampo' => 'no_tiene_datos',
+        'error' => 'No hay todos los parametros necesarios.',
+        'dic_code' => 'd251'
+    ];
+    responderJSON($respuesta);
 }
 
-//si los datos SÍ VIENEN desde desde el metodo permitido
-//es lo mismo que => if ($_SERVER['REQUEST_METHOD'] === 'POST' || $_SERVER['REQUEST_METHOD'] === 'GET'){
-if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
-    
-    if($_SERVER['REQUEST_METHOD'] === 'POST'){
-        $jsonString = file_get_contents('php://input');//saco datos del cuerpo de la solicitud. 
-        //debug($jsonString, 'jsonString');
-    }    
-    
-    // Recuperar datos JSON
-    $datos = json_decode($jsonString, true);
-    //debug($datos, 'datos');
-	//echo_json($datos, 'datos');
-	//echo_json_x($datos, 'datos');
+
+// ======================================================
+// Validar campos obligatorios
+// ======================================================
+$campo_obligatorio = 'nombre';
+if (!isset($datos[$campo_obligatorio]) || trim((string)$datos[$campo_obligatorio]) === '') {
+    $respuesta = [
+        'success' => false,
+        'error' => 'El campo ' . $campo_obligatorio . ' es obligatorio.',
+        'dic_code' => 'd301'
+    ];
+    responderJSON($respuesta, 400);//400 - Datos recibidos incorrectos
+}
+// ======================================================
+// end - Validar campos obligatorios
+// ======================================================
 
 
-    // Validar si la decodificación fue exitosa
-    if (json_last_error() === JSON_ERROR_NONE) {
-        // Validar estructura y contenido del JSON
-        if (isset($datos['nombre']) ) {//campo obligatorio para rellenar en formulario
-            //echo "JSON es válido y contiene las claves esperadas.";
-            //sigo adelante...
-        } else {
-            //echo "JSON no contiene las claves esperadas.";
-            http_response_code(400);
-            echo json_encode([
-                'success' => false,
-                'error' => 'Error al procesar el JSON. El objeto no contiene las claves esperadas.',
-                'dic_code' => 'd301'
-            ],JSON_UNESCAPED_UNICODE);
-            exit;
-        }
-    } else {
-        //echo "Error al decodificar JSON: " . json_last_error_msg();
-        //writeLog("Error al decodificar JSON. Error: [" . json_last_error_msg() . "]", 'ERROR');
+/*
+// NO SÉ SI NECESITO ESTE CÓDIGO. LO DEJO PARA AVERIGUAR LUEGO!!!
+// Recuperar los valores
+// if(isset($_SESSION['username']) && isset($_SESSION['id_user']) ) {//antes
+if( !empty($_SESSION['id_user']) && !empty($_SESSION['username'])) {//para pruebas, quitar en prod
+    //$id_user_logged = $_SESSION['id_user'];
+    //$username_logged = $_SESSION['username'];
+    $id_user_logged = 1;
+    $username_logged = 'demo_user';
+    //echo json_encode(['mensaje' => 'sesion username_logged: ' . $username_logged ]);        
+} else {
+    $id_user_logged = 5;
+    $username_logged = 'user_test_no_borrar';
+    //echo json_encode(['mensaje' => $username_logged]);
+    //writeLog("No existe sessión. Para insertar datos hay que loguearse antes. Solicitud incorrecta.");
 
-        http_response_code(400);
-        echo json_encode([
-            'success' => false,
-            'error' => 'Error al decodificar JSON.',
-            'json_last_error_msg' => json_last_error_msg(),
-            'dic_code' => 'd302'
-        ],JSON_UNESCAPED_UNICODE);
-        exit;
-    }
-
-    // Verificar que se decodificó correctamente
-    if ($datos === null) {
-        http_response_code(400);
-        echo json_encode([
-            'success' => false,
-            'error' => 'Error al procesar el JSON.',
-            'dic_code' => 'd235'
-        ],JSON_UNESCAPED_UNICODE);
-        exit;
-    }
-    
-
-    //exit('<br>hasta aki');
+    $respuesta = [
+        'success' => false,
+        'error' => 'No existe sesión. Para insertar datos hay que iniciar sesión.',
+        'dic_code' => 'd245'
+    ];
+    responderJSON($respuesta, 401);//401 - Usuario no autenticado
+}
+//echo_json_x($id_user_logged, 'id_user_logged');
+*/
 
 
-    // Recuperar los valores
-    if(true /*isset($_SESSION['username']) && isset($_SESSION['id_user']) */) {
-        //$id_user_logged = $_SESSION['id_user'];
-        //$username_logged = $_SESSION['username'];
-        $id_user_logged = 1;
-        $username_logged = 'demo_user';
-        //echo json_encode(['mensaje' => 'sesion username_logged: ' . $username_logged ]);        
-    } else {
-        $id_user_logged = 5;
-        $username_logged = 'user_test_no_borrar';
-        //echo json_encode(['mensaje' => $username_logged]);
-        
-        //writeLog("No existe sessión. Para insertar datos hay que loguearse antes. Solicitud incorrecta.");
-        
-        // Manejar solicitudes incorrectas
-        //http_response_code(400);
-        echo json_encode([
-            'success' => false,
-            'error' => 'No existe sessión. Para insertar datos hay que loguearse antes. Solicitud incorrecta.',
-            'dic_code' => 'd245'
-        ],JSON_UNESCAPED_UNICODE);
-        die();
-    }
-	//echo_json_x($id_user_logged, 'id_user_logged');
+// ======================================================
+// Comprobar si existe una sesión autenticada
+// ======================================================
+if( empty($_SESSION['id_user']) || empty($_SESSION['username']) ) {
+    $respuesta = [
+        'success' => false,
+        'error' => 'No existe una sesión activa. Para realizar esta operación debes iniciar sesión.',
+        'dic_code' => 'd245'
+    ];
+    responderJSON($respuesta, 401);//401 - Usuario no autenticado
+}
+// ======================================================
+// end - Comprobar si existe una sesión autenticada
+// ======================================================
 
-    include($niveles_para_subir . 'includes/connect_db.php');
 
-    
+
+// Obtener datos del usuario autenticado
+$id_user_logged = (int) $_SESSION['id_user'];
+$username_logged = $_SESSION['username'];
+//echo_json_x($id_user_logged, 'id_user_logged');
+//echo_json_x($username_logged, 'username_logged');
+
+
+$transaccion_iniciada = false;
+$http_code = 200;
+
+
+try {
+
+    // ===========================================================
+    // 1. Normalizar datos recibidos
+    // ===========================================================
     //ya que uso consulta preparada (prepared statements + bind_param()), no hay que usar $conn->real_escape_string()
     $id_bono = $datos['id_bono'];
     $id_producto = $datos['id_producto'];
@@ -119,40 +107,65 @@ if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
     $cantidad_bonificada = $datos['cantidad_bonificada'];
     $envio_gratis = ($datos['envio_gratis'] === '') ? null : $datos['envio_gratis'];//si viene vacio => null
     $precio = ($datos['precio'] === '') ? null : $datos['precio'];//si viene vacio => null
-    
-    //debug($title);
-    //debug($arr, 'arr');
-    //echo_json_x($arr_lista, 'arr_lista');
-    //exit('<br>hasta aki-2');
+
+    //IMPORTANTE! Normalizar Windows/Mac/Linux (debe estar con bind_param())
+    $nombre = str_replace(["\r\n", "\r"], "\n", $nombre);
+    $descripcion = str_replace(["\r\n", "\r"], "\n", $descripcion);    
+    // ===========================================================
+    // end - 1. Normalizar datos recibidos
+    // ===========================================================
+
+
+    //debug_log_x($data, 'data');
+    //echo_json_x($data, 'data');
 
     // Obtener la fecha y hora actual
     $fechaHoraActual = date("Y-m-d H:i:s");
-    
 
-    //busco si hay registro en la tabla a donde insertar array
-    $sql_prep = "SELECT id_bono 
+
+    // ===========================================================
+    // 2. Iniciar transacción
+    // ===========================================================
+    $conn->begin_transaction();
+    $transaccion_iniciada = true;
+
+
+    // ===========================================================
+    // 3. Buscar y bloquear el registro existente
+    // ===========================================================
+    $sql_prep = "SELECT 
+                    id_bono 
                 FROM bonos 
-                WHERE id_bono = ? 
+                WHERE id_bono = ?   
+                LIMIT 1 
+                FOR UPDATE
     ";
     $stmt = $conn->prepare($sql_prep);
-    if(!$stmt) {
-        die("Error SQL");
+    if (!$stmt) {
+        throw new Exception(
+            'Error al preparar la consulta del registro: ' . $conn->error
+        );
     }
     $stmt->bind_param("i", $id_bono);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    //debug_log_x($sql_preparada, 'sql_preparada');
-
-    if($result->num_rows > 0){
-        $row = $result->fetch_assoc();
-		//echo_json_x($row,'row');		
-        $stored_id_bono = $row["id_bono"];//1
-        $hay_id_bono_en_tabla = true;
-    }else{
-        $hay_id_bono_en_tabla = false;
+    if (!$stmt->execute()) {
+        throw new Exception(
+            'Error al buscar el registro: ' . $stmt->error
+        );
     }
+    $result = $stmt->get_result();
+    $row = $result->fetch_assoc();
+    $stmt->close();
+    //debug_log_x($row, 'row');
 
-	//echo_json_x($hay_id_bono_en_tabla, 'hay_id_bono_en_tabla');
+
+    if($row) {
+        $hay_id_bono_en_tabla = true;
+        $stored_id_bono = (int) $row["id_bono"];
+    } else {
+        $hay_id_bono_en_tabla = false;
+        $stored_id_bono = null;
+    }
+    //echo_json_x($hay_id_bono_en_tabla, 'hay_id_bono_en_tabla');
 
 
 
@@ -214,15 +227,11 @@ if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
     ";
     //mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);//para ver el error exacto
     $stmt = $conn->prepare($sql2_upsert);
-
     if (!$stmt) {
-        die('Error prepare: ' . $conn->error);
+        throw new Exception(
+            'Error al preparar UPSERT: ' . $conn->error
+        );
     }
-    
-    //IMPORTANTE! Normalizar Windows/Mac/Linux (debe estar con bind_param())
-    $nombre = str_replace(["\r\n", "\r"], "\n", $nombre);
-    $descripcion = str_replace(["\r\n", "\r"], "\n", $descripcion);
-
     $stmt->bind_param(
         "iissddid",
     
@@ -238,58 +247,94 @@ if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
         $envio_gratis,
         $precio
     );
-    $result2 = $stmt->execute();
+    if (!$stmt->execute()) {
+        throw new Exception(
+            'Error UPSERT: ' . $stmt->error
+        );
+    }
+    
+    // Guardar ID generado antes de ejecutar otras consultas
     $id_bono_insertado = $conn->insert_id;//importante! si se inserta tendrá id de insert, lo guardo en esta variable ya que con otras consultas (si hay) $conn->insert_id se modifica y no es el valor correcto para mi!!!
+    $stmt->close();
     //===============================================================//
     // end - UPSERT
     //===============================================================//
 
 
-    //Update o insert datos en la tabla $tabla
-    if($result2 === TRUE) {
+    // ===========================================================
+    // 6. Preparar respuesta
+    // ===========================================================
+    if($hay_id_bono_en_tabla){//si es update, id_almacen ya lo tengo
+        $action_val = 'is_update';
+        $id_bono_val = (int) $stored_id_bono;
+        $mensaje_val = 'Datos actualizados correctamente.';
+    }else{//es insert
+        $action_val = 'is_insert';
+        $id_bono_val = (int) $id_bono_insertado;//es id insertado del bono nuevo de esta $conn
+        $mensaje_val = 'Datos insertados correctamente.';
+    }
+    // ===========================================================
+    // end - 6. Preparar respuesta
+    // ===========================================================
 
-        if($hay_id_bono_en_tabla){//si es update, id_bono ya lo tengo
-            $action_val = 'is_update';
-            $action_tipo = 'is_update_bono';
-            $id_bono_val = $stored_id_bono;
-            $mensaje_val = 'Datos actualizados correctamente.';
-        }else{//es insert
-            $action_val = 'is_insert';
-            $action_tipo = 'is_insert_bono';
-            $id_bono_val = $id_bono_insertado;//es id insertado del bono nuevo de esta $conn
-            $mensaje_val = 'Datos insertados correctamente.';
-        }
+    //si no hay errores y se ha guradado upsert correctamente
+    //sigo adelante...
+    //si hay errores, salto a catch()
 
-        $respuesta = [
-            'success' => true,
-            'id_bono' => $id_bono_val,
-            'action' => $action_val,
-            'action_tipo' => $action_tipo,
-            'mensaje' => $mensaje_val
-        ];
 
-    }else{
+    // Todas las operaciones se han completado correctamente
+    // ===========================================================
+    // 7. Confirmar transacción
+    // ===========================================================
+    $conn->commit();
+    $transaccion_iniciada = false;
 
-        if($hay_id_bono_en_tabla){
-            $error_text = 'Error al actualizar datos: ';
-        }else{
-            $error_text = 'Error al insertar datos: ';
-        }
-        //writeLog($error_text . " [" . $conn->error . "]");
+    $respuesta = [
+        'success' => true,
+        'id_bono' => $id_bono_val,
+        'action' => $action_val,
+        'action_tipo' => $action_tipo,
+        'mensaje' => $mensaje_val
+    ];
 
-        $respuesta = [
-            'success' => false,
-            'error' => $error_text,
-            'conn_error' => $conn->error
-        ];
+} catch (Throwable $e) {
+
+    // Deshacer todas las operaciones
+    if ($transaccion_iniciada) {
+        $conn->rollback();//deshacer operaciones
+        $transaccion_iniciada = false;
     }
 
-    //Cierro conexion con bd
-    $conn->close();	
+    if($hay_id_bono_en_tabla){
+        $error_text = 'Error al actualizar datos: ';
+    }else{
+        $error_text = 'Error al insertar datos: ';
+    }
+    writeLog($error_text . ' [' . $e->getMessage() . ']','ERROR');//error solo en log para verlo yo
 
-    // Enviar respuesta al bono en formato JSON
-    header('Content-Type: application/json; charset=utf-8');
-    echo json_encode($respuesta,JSON_UNESCAPED_UNICODE);	
+    //$http_code = 500;//Error inesperado de PHP o SQL
+    //$http_code es correcto. pero lo comento para mostrar aviso por JS
+
+    $respuesta = [
+        'success' => false,
+        'error' => $error_text . 'No se aplicaron los cambios.',
+        'conn_error' => 'consulta este error en los logs de tu app'
+    ];
+
+} finally {
+
+    // ===============================================================
+    // 8. CERRAR CONEXIÓN Y DEVOLVER RESPUESTA
+    // ===============================================================
+    $conn->close();
+
 }
+
+
+// ===============================================================
+// 9. DEVOLVER RESPUESTA
+// ===============================================================
+// Enviar respuesta en formato JSON
+responderJSON($respuesta, $http_code);
 
 ?>

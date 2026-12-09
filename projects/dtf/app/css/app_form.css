@@ -210,6 +210,10 @@ textarea:not(:placeholder-shown) + label
     padding-top: 15px;
 }
 
+.wr_btns_editar_estado {
+    margin-top: -25px !important;
+}
+
 
  
 #contenedor_form_sm .wr_btns_eliminar 
@@ -231,7 +235,7 @@ textarea:not(:placeholder-shown) + label
 }
 
 form p.mensaje {
-    /* background: red; */
+    /* background: #3c3c3c; */
     text-align: left;
     white-space: normal;
     padding: 5px 0 5px;
@@ -239,11 +243,12 @@ form p.mensaje {
     color: #FF9800;
     display: flex;
     justify-content: space-between;
-    align-items: flex-end;
     margin-bottom: 30px;
     border-bottom: 1px solid #444444;
     position: relative;
+    align-items: flex-end;
 }
+
 .add_result {
     display: block;
     padding: 10px;

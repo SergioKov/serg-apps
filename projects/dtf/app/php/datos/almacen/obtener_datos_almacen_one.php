@@ -4,61 +4,60 @@ $niveles_para_subir = '../../';
 include($niveles_para_subir . 'includes/config.php');
 session_start();//importante para ver al usuario logueado
 include($niveles_para_subir . 'functions.php');
+include($niveles_para_subir . 'includes/connect_db.php');
+include($niveles_para_subir . 'includes/validar_metodo_y_obtener_datos.php');
 
 
-/*
 //HACER PRUEBAS...
-echo json_encode([
-    'HACIENDO_PRUEBAS' => 'DESCOMENTAR EN PROD',
-    'success' => false,
-    'valorCampo' => 'no_tiene_datos',
-    'error' => 'No hay todos los parametros necesarios.',
-    'dic_code' => 'd251'
-],JSON_UNESCAPED_UNICODE);
-exit;
-*/
-
-
-
-
-
-//si los datos SÍ VIENEN desde el metodo permitido
-//es lo mismo que => if ($_SERVER['REQUEST_METHOD'] === 'POST' || $_SERVER['REQUEST_METHOD'] === 'GET'){
-if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
-    
-    if($_SERVER['REQUEST_METHOD'] === 'POST'){
-        // Obtener datos del cuerpo de la solicitud (en formato JSON)
-        $inputJSON = file_get_contents('php://input');
-        $datos = json_decode($inputJSON, true);
-        //debug($inputJSON, 'inputJSON');
-        //echo json_encode(['$datos' => $datos]);
-        // Verificar que se decodificó correctamente
-
-        if ($datos === null) {
-            http_response_code(400);
-            echo json_encode([
-                'success' => false,
-                'valorData' => 'no_tiene_datos',
-                'error' => 'No hay todos los parametros necesarios.',
-                'dic_code' => 'd251'
-            ],JSON_UNESCAPED_UNICODE);
-            exit;
-        }
-
-        //aquí no hace falta $conn->real_escape_string() porque uso consulta preparada con bind_param()
-        $id_almacen = $datos['id_almacen'];
-    } 
-
+if(FALSE){
+    $respuesta = [
+        'HACIENDO_PRUEBAS' => 'DESCOMENTAR EN PROD',
+        'success' => false,
+        'valorCampo' => 'no_tiene_datos',
+        'error' => 'No hay todos los parametros necesarios.',
+        'dic_code' => 'd251'
+    ];
+    responderJSON($respuesta);
 }
 
+
+// ===============================================================
+// 3. VALIDAR ID
+// ===============================================================
+// $id_almacen = $datos['id_almacen'];//aki no hace falta $conn->real_escape_string(...) ya que uso consultas preparadas
+$id_almacen = filter_var(
+    $datos['id_almacen'] ?? null,
+    FILTER_VALIDATE_INT
+);
+
+if (!$id_almacen || $id_almacen <= 0) {
+    $respuesta = [
+        'success' => false,
+        'error' => 'El ID del registro no es válido.',
+        'dic_code' => 'd251'
+    ];
+    responderJSON($respuesta, 400);//400 - Datos recibidos incorrectos 
+}
+// ===============================================================
+// end - 3. VALIDAR ID
+// ===============================================================
+
+
 $id_user = isset($_SESSION['id_user']) ? $_SESSION['id_user'] : null ;
+$id_user_logged = isset($_SESSION['id_user']) ? $_SESSION['id_user'] : null ;
+//echo_json_x($datos, 'datos');
 
 
+// ===============================================================
+// 4. EJECUTAR CONSULTA
+// ===============================================================
+$http_code = 200;//respuesta correcta por defecto. luego se reasigna si hay errores.
 
-include($niveles_para_subir . 'includes/connect_db.php');
 
-//Consula el clientes por su id 
-$sql = "SELECT
+try {
+
+    //Consultar el registro por su id 
+    $sql = "SELECT
             a.id_almacen, 
             a.nombre, 
             a.direccion, 
@@ -67,52 +66,81 @@ $sql = "SELECT
             a.created_at, 
             a.updated_at
 
-        FROM almacenes a
+            FROM almacenes a
+            WHERE a.id_almacen = ?
+    ";
+    $stmt = $conn->prepare($sql);
+    if (!$stmt) {
+        throw new Exception(
+            'Error al preparar la consulta del registro: ' . $conn->error
+        );
+    }
+    $stmt->bind_param(
+        "i",
+        $id_almacen
+    );
+    if (!$stmt->execute()) {
+        throw new Exception(
+            'Error al buscar el registro: ' . $stmt->error
+        );
+    }
+    $result = $stmt->get_result();
+    $row = $result->fetch_assoc();
+    $stmt->close();
 
-        WHERE a.id_almacen = ?
-";
-$stmt = $conn->prepare($sql);
-$stmt->bind_param(
-    "i",
-    $id_almacen
-);
-$stmt->execute();
-$result = $stmt->get_result();
-$row = $result->fetch_assoc();
-
-
-
-if($row){   
-    //echo_json_x($row, 'row']);
-
-    $data = [
-        'success' => true,
-
-        'id_almacen' => $row['id_almacen'],
-        'nombre' => $row['nombre'],
-        'direccion' => $row['direccion'],
-        'comentario' => $row['comentario'],
-
-        'created_at' => $row['created_at'],
-        'updated_at' => $row['updated_at'],
+    if($row){   
+        //echo_json_x($row, 'row']);
     
-        'valorData' => 'hay_datos'
+        $respuesta  = [
+            'success' => true,
+    
+            'id_almacen' => $row['id_almacen'],
+            'nombre' => $row['nombre'],
+            'direccion' => $row['direccion'],
+            'comentario' => $row['comentario'],
+    
+            'created_at' => $row['created_at'],
+            'updated_at' => $row['updated_at'],
+        
+            'valorData' => 'hay_datos'
+        ];
+    
+    }else{
+        
+        $respuesta  = [
+            'success' => true,//AUNQUE NO TIENE DATOS, PONGO TRUE PARA QUE ENTRE EN EL BLOQUE
+            'valorData' => 'no_tiene_datos'
+        ];
+    
+    }
+
+} catch (Throwable $e) {
+
+    writeLog('Error al consultar el registro: ' . $e->getMessage(), 'ERROR');
+
+    //$http_code = 500;//Error inesperado de PHP o SQL
+    //$http_code es correcto. pero lo comento para mostrar aviso por JS	
+
+    $respuesta = [
+        'success' => false,
+        'error' => 'No se ha podido consultar el registro.',
+        'conn_error' => 'consulta este error en los logs de tu app'
     ];
 
-}else{
-    
-    $data = [
-        'success' => true,//AUNQUE NO TIENE DATOS , PONGO TRUE PARA QUE ENTRE EN EL BLOQUE
-        'valorData' => 'no_tiene_datos'
-    ];
+} finally {
+
+    // ===============================================================
+    // 5. CERRAR CONEXIÓN Y DEVOLVER RESPUESTA
+    // ===============================================================
+    $conn->close();
 
 }
 
-//Cierro conexion con bd
-$conn->close();
 
-// Enviar respuesta al cliente en formato JSON
-header('Content-Type: application/json; charset=utf-8');
-echo json_encode($data,JSON_UNESCAPED_UNICODE);
+// ===============================================================
+// 6. DEVOLVER RESPUESTA
+// ===============================================================
+// Enviar respuesta en formato JSON
+responderJSON($respuesta, $http_code);
 
 ?>

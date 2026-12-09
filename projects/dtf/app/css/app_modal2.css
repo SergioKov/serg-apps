@@ -58,7 +58,7 @@
     background: #272727;
     padding: 10px;
     overflow-y: auto;
-    max-height: 90vh;
+    max-height: calc(100vh - 45px - 20px - 20px);/* 45px header ; 20px padding */
 }
 
 .modal2_title {

@@ -156,7 +156,7 @@ function hay_id(id, id_name, func_name = ''){
                 break;
         }
 
-        showToast('info', text_aviso, 1000, 'center');
+        showToast('warn', text_aviso, 1000, 'center');
         return false;
     }
     console.log(func_name, ' --- id_name: ', id_name, ' --- id:', id);
@@ -678,6 +678,7 @@ function crearItemsSelector({
 
         const id = obj[campoId];//[campoId] porque campoId no es nombre de la propiedad. son diferentes.
         const nombre = obj.nombre;
+        const cantidad_min = obj.cantidad_min;
         const precio = Number(obj[campoPrecio]);//[campoPrecio] porque son diferentes en cada elemento 
 
         // Crear elemento seleccionable
@@ -687,6 +688,7 @@ function crearItemsSelector({
         d_item.dataset.id_item = id;
         d_item.dataset.nombre = nombre;
         d_item.dataset.precio = precio;
+        d_item.dataset.cantidad_min = cantidad_min;
         d_item.innerHTML = `
             <div class="datos_art">
                 <div class="wr_id_nombre">
@@ -722,6 +724,7 @@ function crearItemsSelector({
 
             const id_item = element.dataset.id_item;
             const nombre_item = element.dataset.nombre;
+            const cantidad_min_item = Number(element.dataset.cantidad_min);
             const precio_item = Number(element.dataset.precio);
 
             if (!id_item) return;
@@ -757,6 +760,7 @@ function crearItemsSelector({
                     calcularImporteItem(
                         div_item_existente,
                         item_existente.cantidad,
+                        item_existente.cantidad_min,
                         item_existente.precio
                     );
                 }
@@ -769,6 +773,7 @@ function crearItemsSelector({
                     id: id_item,
                     nombre: nombre_item,
                     cantidad: 1, //por defecto siempre 1
+                    cantidad_min: cantidad_min_item, //'0.5' o '1'
                     precio: precio_item,
                     importe: precio_item //se modifica luego
                 };
@@ -784,6 +789,7 @@ function crearItemsSelector({
                 calcularImporteItem(
                     div_item,
                     item.cantidad,
+                    item.cantidad_min,
                     item.precio
                 );
             }

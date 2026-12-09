@@ -1898,7 +1898,7 @@ function hay_id_lista(func_name = ''){
     if(!id_lista){
         console.warn(func_name + ' --- No hay id_lista. hago return...');
         //alert(func_name + ' --- No hay id_lista. hago return...');
-        showToast('info', 'No has seleccionado ninguna lista. Ve a la pestaña "Listas" para seleccionar o crear una lista nueva.', 1000, 'center');
+        showToast('warn', 'No has seleccionado ninguna lista. Ve a la pestaña "Listas" para seleccionar o crear una lista nueva.', 1000, 'center');
         return false;
     }
     console.log(func_name + ' --- id_lista: ', id_lista);
@@ -3594,7 +3594,7 @@ async function deleteSong(event, id_contenedor){
             contenedor.scrollIntoView({behavior: 'smooth'});//hago scroll al top del formulario donde hay mensaje
             
             if(hayElementosModalesAbiertos()){
-                showToast('error', text_error, 500,'center');
+                showToast('error', text_error, 500, 'center', true, 'Error');
             }
         }
 
@@ -4236,7 +4236,7 @@ async function findWordsSong(){
             `;
 
             p_song.onclick = async (e) => {
-                // showToast('info', '3. p_song clicked en 3755', 1500);//test
+                // showToast('warn', '3. p_song clicked en 3755', 1500);//test
 
                 console.log('e.currentTarget: ', e.currentTarget);
 
@@ -4468,7 +4468,7 @@ async function findWordsLista(){
             `;
 
             p_lista.onclick = (e) => {                
-                // showToast('info', '1. p_lista clicked en 4039', 1500);//test
+                // showToast('warn', '1. p_lista clicked en 4039', 1500);//test
                 
                 console.log('e.currentTarget: ', e.currentTarget);
     
@@ -4866,7 +4866,7 @@ async function listaSongGo(dirrection){
         if(prev_id_song === undefined){
             aviso_text = 'Has llegado a la primera canción.';
 
-            showToast('info', aviso_text, 1500, 'bottom', false,'', document.querySelector('.vista_fixed_body'));
+            showToast('warn', aviso_text, 1500, 'bottom', false,'', document.querySelector('.vista_fixed_body'));
             return;
         }
         
@@ -4882,7 +4882,7 @@ async function listaSongGo(dirrection){
         if(next_id_song === undefined){
             aviso_text = 'Has llegado a la última canción.';
 
-            showToast('info', aviso_text, 1500, 'bottom', false,'', document.querySelector('.vista_fixed_body'));
+            showToast('warn', aviso_text, 1500, 'bottom', false,'', document.querySelector('.vista_fixed_body'));
             return;
         }
         
@@ -5031,7 +5031,7 @@ function toggleAcordes() {
 
     acordesVisible = !acordesVisible;
 
-    showToast('info', text_estado, 2000, 'bottom', false,'', document.querySelector('.vista_fixed_body'));
+    showToast('warn', text_estado, 2000, 'bottom', false,'', document.querySelector('.vista_fixed_body'));
 
     refreshSwipeLayout();//refresco los bloques si de opacidad con gragSong => true
 }
@@ -5053,7 +5053,7 @@ function toggleTexto() {
 
     textoVisible = !textoVisible;
 
-    showToast('info', text_estado, 2000, 'bottom', false,'', document.querySelector('.vista_fixed_body'));
+    showToast('warn', text_estado, 2000, 'bottom', false,'', document.querySelector('.vista_fixed_body'));
 
     refreshSwipeLayout();//refresco los bloques si de opacidad con gragSong => true
 }
@@ -5085,7 +5085,7 @@ function toggleContenidoWidth() {
 
     contenidoWidth = !contenidoWidth;
 
-    showToast('info', text_estado, 2000, 'bottom', false,'', document.querySelector('.vista_fixed_body'));
+    showToast('warn', text_estado, 2000, 'bottom', false,'', document.querySelector('.vista_fixed_body'));
 
     refreshSwipeLayout();//refresco los bloques si de opacidad con gragSong => true
 }
@@ -6064,7 +6064,7 @@ function mostrarDragOver(){
     d_state_drag_song.classList.add('active');
     d_contenedor.classList.add('scrollbar_drag_over');//activo vista de scrollbar en contenedor para poder ver donde estoy
     
-    showToast('info', `Deslizamiento activado`, 2000, 'center', false,'', document.querySelector('.vista_fixed_body'));
+    showToast('warn', `Deslizamiento activado`, 2000, 'center', false,'', document.querySelector('.vista_fixed_body'));
 
     //ocultarMenuOver();//revisar ! hace falta?..
     refreshSwipeLayout();//refresco los bloques si de opacidad con gragSong => true
@@ -6081,7 +6081,7 @@ function ocultarDragOver(){
     d_state_drag_song.classList.remove('active');
     d_contenedor.classList.remove('scrollbar_drag_over');//desactivo vista de scrollbar en contenedor. que sea por defecto
     
-    showToast('info', `Deslizamiento desactivado`, 2000, 'center', false,'', document.querySelector('.vista_fixed_body'));
+    showToast('warn', `Deslizamiento desactivado`, 2000, 'center', false,'', document.querySelector('.vista_fixed_body'));
 
     resetPartialFieldsets();
     resetBottomPadding();
@@ -8321,7 +8321,7 @@ function parteCentral(param){
 
 
 //ejemplo de uso
-//showToast('info', 'Ajustes personalizados aplicados correctamente.', 2000, 'bottom', false, document.querySelector('.vista_fixed_body'));
+//showToast('warn', 'Ajustes personalizados aplicados correctamente.', 2000, 'bottom', false, document.querySelector('.vista_fixed_body'));
 
 
 
@@ -9840,7 +9840,7 @@ function makeColumns(num){
     currentNumColumns = num;//actualizo variable global para luego mostrar en el toast
     eid_block_cancion.querySelector('.contenedor').style.columnCount = currentNumColumns;
     
-    showToast('info', `Columnas: ${currentNumColumns}`, 2000, 'bottom', false,'', document.querySelector('.vista_fixed_body'));
+    showToast('warn', `Columnas: ${currentNumColumns}`, 2000, 'bottom', false,'', document.querySelector('.vista_fixed_body'));
 
     refreshSwipeLayout();//refresco los bloques si de opacidad con gragSong => true
 }
@@ -9852,7 +9852,7 @@ function aplicarFontSize(val){
 
     eid_block_cancion.querySelector('.vista_fixed .contenedor').style.fontSize = currentFontSize + 'px';
     
-    showToast('info', `Fuente aplicado: ${currentFontSize}px`, 2000, 'bottom', false,'', document.querySelector('.vista_fixed_body'));
+    showToast('warn', `Fuente aplicado: ${currentFontSize}px`, 2000, 'bottom', false,'', document.querySelector('.vista_fixed_body'));
 
     //setTimeout(()=>{
         refreshSwipeLayout();//refresco los bloques si de opacidad con gragSong => true
@@ -9864,7 +9864,7 @@ function aplicarNumColumns(val){
 
     makeColumns(val);
     
-    showToast('info', `Numero columnas aplicado: ${val}`, 2000, 'bottom', false,'', document.querySelector('.vista_fixed_body'));
+    showToast('warn', `Numero columnas aplicado: ${val}`, 2000, 'bottom', false,'', document.querySelector('.vista_fixed_body'));
 
     //setTimeout(()=>{
         refreshSwipeLayout();//refresco los bloques si de opacidad con gragSong => true
@@ -9914,7 +9914,7 @@ function changeFontSize(step) {
         //console.log('fin el: ', el);
     });
 
-    showToast('info', `Fuente: ${curFont_show}`, 2000, 'bottom', false, '', document.querySelector('.vista_fixed_body'));
+    showToast('warn', `Fuente: ${curFont_show}`, 2000, 'bottom', false, '', document.querySelector('.vista_fixed_body'));
 
     refreshSwipeLayout();//refresco los bloques si de opacidad con gragSong => true
 }
@@ -10073,7 +10073,7 @@ function aplicarSongAjustes(){
         setTimeout(()=>{
             permitirShowToast = true;//para mostrar toast 
             //para que no se muestre el ultimo mensaje por showToast(), muestro algo generico
-            showToast('info', 'Ajustes personalizados aplicados correctamente.', 2000, 'bottom', false, '', document.querySelector('.vista_fixed_body'));
+            showToast('warn', 'Ajustes personalizados aplicados correctamente.', 2000, 'bottom', false, '', document.querySelector('.vista_fixed_body'));
         },10);
 
     }
@@ -10120,7 +10120,7 @@ function aplicarUsersAjustes(){
         setTimeout(()=>{
             permitirShowToast = true;//para mostrar toast 
             //para que no se muestre el ultimo mensaje por showToast(), muestro algo generico
-            showToast('info', 'Ajustes personalizados de Usuario aplicados correctamente.', 2000, 'bottom', false, '', document.querySelector('.vista_fixed_body'));
+            showToast('warn', 'Ajustes personalizados de Usuario aplicados correctamente.', 2000, 'bottom', false, '', document.querySelector('.vista_fixed_body'));
         },10);
 
     }

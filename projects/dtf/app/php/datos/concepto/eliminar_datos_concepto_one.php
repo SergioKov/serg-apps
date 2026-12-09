@@ -4,150 +4,306 @@ $niveles_para_subir = '../../';
 include($niveles_para_subir . 'includes/config.php');
 session_start();//importante para ver al usuario logueado
 include($niveles_para_subir . 'functions.php');
+include($niveles_para_subir . 'includes/connect_db.php');
+include($niveles_para_subir . 'includes/validar_metodo_y_obtener_datos.php');
 
-/*
+
 //HACER PRUEBAS...
-echo json_encode([
-    'HACIENDO_PRUEBAS' => 'DESCOMENTAR EN PROD',
-    'success' => false,
-    'valorCampo' => 'no_tiene_datos',
-    'error' => 'No hay todos los parametros necesarios.',
-    'dic_code' => 'd251'
-],JSON_UNESCAPED_UNICODE);
-exit;
-*/
-
-
-
-
-
-//si los datos SÍ VIENEN desde el metodo permitido
-//es lo mismo que => if ($_SERVER['REQUEST_METHOD'] === 'POST' || $_SERVER['REQUEST_METHOD'] === 'GET'){
-if (in_array($_SERVER['REQUEST_METHOD'], $arr_metodos)){
-    
-    if($_SERVER['REQUEST_METHOD'] === 'POST'){
-        // Obtener datos del cuerpo de la solicitud (en formato JSON)
-        $inputJSON = file_get_contents('php://input');
-        $datos = json_decode($inputJSON, true);
-        //debug($inputJSON, 'inputJSON');
-        //echo json_encode(['$datos' => $datos],JSON_UNESCAPED_UNICODE);
-        // Verificar que se decodificó correctamente
-
-        if ($datos === null) {
-            http_response_code(400);
-            echo json_encode([
-                'success' => false,
-                'valorData' => 'no_tiene_datos',
-                'error' => 'No hay todos los parametros necesarios.',
-                'dic_code' => 'd251'
-            ],JSON_UNESCAPED_UNICODE);
-            exit;
-        }
-
-        $id_concepto = $datos['id_concepto'];
-    } 
-
+if(FALSE){
+    $respuesta = [
+        'HACIENDO_PRUEBAS' => 'DESCOMENTAR EN PROD',
+        'success' => false,
+        'valorCampo' => 'no_tiene_datos',
+        'error' => 'No hay todos los parametros necesarios.',
+        'dic_code' => 'd251'
+    ];
+    responderJSON($respuesta);
 }
 
 
+// ===============================================================
+// 3. VALIDAR ID
+// ===============================================================
+// $id_concepto = $datos['id_concepto'];//aki no hace falta $conn->real_escape_string(...) ya que uso consultas preparadas
+$id_concepto = filter_var(
+    $datos['id_concepto'] ?? null,
+    FILTER_VALIDATE_INT
+);
 
-include($niveles_para_subir . 'includes/connect_db.php');
+if (!$id_concepto || $id_concepto <= 0) {
+    $respuesta = [
+        'success' => false,
+        'error' => 'El ID del concepto no es válido.',
+        'dic_code' => 'd251'
+    ];
+    responderJSON($respuesta, 400);//400 - Datos recibidos incorrectos 
+}
+// ===============================================================
+// end - 3. VALIDAR ID
+// ===============================================================
 
-$id_concepto = $datos['id_concepto'];//aki no hace falta $conn->real_escape_string(...) ya que uso consultas preparadas
 
 $id_user_logged = isset($_SESSION['id_user']) ? $_SESSION['id_user'] : null ;
 //echo_json_x($datos, 'datos');
 
+
+/*
 //luego añadire comprobacion de permisos de usuario para eliminar conceptos
 //por ahora lo comento...!
-// if(/*!$_SESSION['id_user'] || */ $_SESSION['email'] != 'sergiokovalchuk@gmail.com'){
-//     echo json_encode([
-//         'success' => false,
-//         'valorData' => '80.no_tiene_datos',
-//         'error' => 'El usuario no tiene permisos para eliminar conceptos.',
-//         'dic_code' => 'd...'
-//     ],JSON_UNESCAPED_UNICODE);
-//     exit;
-// }
-
-
-//busco si hay registro
-// Preparar y ejecutar la consulta
-$sql_init = "SELECT 
-                id_concepto, 
-                
-                tipo_concepto, 
-                nombre, 
-                comentario,
-
-                created_at, 
-                updated_at
-                
-            FROM conceptos 
-            WHERE id_concepto = ?
-";
-$stmt = $conn->prepare($sql_init);
-$stmt->bind_param("i", $id_concepto);
-$stmt->execute();
-$result = $stmt->get_result();
-
-//echo_json_x($sql_init, 'sql');
-//debug_log_x($sql_init, 'sql');
-
-
-if($result->num_rows > 0){   
-    $row = $result->fetch_assoc();
-    //echo_json_x($row, 'row']);
-    
-    $id_concepto_bd = $row['id_concepto'];
-    $data = [
-        'success' => true,
-
-        'id_concepto' => $row['id_concepto'],
-        
-        'tipo_concepto' => $row['tipo_concepto'],
-        'nombre' => $row['nombre'],
-        'comentario' => $row['comentario'],
-
-        'created_at' => $row['created_at'],
-        'updated_at' => $row['updated_at'],
-
-        'valorData' => 'hay_datos'
+if (
+    empty($_SESSION['id_user']) ||
+    !isset($_SESSION['email']) ||
+    $_SESSION['email'] !== 'sergiokovalchuk@gmail.com'
+) {
+    $respuesta = [
+        'success' => false,
+        'valorData' => '80.no_tiene_permisos',
+        'error' => 'El usuario no tiene permisos para eliminar conceptos.',
+        'dic_code' => 'd...'
     ];
+    responderJSON($respuesta, 403);
+}
+*/
 
-    //consulta para eliminar
-    $sql_delete = "DELETE FROM 
-                    conceptos 
-                   WHERE id_concepto = ?
+
+// ===============================================================
+// 4. ELIMINAR CONCEPTO
+// ===============================================================
+$transaccion_iniciada = false;
+$http_code = 200;//respuesta correcta por defecto. luego se reasigna si hay errores.
+
+try {
+
+    $conn->begin_transaction();
+    $transaccion_iniciada = true;
+
+    // -----------------------------------------------------------
+    // 4.1. Buscar y bloquear el concepto
+    // -----------------------------------------------------------
+    $sql_init = "SELECT
+                    id_concepto,
+                    tipo_concepto,
+                    nombre,
+                    comentario,
+                    created_at,
+                    updated_at
+                FROM conceptos
+                WHERE id_concepto = ?
+                LIMIT 1
+                FOR UPDATE
     ";
-    $stmt = $conn->prepare($sql_delete);
-    $stmt->bind_param("i", $id_concepto_bd);
-    $result_delete = $stmt->execute();
+    $stmt = $conn->prepare($sql_init);
+    if (!$stmt) {
+        throw new Exception(
+            'Error al preparar la consulta del concepto: ' . $conn->error
+        );
+    }
+    $stmt->bind_param("i", $id_concepto);
+    if (!$stmt->execute()) {
+        throw new Exception(
+            'Error al buscar el concepto: ' . $stmt->error
+        );
+    }
+    $result = $stmt->get_result();
+    $row = $result->fetch_assoc();
+    $stmt->close();
 
-    // Obtener la fecha y hora actual
-    $fechaHoraActual = date("Y-m-d H:i:s");
+    if (!$row) {//no existe el registro
+
+        $conn->rollback();
+        $transaccion_iniciada = false;
+
+        //$http_code = 404;//Concepto no encontrado
+        //$http_code es correcto. pero lo comento para mostrar aviso por JS
+
+        $respuesta = [
+            'success' => false,
+            'valorData' => 'no_tiene_datos',
+            'error' => 'El concepto no existe.'
+        ];
+
+    } else {//existe el registro
+        
+        $id_concepto_bd = (int) $row['id_concepto'];
+
+        $total_registros_mov = 0;
+        $total_hijos = 0;
+
+        // -------------------------------------------------------
+        // 4.2. Comprobar movimientos asociados
+        // -------------------------------------------------------
+        if(TRUE){//siempre hago la comprobacion de movimientos
+            $sql_mov = "SELECT COUNT(*) AS total_registros
+                        FROM movimientos
+                        WHERE id_concepto = ?
+            ";
+            $stmt_mov = $conn->prepare($sql_mov);
+            if (!$stmt_mov) {
+                throw new Exception(
+                    'Error al preparar la consulta de movimientos: ' . $conn->error
+                );
+            }
+            $stmt_mov->bind_param("i", $id_concepto_bd);
+            if (!$stmt_mov->execute()) {
+                throw new Exception(
+                    'Error al consultar movimientos: ' . $stmt_mov->error
+                );
+            }
+            $row_mov = $stmt_mov->get_result()->fetch_assoc();
+            $total_registros_mov = (int) $row_mov['total_registros'];
+            $stmt_mov->close();
+        }
 
 
-    if($result_delete === TRUE){
-        $data['success'] = true;
-        $data['valorData'] = 'registro_eliminado';
-        $data['fecha_hora'] = $fechaHoraActual;
+        // -------------------------------------------------------
+        // 4.3. Comprobar conceptos hijos
+        // -------------------------------------------------------
+        if(TRUE){//siempre hago la comprobacion de conceptos hijos
+            $sql_hijos = "SELECT COUNT(*) AS total_hijos
+                        FROM conceptos
+                        WHERE id_concepto_padre = ?
+            ";
+            $stmt_hijos = $conn->prepare($sql_hijos);
+            if (!$stmt_hijos) {
+                throw new Exception(
+                    'Error al preparar la consulta de conceptos hijos: ' . $conn->error
+                );
+            }
+            $stmt_hijos->bind_param("i", $id_concepto_bd);
+            if (!$stmt_hijos->execute()) {
+                throw new Exception(
+                    'Error al consultar conceptos hijos: ' . $stmt_hijos->error
+                );
+            }
+            $row_hijos = $stmt_hijos->get_result()->fetch_assoc();
+            $total_hijos = (int) $row_hijos['total_hijos'];
+            $stmt_hijos->close();
+        }
+
+        //calculo total de todos los registros que impiden la eliminación
+        $total_registros = $total_registros_mov + $total_hijos;
+
+
+        // -------------------------------------------------------
+        // 4.4. Decidir si se permite eliminar
+        // -------------------------------------------------------
+        if ($total_registros > 0) {
+            // No permitir eliminar el concepto, porque tiene registros en otras tablas
+            
+            $conn->rollback();
+            $transaccion_iniciada = false;
+
+
+            if($total_registros === 1){//un registro
+                $frase_start = '<p>No se puede eliminar el concepto porque tiene un registro relacionado.</p>';
+                $frase_end = '<p>Elimina primero ese registro.</p>';
+            }else {//varios registros
+                $frase_start = '<p>No se puede eliminar el concepto porque tiene varios registros relacionados.</p>';
+                $frase_end = '<p>Elimina primero esos registros.</p>';
+            }
+
+            $frase = '';
+
+            if($total_registros_mov > 0){
+                $frase .= '<p><span>Movimientos:</span> <b>' . $total_registros_mov . '</b></p>';
+            }
+            if($total_hijos > 0){
+                $frase .= '<p><span>Conceptos hijos: </span> <b>' . $total_hijos . '</b></p>';
+            }
+
+            //$http_code = 409;//Conflicto: no se puede eliminar un concepto con movimientos 
+            //$http_code es correcto. pero lo comento para mostrar aviso por JS
+
+            $respuesta = [
+                'success' => false,
+                'valorData' => 'tiene registros en otras tablas',
+                'error' => $frase_start
+                    . '<div class="d_frase">' . $frase . '</div>'
+                    . $frase_end,
+                'total_registros_mov' => $total_registros_mov,
+                'total_hijos' => $total_hijos
+            ];
+
+        } else {
+            // permitir eliminar el concepto
+            
+            // ---------------------------------------------------
+            // 4.5. Eliminar concepto
+            // ---------------------------------------------------
+            $sql_delete = "DELETE FROM conceptos
+                           WHERE id_concepto = ?
+            ";
+            $stmt_delete = $conn->prepare($sql_delete);
+            if (!$stmt_delete) {
+                throw new Exception(
+                    'Error al preparar DELETE: ' . $conn->error
+                );
+            }
+            $stmt_delete->bind_param("i", $id_concepto_bd);
+            if (!$stmt_delete->execute()) {
+                throw new Exception(
+                    'Error al eliminar concepto: ' . $stmt_delete->error
+                );
+            }
+            $filas_eliminadas = $stmt_delete->affected_rows;
+            $stmt_delete->close();
+            if ($filas_eliminadas !== 1) {
+                throw new Exception(
+                    'No se pudo confirmar la eliminación del concepto.'
+                );
+            }
+
+            // Confirmar transacción
+            $conn->commit();
+            $transaccion_iniciada = false;
+
+            $respuesta = [
+                'success' => true,
+                'valorData' => 'registro_eliminado',
+
+                'id_concepto' => $row['id_concepto'],
+                'tipo_concepto' => $row['tipo_concepto'],
+                'nombre' => $row['nombre'],
+                'comentario' => $row['comentario'],
+
+                'created_at' => $row['created_at'],
+                'updated_at' => $row['updated_at'],
+
+                'fecha_hora' => date('Y-m-d H:i:s')
+            ];
+        }
     }
 
-}else{
-    
-    $data = [
-        'success' => true,//AUNQUE NO TIENE DATOS , PONGO TRUE PARA QUE ENTRE EN EL BLOQUE
-        'valorData' => 'no_tiene_datos'
+} catch (Throwable $e) {
+
+    if ($transaccion_iniciada) {
+        $conn->rollback();
+    }
+
+    error_log('Error al eliminar concepto: ' . $e->getMessage());
+
+    //$http_code = 500;//Error inesperado de PHP o SQL
+    //$http_code es correcto. pero lo comento para mostrar aviso por JS
+
+    $respuesta = [
+        'success' => false,
+        'error' => 'No se pudo eliminar el concepto. No se aplicaron los cambios.'
     ];
+
+} finally {
+
+    // ===============================================================
+    // 5. CERRAR CONEXIÓN
+    // ===============================================================
+    $conn->close();
 
 }
 
-//Cierro conexion con bd
-$conn->close();
 
-// Enviar respuesta al concepto en formato JSON
-header('Content-Type: application/json; charset=utf-8');
-echo json_encode($data,JSON_UNESCAPED_UNICODE);
+// ===============================================================
+// 6. DEVOLVER RESPUESTA
+// ===============================================================
+// Enviar respuesta en formato JSON
+responderJSON($respuesta, $http_code);
 
 ?>

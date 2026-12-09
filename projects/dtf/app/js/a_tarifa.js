@@ -21,6 +21,7 @@ function buildTarifa(tarifa_action = null){
     //campos de input
     let id_tarifa_val = '';
     let nombre_val = '';
+    let orden_mostrar_val = 1;//default
     let descripcion_val = '';
     let id_producto_val = '';
 
@@ -65,6 +66,7 @@ function buildTarifa(tarifa_action = null){
         } 
         id_tarifa_val = objTarifa.id_tarifa;
         nombre_val = escaparHTML(objTarifa.nombre) || '';
+        orden_mostrar_val = Number(objTarifa.orden_mostrar) || 1;
         descripcion_val = escaparHTML(objTarifa.descripcion) || '';
         id_producto_val = escaparHTML(objTarifa.id_producto) || '';
         
@@ -224,6 +226,23 @@ function buildTarifa(tarifa_action = null){
                 </div>
 
 
+                <!-- orden_mostrar -->
+                <div class="form_group wr_input_general">
+                    <input
+                        id="orden_mostrar"
+                        type="number"
+                        name="orden_mostrar"
+                        required
+                        placeholder=" "
+                        value="${orden_mostrar_val}"
+                        min="1"
+                        max="20"
+                        step="1"
+                    >
+                    <label for="orden_mostrar">Orden para mostrar</label>
+                </div>                 
+
+
                 <!-- Producto relacionado -->
                 <div class="form_group wr_input_general">
                     <select id="id_producto" name="id_producto" class="sel_productos_select sel_opt" required="">
@@ -358,6 +377,7 @@ async function guardarTarifa(event, modo_guardar = 'normal'){
         const form_tarifa = document.getElementById('form_tarifa');
 
         const nombre = form_tarifa?.querySelector('#nombre').value.trim();
+        const orden_mostrar = form_tarifa?.querySelector('#orden_mostrar').value.trim();
         const descripcion = form_tarifa?.querySelector('#descripcion').value.trim();
         const id_producto = form_tarifa?.querySelector('#id_producto').value.trim();
         const cantidad_desde = form_tarifa?.querySelector('#cantidad_desde').value.trim();
@@ -365,10 +385,6 @@ async function guardarTarifa(event, modo_guardar = 'normal'){
         const precio = form_tarifa?.querySelector('#precio').value.trim();
     
         let errors = [];
-
-        if(modo_guardar === 'fast'){
-            nombre = objTarifa.nombre;
-        }
 
         if(nombre == ''){
             errors.push('Nombre del tarifa');
@@ -397,6 +413,7 @@ async function guardarTarifa(event, modo_guardar = 'normal'){
         const objTarifaToSend = {
             id_tarifa: id_tarifa || null, //ya que se añade un nuevo tarifa, entonces no hay id_tarifa
             nombre,
+            orden_mostrar,
             descripcion,
             id_producto,
             cantidad_desde,
@@ -642,7 +659,7 @@ async function deleteTarifa(event){
             console.error('data.dic_code: ',data.dic_code);
 
             let text_error = data.error;
-            showToast('error', text_error, 500,'center');
+            showToast('error', text_error, 500, 'center', true, 'Error');
 
         }
 
@@ -759,7 +776,7 @@ async function loadTarifasAll(){
     `;
     
     const objDataPint = {
-        f_frase: '(Todos tarifas)',
+        f_frase: '(Todas tarifas)',
         f_num: objDataTarifas?.totalRows || 0,
         element_inner: wr_filtros_aplicados_inner,
     }
@@ -854,14 +871,14 @@ function getCantidadDesdeHastaText(obj){
 
 
     if(obj.cantidad_desde > 0 && obj.cantidad_hasta > 0){
-        cantidad_desde_hasta_text = `${obj.cantidad_desde}-${obj.cantidad_hasta} m`;//desde-hasta //'2-5m'
+        cantidad_desde_hasta_text = `${Number(obj.cantidad_desde)}-${Number(obj.cantidad_hasta)} m`;//desde-hasta //'2-5m'
     }else{
         if(obj.cantidad_desde > 0 && !obj.cantidad_hasta){
             //de 0 a 100
             if(obj.cantidad_desde == 1){
-                cantidad_desde_hasta_text = `${obj.cantidad_desde} m`;//solo desde //1m
+                cantidad_desde_hasta_text = `${Number(obj.cantidad_desde)} m`;//solo desde //1m
             }else{//mas de 1 -> 100+
-                cantidad_desde_hasta_text = `${obj.cantidad_desde}+ m`;//solo desde //1m
+                cantidad_desde_hasta_text = `${Number(obj.cantidad_desde)}+ m`;//solo desde //1m
             }
         }
     }
@@ -923,7 +940,7 @@ function pintTarifaOne(objTarifaOne, lugar_de_pintar = 'abajo'){//pintar solo un
     `;
 
     d_tarifa.onclick = async (e) => {
-        // showToast('info', '3. p_song clicked en 3755', 1500);//test
+        // showToast('warn', '3. p_song clicked en 3755', 1500);//test
 
         console.log('e.currentTarget: ', e.currentTarget);
 
@@ -1369,12 +1386,12 @@ function buildBuscarTarifa(){
 
         if(tipo_btn === 'exp'){//Explicación
             aviso_text = objModoBusquedaTarifa[`modo${objFindParamsTarifa.modo}`].desc_full;
-            showToast('info', aviso_text, 50, 'center', true, 'Explicación');
+            showToast('warn', aviso_text, 50, 'center', true, 'Explicación');
         }
 
         if(tipo_btn === 'ej'){//Ejemplo
             aviso_text = objModoBusquedaTarifa[`modo${objFindParamsTarifa.modo}`].ejemplo;
-            showToast('info', aviso_text, 50, 'center', true, 'Ejemplo');
+            showToast('warn', aviso_text, 50, 'center', true, 'Ejemplo');
         }
     }
 
@@ -1393,12 +1410,12 @@ function buildBuscarTarifa(){
 
         if(tipo_btn === 'exp'){//Explicación
             aviso_text = objBuscarEnBusquedaTarifa[`buscar_en${objFindParamsTarifa.buscar_en}`].desc_full;
-            showToast('info', aviso_text, 50, 'center', true, 'Explicación');
+            showToast('warn', aviso_text, 50, 'center', true, 'Explicación');
         }
 
         if(tipo_btn === 'ej'){//Ejemplo
             aviso_text = objBuscarEnBusquedaTarifa[`buscar_en${objFindParamsTarifa.buscar_en}`].ejemplo;
-            showToast('info', aviso_text, 50, 'center', true, 'Ejemplo');
+            showToast('warn', aviso_text, 50, 'center', true, 'Ejemplo');
         }
     }
 

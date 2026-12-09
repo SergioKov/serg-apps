@@ -129,6 +129,18 @@ function openModal(param = null, headerTitle = null, htmlTrans = null, action = 
                         mostrarConfirm(htmlTrans, param, resolve);
                     });
                     //break; aki no hace falta break porque hago return de la promise
+
+
+                case 'confirmGuardar'://se introduce objeto HTML (y no elemento.innerHTML como en 'showAviso')
+                    eid_h4_text.innerHTML = `${headerTitle} `;//'Избранныe модули Библии';    
+                    eid_modcont_body.style.overflow = 'auto';//habilita scroll
+                    eid_modcont_body.classList.add('theme_grey'); 
+                    
+                    return new Promise(resolve => {
+                        console.log('aki llamar mostrarConfirm()');
+                        mostrarConfirm(htmlTrans, param, resolve);
+                    });
+                    //break; aki no hace falta break porque hago return de la promise
                                 
                 default:
                     //console.log('indica action en openModal()');
@@ -631,4 +643,5 @@ function mostrarConfirm(htmlTrans, positionModal, resolve){
     }
     
 }
+
 

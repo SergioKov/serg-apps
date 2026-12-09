@@ -221,8 +221,8 @@ async function buildConcepto(concepto_action = null){
                 <!-- tipo_uso -->
                 <div class="form_group wr_input_general wr_tipo_uso">
                     <div class="d_info_sm" onclick="showInfo('tipo_uso')">i</div>
-                    <select id="tipo_uso" name="tipo_uso" class="sel_productos_select sel_opt" required="">
-                        <option value=""></option>>
+                    <select id="tipo_uso" name="tipo_uso" class="sel_productos_select sel_opt" r-equired=" ">
+                        <option value=""> -- por defecto -- </option>>
                         <option value="pago_pedido">Usar este concepto para PAGO de PEDIDO</option>>
                     </select>
                     <label for="tipo_uso">Tipo de uso del concepto</label>
@@ -689,7 +689,7 @@ async function deleteConcepto(event){
             console.error('data.dic_code: ',data.dic_code);
 
             let text_error = data.error;
-            showToast('error', text_error, 500,'center');
+            showToast('error', text_error, 500, 'center', true, 'Error');
 
         }
 
@@ -940,7 +940,7 @@ function pintConceptoOne(objConceptoOne, lugar_de_pintar = 'abajo'){//pintar sol
     `;
 
     d_concepto.onclick = async (e) => {
-        // showToast('info', '3. p_song clicked en 3755', 1500);//test
+        // showToast('warn', '3. p_song clicked en 3755', 1500);//test
 
         console.log('e.currentTarget: ', e.currentTarget);
 
@@ -1385,12 +1385,12 @@ function buildBuscarConcepto(){
 
         if(tipo_btn === 'exp'){//Explicación
             aviso_text = objModoBusquedaConcepto[`modo${objFindParamsConcepto.modo}`].desc_full;
-            showToast('info', aviso_text, 50, 'center', true, 'Explicación');
+            showToast('warn', aviso_text, 50, 'center', true, 'Explicación');
         }
 
         if(tipo_btn === 'ej'){//Ejemplo
             aviso_text = objModoBusquedaConcepto[`modo${objFindParamsConcepto.modo}`].ejemplo;
-            showToast('info', aviso_text, 50, 'center', true, 'Ejemplo');
+            showToast('warn', aviso_text, 50, 'center', true, 'Ejemplo');
         }
     }
 
@@ -1409,12 +1409,12 @@ function buildBuscarConcepto(){
 
         if(tipo_btn === 'exp'){//Explicación
             aviso_text = objBuscarEnBusquedaConcepto[`buscar_en${objFindParamsConcepto.buscar_en}`].desc_full;
-            showToast('info', aviso_text, 50, 'center', true, 'Explicación');
+            showToast('warn', aviso_text, 50, 'center', true, 'Explicación');
         }
 
         if(tipo_btn === 'ej'){//Ejemplo
             aviso_text = objBuscarEnBusquedaConcepto[`buscar_en${objFindParamsConcepto.buscar_en}`].ejemplo;
-            showToast('info', aviso_text, 50, 'center', true, 'Ejemplo');
+            showToast('warn', aviso_text, 50, 'center', true, 'Ejemplo');
         }
     }
 
