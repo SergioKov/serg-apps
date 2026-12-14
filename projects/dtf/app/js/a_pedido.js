@@ -754,10 +754,10 @@ async function buildPedido(pedido_action = null){
                 <!-- /Saldo del pedido -->
 
 
-                <!-- Saldo económico del Cliente -->
+                <!-- Saldo del Cliente -->
                 <div id="wr_saldo_cliente" class="wr_sel_opt_estado ${cl_wr_saldo_cliente} ${cl_solo_ver} ${cl_solo_estados}">
                     <h5>
-                        <span>Saldo económico del Cliente:</span>
+                        <span>Saldo del Cliente:</span>
                         <div class="d_info_sm" onclick="showInfo('cliente');">i</div>                    
                     </h5>
                     <div id="contenedor_saldo_cliente" class="bl_totales">
