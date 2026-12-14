@@ -459,7 +459,7 @@ header:not(#myModal header) {
     cursor: pointer;
     position: relative;
     gap: 20px;
-    min-height: 56px;
+    /* min-height: 56px; */
 }
 .d_art:hover {
     background: #545454;
