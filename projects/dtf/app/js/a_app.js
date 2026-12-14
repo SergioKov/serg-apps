@@ -656,7 +656,7 @@ function displayElementos(arr, show = true){
 }
 
 function crearItemsSelector({
-    tipo_item,          //'producto','bono','servicio'
+    tipo_item,              //'producto','bono','servicio'
     datos,                  //objDataProductos.arr_data, objDataBonos.arr_data, objDataServicios.arr_data
     contenedor_lista_items, //eid_contenedor_lista_items donde se colocan todos los items de pedido
     contenedor,             //eid_contenedor_select_producto, eid_contenedor_select_bono, eid_contenedor_select_servicio
@@ -678,8 +678,36 @@ function crearItemsSelector({
 
         const id = obj[campoId];//[campoId] porque campoId no es nombre de la propiedad. son diferentes.
         const nombre = obj.nombre;
-        const cantidad_min = obj.cantidad_min;
         const precio = Number(obj[campoPrecio]);//[campoPrecio] porque son diferentes en cada elemento 
+        
+        let cantidad_min;
+        let cantidad_metros;
+        let cantidad_metros_bonificada;
+
+
+        switch (tipo_item) {
+            case 'producto':
+                cantidad_min = obj.cantidad_min;//si es producto -> tiene cantidad_min.
+                cantidad_metros = 1;
+                cantidad_metros_bonificada = 0;
+                break;
+
+            case 'bono':
+                cantidad_min = 1;//no tiene -> por defecto 1;
+                cantidad_metros = obj.cantidad;
+                cantidad_metros_bonificada = obj.cantidad_bonificada;    
+                break;
+
+            case 'servicio':
+                cantidad_min = 1;//no tiene -> por defecto 1;
+                cantidad_metros = 0;
+                cantidad_metros_bonificada = 0;
+                break;
+        
+            default:
+                break;
+        }
+
 
         // Crear elemento seleccionable
         const d_item = document.createElement('div');
@@ -689,6 +717,8 @@ function crearItemsSelector({
         d_item.dataset.nombre = nombre;
         d_item.dataset.precio = precio;
         d_item.dataset.cantidad_min = cantidad_min;
+        d_item.dataset.cantidad_metros = cantidad_metros;
+        d_item.dataset.cantidad_metros_bonificada = cantidad_metros_bonificada;
         d_item.innerHTML = `
             <div class="datos_art">
                 <div class="wr_id_nombre">
@@ -714,9 +744,19 @@ function crearItemsSelector({
         d_item.onclick = (e) => {
             console.log('d_item clicked:', d_item );
 
-
             if (contenedor.classList.contains('solo_ver')) {
                 return;//no dejo cambiar el valor si es form_ver
+            }
+
+            //compruebo si existe cliente
+            if(!id_cliente && !objCliente.id_cliente){
+                let aviso_text = `
+                    <p>Es necesario seleccionar el cliente antes de añadir artículos al pedido para calcular correctamente sus precios.</p>
+                    <p>Por ejemplo, si el cliente tiene metros disponibles de algún bono, el precio del producto de este mismo bono sería <b>0.00</b> € hasta llegar a consumir todos los metros disponibles del bono. </p>
+                    <p>Al sobrepasar la cantidad de metros disponibles, se calculará el precio de metros de unidades sueltas del producto.</p>                
+                `;
+                showToast('warn', aviso_text, 50, 'center', true, 'Selecciona el cliente');
+                return;
             }
 
             const element = e.currentTarget;
@@ -724,10 +764,73 @@ function crearItemsSelector({
 
             const id_item = element.dataset.id_item;
             const nombre_item = element.dataset.nombre;
-            const cantidad_min_item = Number(element.dataset.cantidad_min);
             const precio_item = Number(element.dataset.precio);
+            const cantidad_min_item = Number(element.dataset.cantidad_min);
+            const cantidad_metros_item = Number(element.dataset.cantidad_metros);
+            const cantidad_metros_bonificada_item = Number(element.dataset.cantidad_metros_bonificada);
 
             if (!id_item) return;
+
+            //compruebo si ya existe bono comprado del mismo producto
+            if(tipo_item === 'bono'){
+                const bono_item = objDataBonos.arr_data.find(item => item.id_bono == id_item);
+                
+                if(bono_item){
+                    //saco id_producto del bono
+                    const id_producto_bono = bono_item.id_producto;
+                    const cliente_data_saldo = objCliente.arr_saldo_metros.find(item => item.id_producto == id_producto_bono);
+
+                    if(cliente_data_saldo && cliente_data_saldo.saldo_metros > 0){
+                        //todavia hay metros disponibles del mismo producto del bono. no dejo añadir el bono nuevo
+                        let aviso_text = `
+                            <p>El cliente actual <b>${objCliente.nombre}</b> todavía tiene <b>${cliente_data_saldo.saldo_metros}</b> metros disponibles del bono <b>${bono_item.nombre}</b> con el producto correspondiente <b>${cliente_data_saldo.id_producto} ${cliente_data_saldo.nombre}</b>.</p>
+                            <p>No es posible añadir un nuevo bono del mismo producto mientras el cliente tenga metros disponibles del bono anterior.</p>
+                            <p>Para añadir un bono nuevo hay que consumir todos los metros disponibles del bono anterior.</p>
+                        `;
+                        showToast('warn', aviso_text, 50, 'center', true, 'Atención');
+                        return;
+                    }
+
+                    const existe_producto_en_pedido = pedido.arr_items.some(//some retorna true o false. nunca el objeto
+                        item => item.tipo_item === 'producto' && item.id == id_producto_bono
+                    );
+
+                    if(existe_producto_en_pedido){
+                        let aviso_text = `
+                            <p>En el pedido ya existe un producto de este bono.</p> 
+                            <p>Para evitar errores en cálculos de metros disponibles de un bono comprado no se permite mezlar productos y bonos del mismo producto en un solo pedido.</p>
+                            <p>Para esto haz primero un pedido de bono de un producto y luego un pedido de producto del bono con el mismo producto.</p>
+                        `;
+                        showToast('warn', aviso_text, 50, 'center', true, 'Atención');
+                        return;
+                    }
+                }
+            }
+
+            //comprobar si existe bono del mismo producto
+            if(tipo_item === 'producto'){
+                const id_producto = id_item;
+                const bono_producto_item = objDataBonos.arr_data.find(item => item.id_producto == id_item);
+
+                if(bono_producto_item){
+                    const id_bono_producto = bono_producto_item.id_bono;
+
+                    const existe_bono_en_pedido = pedido.arr_items.some(//some retorna true o false. nunca el objeto
+                        item => item.tipo_item === 'bono' && item.id == id_bono_producto
+                    );
+
+                    if(existe_bono_en_pedido){
+                        let aviso_text = `
+                            <p>En el pedido ya existe un bono de este producto.</p>
+                            <p>Para evitar errores en cálculos de metros disponibles de un bono comprado no se permite mezlar productos y bonos del mismo producto en un solo pedido.</p>
+                            <p>Para esto haz primero un pedido de bono de un producto y luego un pedido de producto del bono con el mismo producto.</p>
+                        `;
+                        showToast('warn', aviso_text, 50, 'center', true, 'Atención');
+                        return;
+                    }
+                }               
+            }
+
 
             // Buscar el artículo existente por tipo_item e ID
             const item_existente = pedido.arr_items.find(
@@ -751,7 +854,7 @@ function crearItemsSelector({
 
                 if (div_item_existente) {
                     
-                    //si es producto,saco su precio de tarifas según cantidad de metros                    
+                    //si es producto, saco su precio de tarifas según cantidad de metros                    
                     if(item_existente.tipo_item === 'producto'){
                         actualizarPrecioProductoSegunTarifa(item_existente, div_item_existente);
                     }                    
@@ -761,6 +864,8 @@ function crearItemsSelector({
                         div_item_existente,
                         item_existente.cantidad,
                         item_existente.cantidad_min,
+                        item_existente.cantidad_metros,
+                        item_existente.cantidad_metros_bonificada,
                         item_existente.precio
                     );
                 }
@@ -774,6 +879,8 @@ function crearItemsSelector({
                     nombre: nombre_item,
                     cantidad: 1, //por defecto siempre 1
                     cantidad_min: cantidad_min_item, //'0.5' o '1'
+                    cantidad_metros: cantidad_metros_item, //según tipo_item
+                    cantidad_metros_bonificada: cantidad_metros_bonificada_item, //según tipo_item
                     precio: precio_item,
                     importe: precio_item //se modifica luego
                 };
@@ -790,6 +897,8 @@ function crearItemsSelector({
                     div_item,
                     item.cantidad,
                     item.cantidad_min,
+                    item.cantidad_metros,
+                    item.cantidad_metros_bonificada,
                     item.precio
                 );
             }
@@ -824,6 +933,27 @@ function actualizarPrecioProductoSegunTarifa(item, div_item) {
     }
 }
 
+function actualizarPrecioProductoSegunTarifaConCantidadCalculable(item, cantidad_calc) {
+    console.log('=== actualizarPrecioProductoSegunTarifaConCantidadCalculable() ===');
+    
+    if (item.tipo_item !== 'producto') return;
+
+    const tarifa_producto = objDataTarifas.arr_data.find(
+        tarifa =>
+            String(tarifa.id_producto) === String(item.id) &&
+            cantidad_calc >= Number(tarifa.cantidad_desde) &&
+            (
+                !tarifa.cantidad_hasta ||
+                cantidad_calc <= Number(tarifa.cantidad_hasta)
+            )
+    );
+
+    if(tarifa_producto){
+        item.precio = Number(tarifa_producto.precio);
+        console.log('new item.precio: ', item.precio);
+    }
+}
+
 
 function cleanContenedor(contenedor){
     console.log('=== function cleanContenedor() ===');
@@ -850,6 +980,13 @@ function formatoImporte(valor) {
     }).replace(/\./g, ' ').replace(',', '.');
 }
 
+function formatoMetros(valor) {
+    return (Number(valor) || 0).toLocaleString('es-ES', {
+        maximumFractionDigits: 2,
+        useGrouping: true
+    }).replace(/\./g, ' ').replace(',', '.');
+}
+
 function numeroPositivo(numero) {
     return Math.abs(Number(numero) || 0);
 }
@@ -868,6 +1005,10 @@ function resetId(id_name, contenedor, input_id){
             input_id.value = '';//reset
             objCliente = {};//reset
             pintDatosClienteFinded(contenedor, objCliente, input_id);
+            const eid_contenedor_saldo_metros_cliente = document.getElementById('contenedor_saldo_metros_cliente');
+            if(eid_contenedor_saldo_metros_cliente){
+                pintSaldoMetrosEnContenedor(eid_contenedor_saldo_metros_cliente, id_cliente);;
+            }
             break;
 
         case 'id_concepto':

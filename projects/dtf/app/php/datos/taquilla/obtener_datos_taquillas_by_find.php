@@ -215,6 +215,73 @@ try {
     // ===========================================================
 
 
+
+    //================================================================================//
+    // start - Consultar todas las líneas de los pedidos vinculados a una taquilla
+    //================================================================================//
+    if(TRUE){//aki siempre true!
+        $sql_ped = "SELECT
+                        p.id_pedido,
+                        p.id_taquilla,
+                        p.id_cliente,
+                        p.fecha_pedido,
+                        p.total,
+
+                        COALESCE(m.total_pagado, 0) AS total_pagado
+
+                    FROM pedidos p
+                    LEFT JOIN (
+                        SELECT
+                            id_pedido,
+                            SUM(importe) AS total_pagado
+                        FROM movimientos
+                        WHERE tipo_movimiento = 'ingreso'
+                        AND confirmado = 1
+                        AND id_pedido IS NOT NULL
+                        GROUP BY id_pedido
+                    ) m ON m.id_pedido = p.id_pedido
+
+                    WHERE p.is_deleted = 0
+                    ORDER BY p.id_pedido, p.fecha_pedido
+        ";
+        $stmt_ped = $conn->prepare($sql_ped);
+        if (!$stmt_ped) {
+            error_log('Error al preparar la consulta de pedidos en taquillas: ' . $conn->error);
+            http_response_code(500);
+            echo json_encode([
+                'success' => false,
+                'error' => 'No se pudieron consultar los pedidos en taquillas.'
+            ], JSON_UNESCAPED_UNICODE);
+            $conn->close();
+            exit;
+        }
+        $stmt_ped->execute();
+        $result_ped = $stmt_ped->get_result();
+
+        // Agrupar pedidos por taquilla
+        $arr_pedidos_por_taquilla = [];
+
+        while ($item = $result_ped->fetch_assoc()) {
+
+            $id_taquilla_ped = $item['id_taquilla'];
+
+            // Añadir la línea al array único de la taquilla
+            $arr_pedidos_por_taquilla[$id_taquilla_ped][] = [
+                'id_pedido'      => $item['id_pedido'],
+                'id_taquilla'    => $item['id_taquilla'],
+                'id_cliente'     => $item['id_cliente'],
+                'fecha_pedido'   => $item['fecha_pedido'],
+                'total'          => (float) $item['total'],
+                'total_pagado'   => (float) $item['total_pagado'],
+            ];
+        }
+        $stmt_ped->close();
+    }
+    //================================================================================//
+    // end - Consultar todas las líneas de los pedidos vinculados a una taquilla
+    //================================================================================//
+
+
     if($totalRows > 0){   
         
         $respuesta = [

@@ -286,6 +286,7 @@ const arr_valores_permitidos = [
     'tipo_concepto'
 ];
 
+let iva_incluido_def = 0;//por defecto 'SIN IVA'
 
 //new - como ejemplo
 let pedido_def = {
@@ -318,22 +319,34 @@ let pedido_def = {
     arr_pagos: [],
 
     subtotal: 0,
-    iva_incluido: 1,
+    iva_incluido: iva_incluido_def,
     iva_total: 0,
     total: 0,
     total_pagado: 0,
-    saldo: 0
+    saldo: 0,
+    
+    metros_producto: 0,
+    metros_bono: 0,
+    metros_bono_bonificados: 0,
+    total_metros: 0,
+    saldo_metros: 0,
 };
 
 let pedido = {
     arr_items: [],
     arr_pagos: [],
     subtotal: 0,
-    iva_incluido: 1,
+    iva_incluido: iva_incluido_def,
     iva_total: 0,
     total: 0,
     total_pagado: 0,
-    saldo: 0
+    saldo: 0,
+    
+    metros_producto: 0,
+    metros_bono: 0,
+    metros_bono_bonificados: 0,
+    total_metros: 0,
+    saldo_metros: 0,
 };
 
 let taquilla = {
@@ -342,6 +355,7 @@ let taquilla = {
 
 let cliente = {
     info_saldo_cliente: 'Sin información todavía...',
+    info_saldo_metros_cliente: 'Para ver el desglose de los metros disponibles de cada bono, pincha en el nombre del producto correspondiente a continuación.',
 }
 
 let mensaje_whatsapp = 

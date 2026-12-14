@@ -107,10 +107,18 @@ try {
     $canal_venta = $datos['canal_venta'];
     $canal_aviso = $datos['canal_aviso'];
     $tipo_pago = $datos['tipo_pago'];
+    $titulo = $datos['titulo'];
     $comentario = $datos['comentario'];
     $estado_pedido = $datos['estado_pedido'];
     $estado_pago = $datos['estado_pago'];
 
+    //datos métricos
+    $metros_producto = ($datos['metros_producto'] === '') ? null : (float) $datos['metros_producto'];//si viene vacio => null
+    $metros_bono = ($datos['metros_bono'] === '') ? null : (float) $datos['metros_bono'];//si viene vacio => null
+    $metros_bono_bonificados = ($datos['metros_bono_bonificados'] === '') ? null : (float) $datos['metros_bono_bonificados'];//si viene vacio => null
+    $total_metros = ($datos['total_metros'] === '') ? null : (float) $datos['total_metros'];//si viene vacio => null
+
+    //datos económicos
     $subtotal = ($datos['subtotal'] === '') ? null : (float) $datos['subtotal'];//si viene vacio => null
     $iva_incluido = ($datos['iva_incluido'] === '') ? 0 : $datos['iva_incluido'];//si viene vacio => 0
     $iva_total = ($datos['iva_total'] === '') ? null : (float) $datos['iva_total'];//si viene vacio => null
@@ -157,6 +165,7 @@ try {
     //===========================================================//
 
     //IMPORTANTE! Normalizar Windows/Mac/Linux (debe estar con bind_param())
+    $titulo = str_replace(["\r\n", "\r"], "\n", $titulo);
     $comentario = str_replace(["\r\n", "\r"], "\n", $comentario);
     // ===========================================================
     // end - 1. Normalizar datos recibidos
@@ -358,12 +367,18 @@ try {
                         fecha_pedido,
                         canal_venta,
                         canal_aviso,
+                        titulo,
                         comentario,
 
                         estado_pedido,
 
                         tipo_pago,
                         estado_pago,
+
+                        metros_producto,
+                        metros_bono,
+                        metros_bono_bonificados,
+                        total_metros,
                     
                         subtotal,
                         iva_incluido,
@@ -375,9 +390,10 @@ try {
                     VALUES
                     (
                         ?, ?, ?, ?,
-                        ?, ?, ?, ?,
+                        ?, ?, ?, ?, ?,
                         ?, 
                         ?, ?,
+                        ?, ?, ?, ?,
                         ?, ?, ?, ?,
                         NOW()
                     )
@@ -389,14 +405,20 @@ try {
                         id_taquilla = VALUES(id_taquilla),
 
                         fecha_pedido = VALUES(fecha_pedido),
-                        comentario = VALUES(comentario), 
                         canal_venta = VALUES(canal_venta),
                         canal_aviso = VALUES(canal_aviso),
+                        titulo = VALUES(titulo), 
+                        comentario = VALUES(comentario), 
                     
                         estado_pedido = VALUES(estado_pedido),
 
                         tipo_pago = VALUES(tipo_pago),
                         estado_pago = VALUES(estado_pago),
+
+                        metros_producto = VALUES(metros_producto),
+                        metros_bono = VALUES(metros_bono),
+                        metros_bono_bonificados = VALUES(metros_bono_bonificados),
+                        total_metros = VALUES(total_metros),
 
                         subtotal = VALUES(subtotal),
                         iva_incluido = VALUES(iva_incluido),
@@ -414,7 +436,7 @@ try {
         );
     }
     $stmt->bind_param(
-        "iiiisssssssdidd",
+        "iiiissssssssdddddidd",
     
         $id_pedido_upsert,
         $id_almacen,
@@ -424,12 +446,18 @@ try {
         $fecha_pedido,
         $canal_venta,
         $canal_aviso,
+        $titulo, 
         $comentario, 
         
         $estado_pedido,
 
         $tipo_pago,
         $estado_pago,
+
+        $metros_producto,
+        $metros_bono,
+        $metros_bono_bonificados,
+        $total_metros,
 
         $subtotal,
         $iva_incluido,
@@ -621,6 +649,12 @@ try {
                 id_bono = ?,
                 id_servicio = ?,
                 nombre = ?,
+                
+                cantidad_metros = ?,
+                cantidad_metros_bonificada = ?,
+                calc_cantidad_metros = ?,
+                calc_cantidad_metros_bonificada = ?,
+
                 cantidad = ?,
                 precio = ?,
                 importe = ?
@@ -643,12 +677,24 @@ try {
                 id_bono,
                 id_servicio,
                 nombre,
+
+                cantidad_metros,
+                cantidad_metros_bonificada,
+                calc_cantidad_metros,
+                calc_cantidad_metros_bonificada,
+
                 cantidad,
                 precio,
                 importe,
+
                 created_at
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
+            VALUES (
+                ?, ?, ?, ?, ?, ?, 
+                ?, ?, ?, ?,  
+                ?, ?, ?, 
+                NOW()
+            )
         ";
         $stmt_insert = $conn->prepare($sql_insert);
         if (!$stmt_insert) {
@@ -675,6 +721,11 @@ try {
             $cantidad = (float)($item['cantidad'] ?? 0);
             $precio = (float)($item['precio'] ?? 0);
             $importe = (float)($item['importe'] ?? 0);
+            
+            $cantidad_metros = (float)($item['cantidad_metros'] ?? 0);
+            $cantidad_metros_bonificada = (float)($item['cantidad_metros_bonificada'] ?? 0);
+            $calc_cantidad_metros = (float)($item['calc_cantidad_metros'] ?? 0);
+            $calc_cantidad_metros_bonificada = (float)($item['calc_cantidad_metros_bonificada'] ?? 0);
 
             // Asignar el ID según el tipo de item
             switch ($tipo_item) {
@@ -710,12 +761,18 @@ try {
 
                 // UPDATE del item existente
                 $stmt_update->bind_param(
-                    "siiisdddii",
+                    "siiisdddddddii",
                     $tipo_item,
                     $id_producto,
                     $id_bono,
                     $id_servicio,
                     $nombre,
+
+                    $cantidad_metros,
+                    $cantidad_metros_bonificada,
+                    $calc_cantidad_metros,
+                    $calc_cantidad_metros_bonificada,
+
                     $cantidad,
                     $precio,
                     $importe,
@@ -733,13 +790,19 @@ try {
 
                 // INSERT de un item nuevo
                 $stmt_insert->bind_param(
-                    "isiiisddd",
+                    "isiiisddddddd",
                     $id_pedido_val,
                     $tipo_item,
                     $id_producto,
                     $id_bono,
                     $id_servicio,
                     $nombre,
+
+                    $cantidad_metros,
+                    $cantidad_metros_bonificada,
+                    $calc_cantidad_metros,
+                    $calc_cantidad_metros_bonificada,
+
                     $cantidad,
                     $precio,
                     $importe

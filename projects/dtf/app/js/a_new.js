@@ -875,6 +875,98 @@ function pintPagosEnContenedor(contenedor, pedido_action){
 }
 
 
+function pintSaldoMetrosEnContenedor(contenedor, id_cliente){
+    console.log('=== function pintSaldoMetrosEnContenedor() === ');
+
+    if(!contenedor){
+        const aviso_text = `<p>No has selecionado contenedor del cliente para el saldo de metros.`;        
+        showToast('error', aviso_text, 50, 'center', true, 'Error');
+        return;
+    }
+
+    const contenedor_inner = contenedor.querySelector('.bl_totales_inner');
+    contenedor_inner.innerHTML = '';//reset
+
+    let sum_saldo_metros = 0;
+
+    if(objCliente?.arr_saldo_metros?.length > 0){
+
+        // Ordeno según el id: primero los antiguos
+        objCliente.arr_saldo_metros.sort((a, b) =>
+            b.id_producto - a.id_producto
+        );
+
+        objCliente.arr_saldo_metros.forEach((obj,i) => {
+
+            sum_saldo_metros += Number(obj.saldo_metros);
+            console.log('sum_saldo_metros: ', sum_saldo_metros);
+    
+            const div_sm = document.createElement('div');
+            div_sm.className = 'div_sm row_tot';
+            div_sm.dataset.index_item = i;
+            div_sm.dataset.id_producto = obj.id_producto;
+            div_sm.dataset.nombre = obj.nombre;
+            div_sm.dataset.total_metros_bono = obj.total_metros_bono;
+            div_sm.dataset.total_metros_producto = obj.total_metros_producto;
+            div_sm.dataset.saldo_metros = obj.saldo_metros;
+            div_sm.innerHTML = `
+                <span>${obj.nombre}:</span> 
+                <span class="sp_saldo_metros">${formatoMetros(obj.saldo_metros)} m</span>
+            `;
+    
+            div_sm.onclick = async (e) => {
+                console.log('div_sm.onclick');
+    
+                const sm_clicked = e.currentTarget;
+                console.log('sm_clicked: ',sm_clicked);
+    
+                const aviso_html = `
+                    <p>Cálculo de metros de producto disponibles por bono adquirido:</p>
+                    <p>Producto: <b>${obj.nombre}</b></p>
+                    <div class="d_frase">
+                        <p>
+                            <span>Metros bono adquiridos:</span>
+                            <span>${formatoMetros(obj.total_metros_bono)} m</span>
+                        </p>
+                        <p>
+                            <span>Metros producto gastados:</span>
+                            <span>${formatoMetros(obj.total_metros_producto)} m</span>
+                        </p>
+                        <p>
+                            <span>Metros disponibles:</span>
+                            <span>${formatoMetros(obj.saldo_metros)} m</span>
+                        </p>
+                    </div>
+                `;
+                showToast('warn', aviso_html, 50, 'center', true, 'Información');
+            }
+            
+            //añado al DOM
+            contenedor_inner.append(div_sm);
+        });
+
+        const d_total_sm = document.createElement('div');
+        d_total_sm.className = 'd_total_sm row_tot';
+        d_total_sm.innerHTML = `
+            <span>Total metros disponibles:</span> 
+            <span id="sp_total_sm" class="">${formatoMetros(sum_saldo_metros)} m</span>
+        `;
+    
+        //añado al DOM
+        contenedor_inner.append(d_total_sm);
+
+    }else{
+        
+        const d_prim = document.createElement('div');
+        d_prim.className = 'prim';
+        d_prim.textContent = 'No hay saldo de metros del cliente vinculado.';
+
+        contenedor_inner.append(d_prim);
+    }
+
+}
+
+
 function verConcepto(id_valor){
     if(!id_valor) return;
 

@@ -46,6 +46,7 @@ async function buildPedido(pedido_action = null){
     let estado_taquilla_val = '';
     let codigo_apertura_val = '';
     
+    let titulo_val = '';
     let comentario_val = '';
 
     let diaSemana_val = '';
@@ -55,8 +56,8 @@ async function buildPedido(pedido_action = null){
     let fecha_val = '';//de '2026-10-18' a '18.10.2026'
     let hora_val = '';
 
-    let canal_venta_val = '';
-    let canal_aviso_val = '';
+    let canal_venta_val = 'whatsapp';// luego poner ''
+    let canal_aviso_val = 'whatsapp';// luego poner ''
 
     let tipo_pago_val = 'normal';//por defecto 'normal'
     let estado_pago_val = 'pendiente';//por defecto 'pendiente'
@@ -65,7 +66,7 @@ async function buildPedido(pedido_action = null){
     let subtotal_val = '';
     let subtotal_text = '';
 
-    let iva_incluido_val = 1;//por defecto 'Con IVA'
+    let iva_incluido_val = 0;//por defecto 'Con IVA'//antes. ahora es 0
     let iva_total_val = '';
     let iva_total_text = '';
 
@@ -74,6 +75,19 @@ async function buildPedido(pedido_action = null){
     
     let total_pagado_val = '';
     let total_pagado_text = '';
+
+
+    let metros_producto_val = '';
+    let metros_producto_text = '';
+
+    let metros_bono_val = '';
+    let metros_bono_text = '';
+
+    let metros_bono_bonificados_val = '';
+    let metros_bono_bonificados_text = '';
+
+    let total_metros_val = '';
+    let total_metros_text = '';
 
     let cantidad_pedido_items = 0;//por defecto. si los hay, se modifica
     let cantidad_pagos = 0;//por defecto. si los hay, se modifica
@@ -84,8 +98,13 @@ async function buildPedido(pedido_action = null){
         
     //otras vars
     let cl_id_pedido = 'd-none';//oculto
-    let cl_d_subtotal = '';//muestro ya que por defecto iva_incluido = 1
-    let cl_d_iva_total = '';//muestro ya que por defecto iva_incluido = 1
+    let cl_d_subtotal = (iva_incluido_val) ? '' : 'd-none';//si iva_incluido = 1 => muestro, else => oculto
+    let cl_d_iva_total = (iva_incluido_val) ? '' : 'd-none';//si iva_incluido = 1 => muestro, else => oculto
+    
+    let cl_d_metros_producto = '';
+    let cl_d_metros_bono = '';
+    let cl_d_metros_bono_bonificados = '';
+
     let cl_solo_ver = '';
     let cl_solo_ver_taquilla = '';
     let cl_solo_ver_pagos = '';
@@ -118,11 +137,17 @@ async function buildPedido(pedido_action = null){
             arr_items: [],
             arr_pagos: [],
             subtotal: 0,
-            iva_incluido: 1,
+            iva_incluido: iva_incluido_def,//def -> 0
             iva_total: 0,
             total: 0,
             total_pagado: 0,
-            saldo: 0
+            saldo: 0,
+            
+            metros_producto: 0,
+            metros_bono: 0,
+            metros_bono_bonificados: 0,
+            total_metros: 0,
+            saldo_metros: 0,
         }
 
     }else{//si es: ver, editar, eliminar
@@ -172,6 +197,7 @@ async function buildPedido(pedido_action = null){
         estado_taquilla_val = escaparHTML(objPedido.estado_taquilla);
         codigo_apertura_val = objPedido.codigo_apertura;
     
+        titulo_val = escaparHTML(objPedido.titulo) || '';
         comentario_val = escaparHTML(objPedido.comentario) || '';
 
         diaSemana_val = convertirToTitleCase(getDiaSemana(objPedido.fecha_pedido));
@@ -190,21 +216,50 @@ async function buildPedido(pedido_action = null){
         estado_pago_val = (objPedido.estado_pago) ? escaparHTML(objPedido.estado_pago) : 'pendiente';
         estado_pedido_val = (objPedido.estado_pedido) ? escaparHTML(objPedido.estado_pedido) : 'en_preparacion';
 
-        subtotal_val = (objPedido.subtotal) ? escaparHTML(objPedido.subtotal) : '';
+        //------------------------------------------------------------
+        // start - totales
+        //------------------------------------------------------------
+        subtotal_val = (objPedido.subtotal) ? objPedido.subtotal : '';
         subtotal_text = (objPedido.subtotal) ? `${subtotal_val} €` : '--';
                 
         iva_incluido_val = objPedido.iva_incluido;
-        iva_total_val = (objPedido.iva_total) ? escaparHTML(objPedido.iva_total) : '';
+        iva_total_val = (objPedido.iva_total) ? objPedido.iva_total : '';
         iva_total_text = (objPedido.iva_total) ? `${iva_total_val} €` : '--';
 
         cl_d_subtotal = (iva_incluido_val) ? '' : 'd-none';
         cl_d_iva_total = (iva_incluido_val) ? '' : 'd-none';
                 
-        total_val = (objPedido.total) ? escaparHTML(objPedido.total) : '';
+        total_val = (objPedido.total) ? objPedido.total : '';
         total_text = (objPedido.total) ? `${total_val} €` : '--';
 
-        total_pagado_val = (objPedido.total_pagado) ? escaparHTML(objPedido.total_pagado) : '';
+        total_pagado_val = (objPedido.total_pagado) ? objPedido.total_pagado : '';
         total_pagado_text = (objPedido.total_pagado) ? `${total_pagado_val} €` : '--';
+        //------------------------------------------------------------
+        // end - totales
+        //------------------------------------------------------------
+
+        //------------------------------------------------------------
+        // start - totales metros
+        //------------------------------------------------------------
+        cl_d_metros_producto = (Number(objPedido.metros_producto) !== 0) ? '' : 'd-none';
+        cl_d_metros_bono = (Number(objPedido.metros_bono) !== 0) ? '' : 'd-none';
+        cl_d_metros_bono_bonificados = (Number(objPedido.metros_bono_bonificados) !== 0) ? '' : 'd-none';
+
+        metros_producto_val = (objPedido.metros_producto) ? objPedido.metros_producto : 0;
+        metros_producto_text = (objPedido.metros_producto) ? `${metros_producto_val} m` : '--';
+
+        metros_bono_val = (objPedido.metros_bono) ? objPedido.metros_bono : 0;
+        metros_bono_text = (objPedido.metros_bono) ? `${metros_bono_val} m` : '--';
+
+        metros_bono_bonificados_val = (objPedido.metros_bono_bonificados) ? objPedido.metros_bono_bonificados : 0;
+        metros_bono_bonificados_text = (objPedido.metros_bono_bonificados) ? `${metros_bono_bonificados_val} m` : '--';
+
+        total_metros_val = (objPedido.total_metros) ? objPedido.total_metros : 0;
+        total_metros_text = (objPedido.total_metros) ? `${total_metros_val} m` : '--';
+        //------------------------------------------------------------
+        // end - totales
+        //------------------------------------------------------------
+
 
         if(objPedido.arr_items){
             pedido.arr_items = structuredClone(objPedido.arr_items);//aki imprescindible structuredClone() y no [...array_new]
@@ -284,6 +339,24 @@ async function buildPedido(pedido_action = null){
             break;
     }
     
+
+
+    //Descripción si hay
+    let titulo_detalles = '';
+    if(titulo_val){
+        titulo_detalles = document.createElement('div');
+        titulo_detalles.className = 's_detalles ';
+        titulo_detalles.innerHTML = `
+            <p class="p_titulo" onclick="hideShowBlock('l_notes_detalles_sm');">Título</p>
+            <p id="l_notes_detalles_sm" class="texto_norm t_big" style="display: block;">
+                <span class="detalles_inner">            
+                    <span class="linea_fx ">
+                        <span>${titulo_val}</span>
+                    </span>
+                </span><!--/.detalles_inner-->
+            </p>
+        `;
+    }
 
 
     //Descripción si hay
@@ -372,6 +445,7 @@ async function buildPedido(pedido_action = null){
             </p>            
         </div>        
 
+        ${(titulo_val) ? titulo_detalles.outerHTML : '' }
         ${(comentario_val) ? comentario_detalles.outerHTML : '' }
         
         ${(pedido_action == 'eliminar') ? wr_btns_eliminar.outerHTML : '' }
@@ -430,6 +504,22 @@ async function buildPedido(pedido_action = null){
                     <input id="id_cliente" type="hidden" name="id_cliente" value="${id_cliente_val}">
                 </div>
                 <!-- /buscar cliente -->
+
+
+                <!-- saldo_metros del Cliente -->
+                <div id="wr_saldo_metros" class="wr_sel_opt_estado">
+                    <h5>
+                        <span>Saldo metros del Cliente:</span>
+                        <div class="d_info_sm" onclick="showInfo('cliente_saldo_metros');">i</div>
+                    </h5>
+
+                    <div id="contenedor_saldo_metros_cliente" class="bl_totales">
+                        <div class="bl_totales_inner">
+                            <!-- aki divs de saldo metros por producto -->
+                        </div>
+                    </div>
+                </div>
+                <!-- /saldo_metros del Cliente -->                
 
 
                 <!-- fecha_pedido -->
@@ -494,6 +584,27 @@ async function buildPedido(pedido_action = null){
                         </div>
                     </div>
                    
+                    <div id="contenedor_totales_metros" class="bl_totales">
+                        <div class="bl_totales_inner">
+                            <div class="row_tot d_metros_producto ${cl_d_metros_producto}">
+                                <span>Metros producto:</span> 
+                                <span class="sp_metros_producto">${metros_producto_val || '0'} m</span>
+                            </div>
+                            <div class="row_tot d_metros_bono ${cl_d_metros_bono}">
+                                <span>Metros bono:</span> 
+                                <span class="sp_metros_bono">${metros_bono_val || '0'} m</span>
+                            </div>
+                            <div class="row_tot d_metros_bono_bonificados ${cl_d_metros_bono_bonificados}">
+                                <span>Metros bono bonificados:</span> 
+                                <span class="sp_metros_bono_bonificados">${metros_bono_bonificados_val || '0'} m</span>
+                            </div>
+                            <div class="row_tot d_total_metros">
+                                <span>Total metros:</span> 
+                                <span class="sp_total_metros">${total_metros_val || '0'} m</span>
+                            </div>
+                        </div>
+                    </div>
+                    
                     <div id="contenedor_totales" class="bl_totales">
                         <div class="bl_totales_inner">
                             <div class="row_tot d_subtotal ${cl_d_subtotal}">
@@ -510,6 +621,11 @@ async function buildPedido(pedido_action = null){
                             </div>
                         </div>
                     </div>
+
+                    <input id="metros_producto" type="hidden" name="metros_producto" value="${metros_producto_val}">
+                    <input id="metros_bono" type="hidden" name="metros_bono" value="${metros_bono_val}">
+                    <input id="metros_bono_bonificados" type="hidden" name="metros_bono_bonificados" value="${metros_bono_bonificados_val}">
+                    <input id="total_metros" type="hidden" name="total_metros" value="${total_metros_val}">
 
                     <input id="subtotal" type="hidden" name="subtotal" value="${subtotal_val}">
                     <input id="iva_total" type="hidden" name="iva_total" value="${iva_total_val}">
@@ -638,13 +754,12 @@ async function buildPedido(pedido_action = null){
                 <!-- /Saldo del pedido -->
 
 
-                <!-- Saldo del Cliente -->
+                <!-- Saldo económico del Cliente -->
                 <div id="wr_saldo_cliente" class="wr_sel_opt_estado ${cl_wr_saldo_cliente} ${cl_solo_ver} ${cl_solo_estados}">
                     <h5>
-                        <span>Saldo del Cliente:</span>
-                        <div class="d_info_sm" onclick="showInfo('cliente');">i</div>
-                    
-                    </h5>                   
+                        <span>Saldo económico del Cliente:</span>
+                        <div class="d_info_sm" onclick="showInfo('cliente');">i</div>                    
+                    </h5>
                     <div id="contenedor_saldo_cliente" class="bl_totales">
                         <div class="bl_totales_inner">
                             <div class="row_tot d_saldo_actual">
@@ -676,6 +791,17 @@ async function buildPedido(pedido_action = null){
                     <input id="canal_aviso" type="hidden" name="canal_aviso" value="${canal_aviso_val}"> 
                 </div>
                 <!-- /canal_aviso -->               
+
+                
+                <!-- titulo -->
+                <div class="form_group wr_input_general ${cl_solo_ver}">
+                    <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#titulo')">
+                        <img src="images/x_white.png">
+                    </div>
+                    <input id="titulo" type="text" name="titulo" required="" placeholder=" " value="${titulo_val}">
+                    <label for="titulo">Título</label>
+                </div>
+                <!-- /titulo -->
 
 
                 <!-- comentario -->
@@ -737,6 +863,8 @@ async function buildPedido(pedido_action = null){
     const contenedor_pagos = form_pedido.querySelector('#contenedor_pagos');
     const eid_wr_pago_plus = form_pedido.querySelector('#wr_pago_plus');
     const eid_btn_pago_plus = form_pedido.querySelector('#btn_pago_plus');
+
+    const eid_contenedor_saldo_metros_cliente = form_pedido.querySelector('#contenedor_saldo_metros_cliente');
     
     //=============================================================================//
     //start - funciones de form. 
@@ -745,6 +873,10 @@ async function buildPedido(pedido_action = null){
     //pinto datos del cliente vinculado si hay
     //si no hay id_cliente, entonces objCliente es {} lo que es correcto para la función
     pintDatosClienteFinded(eid_datos_cliente_finded, objCliente, input_id_cliente);
+
+    //pinto el saldo metros del cliente por producto
+    pintSaldoMetrosEnContenedor(eid_contenedor_saldo_metros_cliente, id_cliente_val);
+        
 
     eid_lupa_buscar_cliente.onclick = (e) => {
         console.log('eid_lupa_buscar_cliente.onclick');
@@ -782,7 +914,6 @@ async function buildPedido(pedido_action = null){
 
     //btn añadir pago nuevo
     eid_btn_pago_plus.onclick = (e) => {
-        
         if(eid_wr_pagos.classList.contains('solo_ver')){
             return;//no dejo cambiar el valor si es form_ver
         }
@@ -861,6 +992,10 @@ async function buildPedido(pedido_action = null){
                 id: item.id,
                 nombre: item.nombre,
                 cantidad: item.cantidad,
+                cantidad_metros: Number(item.cantidad_metros),
+                cantidad_metros_bonificada: Number(item.cantidad_metros_bonificada),
+                calc_cantidad_metros: Number(item.calc_cantidad_metros),
+                calc_cantidad_metros_bonificada: Number(item.calc_cantidad_metros_bonificada),
                 precio: Number(item.precio),
                 importe: Number(item.importe)
             };
@@ -881,8 +1016,7 @@ async function buildPedido(pedido_action = null){
 
 
     if(cantidad_pagos){
-        pintPagosEnContenedor(contenedor_pagos, pedido_action);
-        
+        pintPagosEnContenedor(contenedor_pagos, pedido_action);        
         calcularPagos();
         calcularTotal();
     }
@@ -899,11 +1033,10 @@ async function buildPedido(pedido_action = null){
         eid_contenedor_una_taquilla_asignada.append(d_prim);
     }
 
-    //filtro taquillas por id_almacen_uso//antes
-    //objDataTaquillasByAlmacen.arr_data = objDataTaquillas?.arr_data?.filter(taq => taq.id_almacen == id_almacen_uso);
 
     //filtro taquillas por id_almacen //test
     objDataTaquillasByAlmacen.arr_data = objDataTaquillas?.arr_data?.filter(taq => taq.id_almacen == id_almacen);
+
 
     if(eid_contenedor_taquillas_asignar){
 
@@ -998,12 +1131,12 @@ async function buildPedido(pedido_action = null){
     }   
 
 
-    let iva_incluido_anterior_val = objPedido.iva_incluido;//por defecto
+    let iva_incluido_anterior_val = iva_incluido_val;//por defecto
 
     //iva_incluido
     eid_d_iva_incluido.onclick = (e) => {
-        console.log('e.currentTarget: ', e.currentTarget);
-        console.log('e.target: ', e.target);
+        //console.log('e.currentTarget: ', e.currentTarget);
+        //console.log('e.target: ', e.target);
 
         const contenedor_dbtns = e.currentTarget;
         const btn = e.target;
@@ -1025,15 +1158,15 @@ async function buildPedido(pedido_action = null){
     }
     //al cargar el formulario
     meterValor('iva_incluido', eid_d_iva_incluido, iva_incluido_val);
-    pintDivSelected('d_iva_incluido', eid_d_iva_incluido, objPedido.iva_incluido);   
+    pintDivSelected('d_iva_incluido', eid_d_iva_incluido, iva_incluido_val);   
 
 
-    let canal_venta_anterior_val = objPedido.canal_venta;//por defecto
+    let canal_venta_anterior_val = canal_venta_val;//por defecto
 
     //canal_venta
     eid_d_canal_venta.onclick = (e) => {
-        console.log('e.currentTarget: ', e.currentTarget);
-        console.log('e.target: ', e.target);
+        //console.log('e.currentTarget: ', e.currentTarget);
+        //console.log('e.target: ', e.target);
 
         const contenedor_dbtns = e.currentTarget;
         const btn = e.target;
@@ -1054,10 +1187,10 @@ async function buildPedido(pedido_action = null){
         canal_venta_anterior_val = canal_venta_val;
     }
     //al cargar el formulario
-    pintDivSelected('d_canal_venta', eid_d_canal_venta, objPedido.canal_venta);
+    pintDivSelected('d_canal_venta', eid_d_canal_venta, canal_venta_val);
 
 
-    let canal_aviso_anterior_val = objPedido.canal_aviso;//por defecto
+    let canal_aviso_anterior_val = canal_aviso_val;//por defecto
 
     //canal_aviso
     eid_d_canal_aviso.onclick = (e) => {
@@ -1084,11 +1217,11 @@ async function buildPedido(pedido_action = null){
         canal_aviso_anterior_val = canal_aviso_val;
     }
     //al cargar el formulario
-    pintDivSelected('d_canal_aviso', eid_d_canal_aviso, objPedido.canal_aviso);
+    pintDivSelected('d_canal_aviso', eid_d_canal_aviso, canal_aviso_val);
 
 
     //estado_pedido
-    select_estado_pedido.value = estado_pedido_val;
+    select_estado_pedido.value = estado_pedido_val;//al cargar el formulario
     select_estado_pedido.onchange = async (e) => {
         pintContenedorEstado(eid_wr_estado_pedido, select_estado_pedido.value);
 
@@ -1113,12 +1246,12 @@ async function buildPedido(pedido_action = null){
     }
 
 
-    let tipo_pago_anterior_val = objPedido.tipo_pago;//por defecto
+    let tipo_pago_anterior_val = tipo_pago_val;//por defecto
 
     //tipo_pago
     eid_d_tipo_pago.onclick = (e) => {
-        console.log('e.currentTarget: ', e.currentTarget);
-        console.log('e.target: ', e.target);
+        //console.log('e.currentTarget: ', e.currentTarget);
+        //console.log('e.target: ', e.target);
 
         const contenedor_dbtns = e.currentTarget;
         const btn = e.target;
@@ -1143,30 +1276,14 @@ async function buildPedido(pedido_action = null){
     pintDivSelected('d_tipo_pago', eid_d_tipo_pago, tipo_pago_val);
 
 
-    //total_pagado
-    // input_total_pagado.oninput = (e) => {
-    //     const importe_texto = e.target.value;
-
-    //     input_total_pagado.classList.remove('blink_bg');
-
-    //     if (importe_texto.length > 10) {
-    //         importe_texto = importe_texto.slice(0, -1);
-    //         e.target.value = importe_texto;
-    //     }
-    //     // Actualizamos el valor numérico del pedido
-    //     pedido.total_pagado = Math.max(0, Number(importe_texto) || 0);
-    //     calcularTotal();
-    // }
-
-
     //estado_pago
-    input_estado_pago.value = objPedido?.estado_pago || 'pendiente';
+    input_estado_pago.value = estado_pago_val || 'pendiente';//al cargar el formulario
     if(pedido_action == 'nuevo'){
         pintContenedorEstado(eid_wr_estado_pago, 'pendiente');
         checkEstadoPago('pendiente');        
     }else{
-        pintContenedorEstado(eid_wr_estado_pago, objPedido?.estado_pago);
-        checkEstadoPago(objPedido?.estado_pago);
+        pintContenedorEstado(eid_wr_estado_pago, estado_pago_val);
+        checkEstadoPago(estado_pago_val);
     }
 
 
@@ -1322,12 +1439,19 @@ function crearTaquillaAsignada(id_taquilla, t_nombre, estado_taquilla, codigo_ap
 function crearDivItem(obj){
     console.log('=== function crearDivItem() ===');
     
-    let cantidad_text = '';
-    
-    if(obj.tipo_item == 'producto'){
-        cantidad_text = 'm';
-    }else{//bono, servicio
-        cantidad_text = (Number(obj.cantidad) == 1) ? 'ud.' : 'uds.' ;
+    let cantidad_html = '';
+    const tot_cantidad_metros_val = Number(obj.calc_cantidad_metros) + Number(obj.calc_cantidad_metros_bonificada);
+
+    if (obj.tipo_item === 'producto') {
+        cantidad_html = `<span>${obj.cantidad} m</span>`;
+    } else {//bono, servicio
+        cantidad_html = (Number(obj.cantidad) === 1) 
+            ? `<span>${obj.cantidad} ud.</span>` 
+            : `<span>${obj.cantidad} uds.</span>`;
+    }
+
+    if(obj.tipo_item === 'bono'){
+        cantidad_html += ` <span class="separador_barra">|</span> <span>${tot_cantidad_metros_val} m</span>`;
     }
 
     const div_item = document.createElement('div');
@@ -1348,15 +1472,16 @@ function crearDivItem(obj){
 
             <div class="wr_datos">
                 <div class="art_cols art_col2 wr_cantidad_item">
-                    <div class="cantidad_valor">${obj.cantidad} ${cantidad_text}</div>
+                    <div class="cantidad_valor">${cantidad_html}</div>
                 </div>
 
-                <div class="art_cols art_col3 wr_precio_item">
-                    <div class="precio_valor">${formatoImporte(obj.precio)} €</div>
-                </div>
-
-                <div class="art_cols art_col4 wr_importe_item">
-                    <div class="importe_valor">${formatoImporte(obj.importe)} €</div>
+                <div class="wr_precios_importes">
+                    <div class="art_cols art_col3 wr_precio_item">
+                        <div class="precio_valor">${formatoImporte(obj.precio)} €</div>
+                    </div>
+                    <div class="art_cols art_col4 wr_importe_item">
+                        <div class="importe_valor">${formatoImporte(obj.importe)} €</div>
+                    </div>
                 </div>
             </div>
         
@@ -1423,6 +1548,10 @@ function crearDivItem(obj){
             const wr_btns_menos_mas = document.createElement('div');
             wr_btns_menos_mas.className = 'wr_btns_menos_mas';
             wr_btns_menos_mas.innerHTML = `
+                <div class="row row_big ${cl_row_sm}">
+                    <div class="dbtn" data-action="valor_menos10">10 -</div>
+                    <div class="dbtn" data-action="valor_mas10">10 +</div>
+                </div>
                 <div class="row row_big">
                     <div class="dbtn" data-action="valor_menos">1 -</div>
                     <div class="dbtn" data-action="valor_mas">1 +</div>
@@ -1447,6 +1576,14 @@ function crearDivItem(obj){
                 if (!btn) return;
 
                 switch (btn.dataset.action) {
+
+                    case 'valor_menos10':
+                        cambiarValor(div_item, -10);
+                        break;
+
+                    case 'valor_mas10':
+                        cambiarValor(div_item, 10);
+                        break;
 
                     case 'valor_menos':
                         cambiarValor(div_item, -1);
@@ -1511,8 +1648,13 @@ function cambiarValor(contenedor, incremento) {
 
     // Obtener cantidad actual (metros o unidades)
     let cantidad_item = parseFloat(item.cantidad) || cantidad_min_item;
+    let cantidad_metros_item = parseFloat(item.cantidad_metros);
+    let cantidad_metros_bonificada_item = parseFloat(item.cantidad_metros_bonificada);
 
-    cantidad_item = Math.round((cantidad_item + incremento) * 10) / 10;
+    cantidad_item = Math.round((cantidad_item + incremento) * 10) / 10;//incremento
+    
+    const calc_cantidad_metros_item = Math.round((cantidad_metros_item * cantidad_item) * 10) / 10;//multiplico
+    const calc_cantidad_metros_bonificada_item = Math.round((cantidad_metros_bonificada_item * cantidad_item) * 10) / 10;//multiplico
 
     // No permitir valores inferiores a cantidad_min_item
     // cantidad_item = Math.max(1, cantidad_item);//antes
@@ -1520,8 +1662,10 @@ function cambiarValor(contenedor, incremento) {
 
     // Actualizar cantidad en item
     item.cantidad = cantidad_item;
+    item.calc_cantidad_metros = calc_cantidad_metros_item;
+    item.calc_cantidad_metros_bonificada = calc_cantidad_metros_bonificada_item;
 
-    //si es producto,saco su precio de tarifas según cantidad de metros                    
+    //si es producto, saco su precio de tarifas según cantidad de metros                    
     if(item.tipo_item === 'producto'){
         // Actualizar precio según la tarifa de los metros actuales
         actualizarPrecioProductoSegunTarifa(item, contenedor);
@@ -1534,32 +1678,107 @@ function cambiarValor(contenedor, incremento) {
         contenedor, 
         cantidad_item, 
         cantidad_min_item, 
+        cantidad_metros_item, 
+        cantidad_metros_bonificada_item, 
         precio_item
     );
 
     calcularTotal();
 }
 
-function calcularImporteItem(contenedor, cantidad, cantidad_min, precio) {
+function calcularImporteItem(
+    contenedor, 
+    cantidad, 
+    cantidad_min, 
+    cantidad_metros, 
+    cantidad_metros_bonificada, 
+    precio
+) {
     console.log('=== function calcularImporteItem() ===');
 
     const cantidad_min_val = parseFloat(cantidad_min);
     const cantidad_val = parseFloat(cantidad) || cantidad_min_val;
-    const precio_val = parseFloat(precio);
-    const importe_val = cantidad_val * precio_val;
+    let precio_val = parseFloat(precio);
+    let importe_val = cantidad_val * precio_val;
+    
+    const cantidad_metros_val = parseFloat(cantidad_metros);
+    const cantidad_metros_bonificada_val = parseFloat(cantidad_metros_bonificada);
+    const calc_cantidad_metros_val = cantidad_val * parseFloat(cantidad_metros);
+    const calc_cantidad_metros_bonificada_val = cantidad_val * parseFloat(cantidad_metros_bonificada);
+    const tot_cantidad_metros_val = calc_cantidad_metros_val + calc_cantidad_metros_bonificada_val;
 
-    let cantidad_text = '';
+    console.log('calc_cantidad_metros_val:', calc_cantidad_metros_val);
+    console.log('calc_cantidad_metros_bonificada_val:', calc_cantidad_metros_bonificada_val);
+
+    // Actualizar objeto pedido
+    const id_item = contenedor.dataset.id_item;
+    const tipo_item_item = contenedor.dataset.tipo_item;
+
+    const item_pedido = pedido.arr_items.find(
+        item =>
+            String(item.id) === String(id_item) &&
+            item.tipo_item === tipo_item_item
+    );
+
+    //reviso si el el producto es el mismo tipo que bono
+    if(Object.keys(objCliente).length > 0){
+        console.log('--- hay objCliente y no es vacio ---');
+        
+        const item_sm = objCliente.arr_saldo_metros.find(v => v.id_producto == id_item);
+        
+        if(item_sm){
+            console.log('--- hay obj_aaa ---');
+
+            if(tot_cantidad_metros_val < item_sm.saldo_metros){
+                console.warn('reseteo precio----');
+                importe_val = 0;
+            }else{
+
+                //actualizo el precio segun cantidad de metros calculables (total_saldo - cantidad_val)
+                const cantidad_calc = cantidad_val - item_sm.saldo_metros;
+                console.log('cantidad_calc: ', cantidad_calc);
+                
+                actualizarPrecioProductoSegunTarifaConCantidadCalculable(item_pedido, cantidad_calc);
+                console.log('item_pedido.precio: ', item_pedido.precio);
+
+                precio_val = Number(item_pedido.precio);
+
+                console.warn('resto cantidad y sigo con el precio----');
+                importe_val = (cantidad_val - item_sm.saldo_metros) * precio_val;
+            }
+        }
+    }
+
+    if (item_pedido) {
+        item_pedido.cantidad = cantidad_val;
+        item_pedido.cantidad_metros = cantidad_metros_val;
+        item_pedido.cantidad_metros_bonificada = cantidad_metros_bonificada_val;
+        item_pedido.calc_cantidad_metros = calc_cantidad_metros_val;
+        item_pedido.calc_cantidad_metros_bonificada = calc_cantidad_metros_bonificada_val;
+        item_pedido.tot_cantidad_metros = tot_cantidad_metros_val;
+        item_pedido.precio = precio_val;
+        item_pedido.importe = importe_val;
+    }
+
+    let cantidad_html = '';
     
     if (contenedor.dataset.tipo_item === 'producto') {
-        cantidad_text = 'm';
-    } else {
-        cantidad_text = (Number(cantidad_val) === 1) ? 'ud.' : 'uds.';
+        cantidad_html = `<span>${cantidad_val} m</span>`;
+    } else {//bono, servicio
+        cantidad_html = (Number(cantidad_val) === 1) 
+            ? `<span>${cantidad_val} ud.</span>` 
+            : `<span>${cantidad_val} uds.</span>`;
     }
+
+    if(contenedor.dataset.tipo_item === 'bono'){
+        cantidad_html += ` <span class="separador_barra">|</span> <span>${tot_cantidad_metros_val} m</span>`;
+    }
+
     
     // Actualizar DOM
     const elemento_cantidad = contenedor.querySelector('.cantidad_valor');
     if (elemento_cantidad) {
-        elemento_cantidad.textContent = `${cantidad_val} ${cantidad_text}`;
+        elemento_cantidad.innerHTML = cantidad_html;
     }
 
     const elemento_precio = contenedor.querySelector('.precio_valor');
@@ -1572,22 +1791,6 @@ function calcularImporteItem(contenedor, cantidad, cantidad_min, precio) {
         elemento_importe.textContent = `${formatoImporte(importe_val)} €`;
     }
 
-    // Actualizar objeto pedido
-    const id_item = contenedor.dataset.id_item;
-    const tipo_item_item = contenedor.dataset.tipo_item;
-
-    const item_pedido = pedido.arr_items.find(
-        item =>
-            String(item.id) === String(id_item) &&
-            item.tipo_item === tipo_item_item
-    );
-
-    if (item_pedido) {
-        item_pedido.cantidad = cantidad_val;
-        item_pedido.precio = precio_val;
-        item_pedido.importe = importe_val;
-    }  
-
     return importe_val;
 }
 
@@ -1599,6 +1802,35 @@ function calcularTotal() {
         (total, item) => total + (parseFloat(item.importe) || 0),
         0
     );
+    
+    //calculo totales de metros
+    const metros_producto_items = pedido.arr_items
+    .filter(v => v.tipo_item === 'producto') //filtro solo productos
+    .reduce(
+        (total, item) => total + (parseFloat(item.cantidad) || 0),
+        0
+    );
+
+    const metros_bono_items = pedido.arr_items
+    .filter(v => v.tipo_item === 'bono') //filtro solo bono
+    .reduce(
+        (total, item) => total + (parseFloat(item.calc_cantidad_metros) || 0),
+        0
+    );
+
+    const metros_bono_bonificados_items = pedido.arr_items
+    .filter(v => v.tipo_item === 'bono') //filtro solo productos
+    .reduce(
+        (total, item) => total + (parseFloat(item.calc_cantidad_metros_bonificada) || 0),
+        0
+    );
+
+    pedido.metros_producto = Math.round(metros_producto_items * 100) / 100;
+    pedido.metros_bono = Math.round(metros_bono_items * 100) / 100;
+    pedido.metros_bono_bonificados = Math.round(metros_bono_bonificados_items * 100) / 100;
+    pedido.total_metros = Math.round((pedido.metros_producto + pedido.metros_bono + pedido.metros_bono_bonificados) * 100) / 100;
+    
+    pedido.total_metros_bono = Math.round((pedido.metros_bono + pedido.metros_bono_bonificados) * 100) / 100;
 
     // Subtotal general
     pedido.subtotal = Math.round(
@@ -1626,6 +1858,7 @@ function calcularTotal() {
 
     //calculo informe de pago
     pedido.saldo = Math.round((pedido.total_pagado - pedido.total) * 100) / 100;
+    pedido.saldo_metros = Math.round((pedido.total_metros_bono - pedido.total_metros) * 100) / 100;
 
     let cl_saldo = 'color_def';//gris
     let text_informe_info = (pedido.total > 0) 
@@ -1642,7 +1875,21 @@ function calcularTotal() {
 
     pedido.info_saldo_pedido = text_informe_info;
 
+    //=================================================================================================
     // Actualizar DOM
+    //=================================================================================================
+    //divs de totales de metros
+    const d_metros_producto = document.querySelector('#contenedor_totales_metros .d_metros_producto');
+    const d_metros_bono = document.querySelector('#contenedor_totales_metros .d_metros_bono');
+    const d_metros_bono_bonificados = document.querySelector('#contenedor_totales_metros .d_metros_bono_bonificados');
+    
+    //totales de metros
+    const sp_metros_producto = document.querySelector('#contenedor_totales_metros .sp_metros_producto');
+    const sp_metros_bono = document.querySelector('#contenedor_totales_metros .sp_metros_bono');
+    const sp_metros_bono_bonificados = document.querySelector('#contenedor_totales_metros .sp_metros_bono_bonificados');
+    const sp_total_metros = document.querySelector('#contenedor_totales_metros .sp_total_metros');
+
+    //totales de precio e importe
     const sp_subtotal = document.querySelector('#contenedor_totales .sp_subtotal');
     const sp_iva_total = document.querySelector('#contenedor_totales .sp_iva_total');
     const sp_total = document.querySelector('#contenedor_totales .sp_total');
@@ -1654,6 +1901,10 @@ function calcularTotal() {
     const d_saldo = document.querySelector('#contenedor_pago .d_saldo');
 
     //inputs ocultos
+    const input_metros_producto = document.querySelector('#metros_producto');
+    const input_metros_bono = document.querySelector('#metros_bono');
+    const input_metros_bono_bonificados = document.querySelector('#metros_bono_bonificados');
+    const input_total_metros = document.querySelector('#total_metros');
     const input_subtotal = document.querySelector('#subtotal');
     const input_iva_total = document.querySelector('#iva_total');
     const input_total = document.querySelector('#total');
@@ -1662,7 +1913,44 @@ function calcularTotal() {
     const eid_wr_estado_pago = document.querySelector('#form_pedido #wr_estado_pago');
     const input_estado_pago = document.querySelector('#form_pedido #estado_pago');
     const eid_estado_pago_text = document.querySelector('#form_pedido #estado_pago_text');
+
+    d_metros_producto?.classList.toggle('d-none', (pedido.metros_producto == 0));//si es 0 -> lo oculta, si es mas de 0 -> lo muestra
+    d_metros_bono?.classList.toggle('d-none', (pedido.metros_bono == 0));//si es 0 -> lo oculta, si es mas de 0 -> lo muestra
+    d_metros_bono_bonificados?.classList.toggle('d-none', (pedido.metros_bono_bonificados == 0));//si es 0 -> lo oculta, si es mas de 0 -> lo muestra
     
+    //sp_metros_producto
+    if (sp_metros_producto) {
+        sp_metros_producto.textContent = `${formatoMetros(pedido.metros_producto)} m`;
+    }
+    if (input_metros_producto) {
+        input_metros_producto.value = pedido.metros_producto.toFixed(1);
+    }
+    
+    //sp_metros_producto
+    if (sp_metros_bono) {
+        sp_metros_bono.textContent = `${formatoMetros(pedido.metros_bono)} m`;
+    }
+    if (input_metros_bono) {
+        input_metros_bono.value = pedido.metros_bono.toFixed(1);
+    }
+    
+    //sp_metros_producto
+    if (sp_metros_bono_bonificados) {
+        sp_metros_bono_bonificados.textContent = `${formatoMetros(pedido.metros_bono_bonificados)} m`;
+    }
+    if (input_metros_bono_bonificados) {
+        input_metros_bono_bonificados.value = pedido.metros_bono_bonificados.toFixed(1);
+    }
+    
+    //sp_metros_producto
+    if (sp_total_metros) {
+        sp_total_metros.textContent = `${formatoMetros(pedido.total_metros)} m`;
+    }
+    if (input_total_metros) {
+        input_total_metros.value = pedido.total_metros.toFixed(1);
+    }
+ 
+ 
     //subtotal
     if (sp_subtotal) {
         sp_subtotal.textContent = `${formatoImporte(pedido.subtotal)} €`;
@@ -1722,6 +2010,7 @@ function calcularTotal() {
     }
 
     calcularSaldoCliente();
+    //calcularSaldoMetrosCliente();
 
     return pedido;
 }
@@ -1770,6 +2059,52 @@ function calcularSaldoCliente() {
     }
 
     return saldo_new;
+}
+
+function calcularSaldoMetrosCliente() {
+    console.log('=== function calcularSaldoMetrosCliente() ===');
+
+    const saldo_metros_old = (Math.round(objCliente.saldo_metros * 100) / 100) || 0;
+    const saldo_metros_pedido = pedido.saldo_metros;
+    const saldo_metros_new = Math.round((saldo_metros_old + pedido.saldo_metros) * 100) / 100;
+
+    let cl_saldo_metros_new = 'color_def';//gris
+    let text_informe_info = 'Saldo <b>0</b> m significa que el cliente no tiene ningúun metro disponible.';//def
+
+    if(saldo_metros_new > 0){
+        cl_saldo_metros_new = 'color_green';
+        text_informe_info = `Saldo positivo <b>${formatoMetros(saldo_metros_new)}</b> m significa que el cliente tiene metros disponibles.`;
+    }else if(saldo_metros_new < 0){
+        cl_saldo_metros_new = 'color_red';
+        text_informe_info = `Saldo negativo <b>${formatoMetros(saldo_metros_new)}</b> m significa que el cliente no tiene metros disponibles.`;
+    }
+
+    cliente.info_saldo_metros_cliente = text_informe_info;
+
+    // Actualizar DOM
+    const sp_saldo_metros_actual = document.querySelector('#contenedor_saldo_metros_cliente .sp_saldo_metros_actual');
+    const sp_saldo_metros_pedido = document.querySelector('#contenedor_saldo_metros_cliente .sp_saldo_metros_pedido');
+    const sp_saldo_metros_new = document.querySelector('#contenedor_saldo_metros_cliente .sp_saldo_metros_new');
+    const d_saldo_metros_new = document.querySelector('#contenedor_saldo_metros_cliente .d_saldo_metros_new');
+
+    //saldo_old
+    if (sp_saldo_metros_actual) {
+        sp_saldo_metros_actual.textContent = `${formatoMetros(saldo_metros_old)} m`;
+    }
+    //saldo_pedido
+    if (sp_saldo_metros_pedido) {
+        sp_saldo_metros_pedido.textContent = `${formatoMetros(saldo_metros_pedido)} m`;
+    }
+    //saldo_new
+    if (sp_saldo_metros_new) {
+        sp_saldo_metros_new.textContent = `${formatoMetros(saldo_metros_new)} m`;
+    }
+    if(d_saldo_metros_new){
+        d_saldo_metros_new.classList.remove('color_green', 'color_red');
+        d_saldo_metros_new.classList.add(cl_saldo_metros_new);
+    }
+
+    return saldo_metros_new;
 }
 
 function clearImportePagado(){
@@ -1889,6 +2224,7 @@ async function guardarPedido(event, pedido_action){
         const canal_venta = form_pedido?.querySelector('#canal_venta').value.trim();
         const canal_aviso = form_pedido?.querySelector('#canal_aviso').value.trim();
         const fecha_pedido = form_pedido?.querySelector('#fecha_pedido').value.trim();
+        const titulo = form_pedido?.querySelector('#titulo').value.trim();
         const comentario = form_pedido?.querySelector('#comentario').value.trim();
         const estado_pedido = form_pedido?.querySelector('#estado_pedido').value.trim();
         const tipo_pago = form_pedido?.querySelector('#tipo_pago').value.trim();
@@ -1973,12 +2309,19 @@ async function guardarPedido(event, pedido_action){
             id_cliente,
             id_taquilla,
             fecha_pedido,
+            titulo,
             comentario,
             canal_venta,
             canal_aviso,
             tipo_pago,
             estado_pedido,
             estado_pago,
+
+            // Datos métricos del pedido
+            metros_producto: pedido.metros_producto,
+            metros_bono: pedido.metros_bono,
+            metros_bono_bonificados: pedido.metros_bono_bonificados,
+            total_metros: pedido.total_metros,
 
             // Datos económicos del pedido
             subtotal: pedido.subtotal,
@@ -2498,6 +2841,7 @@ function pintPedidoOne(objPedidoOne, lugar_de_pintar = 'abajo'){//pintar solo un
     let cl_wr_kvadrat = '';
     let cl_da_kvadrat = '';
     let da_kvadrat_html = '';
+    let cl_titulo = (objPedidoOne.titulo) ? '' : 'd-none';
 
     const condicion_tiene_taquilla_ocupada = (objPedidoOne.id_taquilla && objPedidoOne.estado_taquilla == 'ocupado');
     const condicion_esta_entregado = (objPedidoOne.estado_pedido == 'entregado');
@@ -2541,6 +2885,7 @@ function pintPedidoOne(objPedidoOne, lugar_de_pintar = 'abajo'){//pintar solo un
                 </div>
                 <div class="da_nombre">${escaparHTML(objPedidoOne.nombre) || '(nombre no asignado)'} </div>
                 <div class="da_tel">${escaparHTML(objPedidoOne.telefono)}</div>
+                <div class="da_titulo ${cl_titulo}">${escaparHTML(objPedidoOne.titulo)}</div>
             </div>
 
             <div class="wr_datos">
@@ -3193,6 +3538,7 @@ function pintPedidoActiveSoloDatos(){
 
     const div_da_nombre = d_pedido.querySelector('.da_nombre');
     const div_da_tel = d_pedido.querySelector('.da_tel');
+    const div_da_titulo = d_pedido.querySelector('.da_titulo');
     
     const div_wr_kvadrat = d_pedido.querySelector('.wr_kvadrat');
     const div_da_kvadrat = d_pedido.querySelector('.da_kvadrat');
@@ -3253,6 +3599,10 @@ function pintPedidoActiveSoloDatos(){
     //telefono
     div_da_tel.textContent = objPedido.telefono || '(nombre no asignado)';
     div_da_tel.classList.toggle('d-none', !objPedido.telefono);//si tiene -> lo muestra, si no tiene -> oculta
+    
+    //titulo
+    div_da_titulo.textContent = objPedido.titulo || '(sin título)';
+    div_da_titulo.classList.toggle('d-none', !objPedido.titulo);//si tiene -> lo muestra, si no tiene -> oculta
 
     //taquilla
     div_wr_kvadrat.className = `art_cols art_col2 wr_kvadrat ${cl_wr_kvadrat}`;
@@ -3377,6 +3727,10 @@ function showInfo(tipo_info){
 
         case 'cliente':
             info_text = cliente.info_saldo_cliente;
+            break;
+
+        case 'cliente_saldo_metros':
+            info_text = cliente.info_saldo_metros_cliente;
             break;
 
         case 'tipo_uso':

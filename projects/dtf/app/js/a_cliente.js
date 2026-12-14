@@ -32,6 +32,7 @@ async function buildCliente(cliente_action = null){
     let precio_fijo_dtf_val = '';
     let precio_fijo_uv_val = '';
     let saldo_val = '';
+    let saldo_metros_val = '';
         
     //elemento de título en el top
     const p_mensaje = document.createElement('p');
@@ -75,9 +76,10 @@ async function buildCliente(cliente_action = null){
         comentario_val = escaparHTML(objCliente.comentario) || '';
         taquilla_val = escaparHTML(objCliente.taquilla) || '';
         descuento_val = escaparHTML(objCliente.descuento) || '';
-        precio_fijo_dtf_val = escaparHTML(objCliente.precio_fijo_dtf) || '';
-        precio_fijo_uv_val = escaparHTML(objCliente.precio_fijo_uv) || '';
-        saldo_val = escaparHTML(objCliente.saldo) || '';
+        precio_fijo_dtf_val = objCliente.precio_fijo_dtf || '';
+        precio_fijo_uv_val = objCliente.precio_fijo_uv || '';
+
+        saldo_val = objCliente.saldo || '';
 
         if(saldo_val > 0){
             cl_saldo = 'positivo';
@@ -337,6 +339,22 @@ async function buildCliente(cliente_action = null){
                 <!-- /saldo -->
 
 
+                <!-- saldo_metros -->
+                <div id="wr_saldo_metros" class="wr_sel_opt_estado">
+                    <h5>
+                        <span>Saldo metros:</span>
+                        <div class="d_info_sm" onclick="showInfo('cliente_saldo_metros');">i</div>
+                    </h5>
+
+                    <div id="contenedor_saldo_metros_cliente" class="bl_totales">
+                        <div class="bl_totales_inner">
+                            <!-- aki divs de saldo metros por producto -->
+                        </div>
+                    </div>
+                </div>
+                <!-- /saldo_metros -->
+
+
                 <!-- comentario -->
                 <div class="form_group">
                     <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#comentario')">
@@ -352,6 +370,11 @@ async function buildCliente(cliente_action = null){
             </form>
         </div>     
     `;
+
+    const eid_contenedor_saldo_metros_cliente = form_cliente.querySelector('#contenedor_saldo_metros_cliente');
+
+    //pinto el saldo metros del cliente por producto
+    pintSaldoMetrosEnContenedor(eid_contenedor_saldo_metros_cliente, id_cliente_val);
 
     //añado action onclick a wr_img_editar_en_ver
     const element_wr_img_editar_en_ver = form_cliente.querySelector('.wr_img_editar_en_ver');
@@ -1690,7 +1713,8 @@ async function pintDatosClienteFinded(contenedor, obj, input_id_cliente, show_x 
         const nombre_val = escaparHTML(obj.nombre) || '(no asignado)';
         const telefono_val = escaparHTML(obj.telefono) || '---';
         const codigo_cliente_val = escaparHTML(obj.codigo_cliente) || '(no asignado)';
-        const saldo_val = (obj.saldo) ? escaparHTML(obj.saldo) : '';
+
+        const saldo_val = (obj.saldo) ? obj.saldo : '';
         const saldo_text = (obj.saldo) ? `${formatoImporte(saldo_val)} €` : '--';
 
         const cl_d_none_close = (show_x) ? '' : 'd_none_close';
@@ -1930,6 +1954,8 @@ async function findWordsClienteSm(find_by = 'words', referencia_modal, input_id_
             </div>
         `;
 
+        eid_regs_finded_cliente_sm.querySelector('.wr_block_find_body').innerHTML = '';//reset
+
         //Recorrer el array de clientes encontrados y crear divs para cada uno
         objDataClientesSmFinded.arr_data.forEach((el,i,arr) => {
             
@@ -1972,6 +1998,7 @@ async function findWordsClienteSm(find_by = 'words', referencia_modal, input_id_
 
                 const wr_saldo_cliente = document.getElementById('wr_saldo_cliente');
                 const eid_datos_cliente_finded = document.getElementById('datos_cliente_finded');
+                const eid_contenedor_saldo_metros_cliente = document.getElementById('contenedor_saldo_metros_cliente');
 
                 calcularTotal();
 
@@ -1990,6 +2017,12 @@ async function findWordsClienteSm(find_by = 'words', referencia_modal, input_id_
                     
                     console.log('div clicked. cierro modal2');
                     referencia_modal.cerrarModal2();
+                }
+
+
+                if(eid_contenedor_saldo_metros_cliente){
+                    //pinto el saldo metros del cliente por producto
+                    pintSaldoMetrosEnContenedor(eid_contenedor_saldo_metros_cliente, id_cliente);
                 }
             }
 
@@ -2011,7 +2044,7 @@ function actualizarMismoClienteEnTaquillas(contenedor, id_cliente){
     }
 
     contenedor.querySelectorAll('.d_taq').forEach(d_taq => {
-        console.log('d_taq:', d_taq);
+        //console.log('d_taq:', d_taq);
 
         if(d_taq.dataset.id_cliente == id_cliente){
             d_taq.classList.add('mismo_cliente');

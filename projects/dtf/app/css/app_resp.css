@@ -245,6 +245,16 @@
     .art_cols {
         margin-right: 0;
     }
+    
+    .cantidad_valor {
+        flex-direction: column;
+    }
+    .separador_barra{
+        display: none;
+    }
+    .wr_precios_importes {
+        flex-direction: column;
+    }
 
 }
 

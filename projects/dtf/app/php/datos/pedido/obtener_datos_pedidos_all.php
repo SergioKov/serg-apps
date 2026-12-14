@@ -55,6 +55,11 @@ try {
                 p.tipo_pago,
                 p.estado_pago,
 
+                p.metros_producto,
+                p.metros_bono,
+                p.metros_bono_bonificados,
+                p.total_metros,                
+
                 p.subtotal,
                 p.iva_incluido,
                 p.iva_total,
@@ -62,6 +67,7 @@ try {
 
                 COALESCE(m.total_pagado, 0) AS total_pagado,
 
+                p.titulo,
                 p.comentario,
 
                 p.created_at, 
@@ -82,7 +88,7 @@ try {
                 GROUP BY id_pedido
             ) m ON m.id_pedido = p.id_pedido
             WHERE p.is_deleted = 0
-            ORDER BY p.fecha_pedido DESC, p.id_almacen, p.id_cliente, p.canal_venta, p.comentario
+            ORDER BY p.fecha_pedido DESC, p.id_almacen, p.id_cliente, p.canal_venta, p.titulo, p.comentario
     ";
     $stmt = $conn->prepare($sql);
     if (!$stmt) {
@@ -113,152 +119,7 @@ try {
     }
     // ===============================================================
     // end - hacer test en HOSTALIA
-    // ===============================================================
-
-
-
-    //================================================================//
-    // start - Consultar todas las líneas de los pedidos no eliminados
-    //================================================================//
-    if(TRUE){//hago este bloque. lo pongo asi para poder minimizar
-        $sql_items = "SELECT
-                        pi.id_pedido,
-                        pi.id_pedido_item,
-                        pi.tipo_item,
-                        pi.id_producto,
-                        pi.id_bono,
-                        pi.id_servicio,
-                        pi.nombre,
-                        pi.cantidad,
-                        pi.precio,
-                        pi.importe
-                    FROM pedido_items pi
-                    INNER JOIN pedidos p ON p.id_pedido = pi.id_pedido
-                    WHERE p.is_deleted = 0
-                    ORDER BY pi.id_pedido, pi.id_pedido_item
-        ";
-        $stmt_items = $conn->prepare($sql_items);
-        if (!$stmt_items) {
-            error_log('Error al preparar la consulta de pedido_items: ' . $conn->error);
-            http_response_code(500);
-            echo json_encode([
-                'success' => false,
-                'error' => 'No se pudieron consultar las líneas de los pedidos.'
-            ], JSON_UNESCAPED_UNICODE);
-            $conn->close();
-            exit;
-        }
-        $stmt_items->execute();
-        $result_items = $stmt_items->get_result();
-
-        // Agrupar las líneas por pedido
-        $arr_items_por_pedido = [];
-
-        while ($item = $result_items->fetch_assoc()) {
-
-            $id_pedido_item = $item['id_pedido'];
-
-            // Obtener el ID según el tipo de item
-            switch ($item['tipo_item']) {
-
-                case 'producto':
-                    $id_item = $item['id_producto'];
-                    break;
-
-                case 'bono':
-                    $id_item = $item['id_bono'];
-                    break;
-
-                case 'servicio':
-                    $id_item = $item['id_servicio'];
-                    break;
-
-                default:
-                    // Ignorar tipos de artículo no reconocidos y pasar a la siguiente línea
-                    continue 2;
-            }
-
-            // Añadir la línea al array único del pedido
-            $arr_items_por_pedido[$id_pedido_item][] = [
-                'id_pedido_item' => $item['id_pedido_item'],
-                'tipo_item'      => $item['tipo_item'],
-                'id'             => $id_item,
-                'nombre'         => $item['nombre'],
-                'cantidad'       => (float) $item['cantidad'],
-                'precio'         => (float) $item['precio'],
-                'importe'        => (float) $item['importe']
-            ];
-        }
-        $stmt_items->close();
-    }
-    //================================================================//
-    // end - Consultar todas las líneas de los pedidos no eliminados
-    //================================================================//
-
-
-
-    //================================================================================//
-    // start - Consultar todas las líneas de movimientos de los pedidos no eliminados
-    //================================================================================//
-    if(TRUE){//hago este bloque. lo pongo asi para poder minimizar
-        $sql_mov = "SELECT
-                        m.id_movimiento,
-                        m.tipo_movimiento,
-                        m.id_concepto,
-                        m.id_cliente,
-                        m.id_pedido,
-                        m.fecha_movimiento,
-                        m.importe,
-                        m.metodo_pago,
-                        m.titulo,
-                        m.comentario,
-                        m.confirmado
-                    FROM movimientos m
-                    INNER JOIN pedidos p ON p.id_pedido = m.id_pedido
-                    WHERE p.is_deleted = 0
-                    ORDER BY m.id_pedido, m.fecha_movimiento, m.id_movimiento
-        ";
-        $stmt_mov = $conn->prepare($sql_mov);
-        if (!$stmt_mov) {
-            error_log('Error al preparar la consulta de movimientos en pedidos: ' . $conn->error);
-            http_response_code(500);
-            echo json_encode([
-                'success' => false,
-                'error' => 'No se pudieron consultar las líneas de los pedidos.'
-            ], JSON_UNESCAPED_UNICODE);
-            $conn->close();
-            exit;
-        }
-        $stmt_mov->execute();
-        $result_mov = $stmt_mov->get_result();
-
-        // Agrupar las líneas por pedido
-        $arr_pagos_por_pedido = [];
-
-        while ($item = $result_mov->fetch_assoc()) {
-
-            $id_pedido_mov = $item['id_pedido'];
-
-            // Añadir la línea al array único del pedido
-            $arr_pagos_por_pedido[$id_pedido_mov][] = [
-                'id_movimiento'     => $item['id_movimiento'],
-                'tipo_movimiento'   => $item['tipo_movimiento'],
-                'id_concepto'       => $item['id_concepto'],
-                'id_cliente'        => $item['id_cliente'],
-                'id_pedido'         => $item['id_pedido'],
-                'fecha_movimiento'  => $item['fecha_movimiento'],
-                'importe'           => (float) $item['importe'],
-                'metodo_pago'       => $item['metodo_pago'],
-                'titulo'            => $item['titulo'],
-                'comentario'        => $item['comentario'],
-                'confirmado'        => $item['confirmado'],
-            ];
-        }
-        $stmt_mov->close();
-    }
-    //================================================================================//
-    // end - Consultar todas las líneas de movimientos de los pedidos no eliminados
-    //================================================================================//    
+    // ===============================================================    
 
 
     if($totalRows > 0){   
@@ -269,9 +130,170 @@ try {
             'totalRows' => $totalRows,
             'arr_data' => []
         ];
+
+        // Calcular pedido_items y movimientos aquí!!!
+        // EJECUTAR LA CONSULTA DE pedido_items UNA SOLA VEZ PARA TODOS LOS PEDIDOS, 
+        // ANTES DEL WHILE QUE RECORRE LOS pedidos.
+        // NO EJECUTAR ESA CONSULTA DENTRO DEL WHILE, PORQUE ESTARÍA HACIENDO UNA CONSULTA ADICIONAL POR CADA PEDIDO.
+        // ESO PUEDE PERJUDICAR EL RENDIMIENTO CUANDO TENGA MUCHOS PEDIDOS.
+
+
+        //================================================================//
+        // start - Consultar todas las líneas de los pedidos no eliminados
+        //================================================================//
+        if(TRUE){//hago este bloque. lo pongo asi para poder minimizar
+            $sql_items = "SELECT
+                            pi.id_pedido,
+                            pi.id_pedido_item,
+                            pi.tipo_item,
+                            pi.id_producto,
+                            pi.id_bono,
+                            pi.id_servicio,
+                            pi.nombre,
+                            pi.cantidad_metros,
+                            pi.cantidad_metros_bonificada,
+                            pi.calc_cantidad_metros,
+                            pi.calc_cantidad_metros_bonificada,
+                            pi.cantidad,
+                            pi.precio,
+                            pi.importe
+                        FROM pedido_items pi
+                        INNER JOIN pedidos p ON p.id_pedido = pi.id_pedido
+                        WHERE p.is_deleted = 0
+                        ORDER BY pi.id_pedido, pi.id_pedido_item
+            ";
+            $stmt_items = $conn->prepare($sql_items);
+            if (!$stmt_items) {
+                error_log('Error al preparar la consulta de pedido_items: ' . $conn->error);
+                http_response_code(500);
+                echo json_encode([
+                    'success' => false,
+                    'error' => 'No se pudieron consultar las líneas de los pedidos.'
+                ], JSON_UNESCAPED_UNICODE);
+                $conn->close();
+                exit;
+            }
+            $stmt_items->execute();
+            $result_items = $stmt_items->get_result();
+
+            // Agrupar las líneas por pedido
+            $arr_items_por_pedido = [];
+
+            while ($item = $result_items->fetch_assoc()) {
+
+                $id_pedido_item = $item['id_pedido'];
+
+                // Obtener el ID según el tipo de item
+                switch ($item['tipo_item']) {
+
+                    case 'producto':
+                        $id_item = $item['id_producto'];
+                        break;
+
+                    case 'bono':
+                        $id_item = $item['id_bono'];
+                        break;
+
+                    case 'servicio':
+                        $id_item = $item['id_servicio'];
+                        break;
+
+                    default:
+                        // Ignorar tipos de artículo no reconocidos y pasar a la siguiente línea
+                        continue 2;
+                }
+
+                // Añadir la línea al array único del pedido
+                $arr_items_por_pedido[$id_pedido_item][] = [
+                    'id_pedido_item'                    => $item['id_pedido_item'],
+                    'tipo_item'                         => $item['tipo_item'],
+                    'id'                                => $id_item,
+                    'nombre'                            => $item['nombre'],
+                    'cantidad_metros'                   => (float) $item['cantidad_metros'],
+                    'cantidad_metros_bonificada'        => (float) $item['cantidad_metros_bonificada'],
+                    'calc_cantidad_metros'              => (float) $item['calc_cantidad_metros'],
+                    'calc_cantidad_metros_bonificada'   => (float) $item['calc_cantidad_metros_bonificada'],
+                    'cantidad'                          => (float) $item['cantidad'],
+                    'precio'                            => (float) $item['precio'],
+                    'importe'                           => (float) $item['importe']
+                ];
+            }
+            $stmt_items->close();
+        }
+        //================================================================//
+        // end - Consultar todas las líneas de los pedidos no eliminados
+        //================================================================//
+
+
+
+        //================================================================================//
+        // start - Consultar todas las líneas de movimientos de los pedidos no eliminados
+        //================================================================================//
+        if(TRUE){//hago este bloque. lo pongo asi para poder minimizar
+            $sql_mov = "SELECT
+                            m.id_movimiento,
+                            m.tipo_movimiento,
+                            m.id_concepto,
+                            m.id_cliente,
+                            m.id_pedido,
+                            m.fecha_movimiento,
+                            m.importe,
+                            m.metodo_pago,
+                            m.titulo,
+                            m.comentario,
+                            m.confirmado
+                        FROM movimientos m
+                        INNER JOIN pedidos p ON p.id_pedido = m.id_pedido
+                        WHERE p.is_deleted = 0
+                        ORDER BY m.id_pedido, m.fecha_movimiento, m.id_movimiento
+            ";
+            $stmt_mov = $conn->prepare($sql_mov);
+            if (!$stmt_mov) {
+                error_log('Error al preparar la consulta de movimientos en pedidos: ' . $conn->error);
+                http_response_code(500);
+                echo json_encode([
+                    'success' => false,
+                    'error' => 'No se pudieron consultar las líneas de los pedidos.'
+                ], JSON_UNESCAPED_UNICODE);
+                $conn->close();
+                exit;
+            }
+            $stmt_mov->execute();
+            $result_mov = $stmt_mov->get_result();
+
+            // Agrupar las líneas por pedido
+            $arr_pagos_por_pedido = [];
+
+            while ($item = $result_mov->fetch_assoc()) {
+
+                $id_pedido_mov = $item['id_pedido'];
+
+                // Añadir la línea al array único del pedido
+                $arr_pagos_por_pedido[$id_pedido_mov][] = [
+                    'id_movimiento'     => $item['id_movimiento'],
+                    'tipo_movimiento'   => $item['tipo_movimiento'],
+                    'id_concepto'       => $item['id_concepto'],
+                    'id_cliente'        => $item['id_cliente'],
+                    'id_pedido'         => $item['id_pedido'],
+                    'fecha_movimiento'  => $item['fecha_movimiento'],
+                    'importe'           => (float) $item['importe'],
+                    'metodo_pago'       => $item['metodo_pago'],
+                    'titulo'            => $item['titulo'],
+                    'comentario'        => $item['comentario'],
+                    'confirmado'        => $item['confirmado'],
+                ];
+            }
+            $stmt_mov->close();
+        }
+        //================================================================================//
+        // end - Consultar todas las líneas de movimientos de los pedidos no eliminados
+        //================================================================================//
+
     
-        //recorrer los registros de conceptos encontrados
+        //recorrer los registros de pedidos encontrados
         while ($row = $result->fetch_assoc()) {
+
+            $id_pedido_row = $row['id_pedido'];//se usa en array abajo
     
             $data = [
                 'success' => true,
@@ -303,20 +325,28 @@ try {
                 'tipo_pago' => $row['tipo_pago'],
                 'estado_pago' => $row['estado_pago'],
                 
+                //totales métricos
+                'metros_producto' => $row['metros_producto'],
+                'metros_bono' => $row['metros_bono'],
+                'metros_bono_bonificados' => $row['metros_bono_bonificados'],
+                'total_metros' => $row['total_metros'],
+
+                //totales económicos
                 'subtotal' => $row['subtotal'],
                 'iva_incluido' => $row['iva_incluido'],
                 'iva_total' => $row['iva_total'],
                 'total' => $row['total'],
                 'total_pagado' => $row['total_pagado'],
     
+                'titulo' => $row['titulo'],
                 'comentario' => $row['comentario'],
         
                 'created_at' => $row['created_at'],
                 'updated_at' => $row['updated_at'],
-    
-                'arr_items' => $arr_items_por_pedido[$row['id_pedido']] ?? [],    
                 
-                'arr_pagos' => $arr_pagos_por_pedido[$row['id_pedido']] ?? [],    
+                //arrays
+                'arr_items' => $arr_items_por_pedido[$id_pedido_row] ?? [],    
+                'arr_pagos' => $arr_pagos_por_pedido[$id_pedido_row] ?? [],    
     
                 'valorData' => 'hay_datos'
             ];

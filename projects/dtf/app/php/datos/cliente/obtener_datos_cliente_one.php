@@ -113,6 +113,140 @@ try {
 
     if($row){   
         //echo_json_x($row, 'row']);
+
+        //=======================================================================
+        // start - Calcular saldos de metros
+        //=======================================================================
+        if(TRUE){//hago este bloque. pongo TRUE para poder minimizar 
+
+            //'_sm' => 'saldo metros'
+            $sql_sm = "SELECT
+                            mb.id_cliente,
+                            mb.id_producto,
+                            mb.nombre,
+                            mb.total_metros_bono,
+
+                            COALESCE(SUM(mp.metros_consumidos), 0) AS total_metros_producto,
+
+                            mb.total_metros_bono -
+                            COALESCE(SUM(mp.metros_consumidos), 0) AS saldo_metros
+
+                        FROM (
+                            -- BONOS COMPRADOS
+                            SELECT
+                                p.id_cliente,
+                                b.id_producto,
+                                pr.nombre,
+                                p.fecha_pedido AS fecha_compra,
+                                p.id_pedido AS id_pedido_compra,
+
+                                SUM(
+                                    pi.calc_cantidad_metros +
+                                    pi.calc_cantidad_metros_bonificada
+                                ) AS total_metros_bono
+
+                            FROM pedidos p
+
+                            INNER JOIN pedido_items pi
+                                ON pi.id_pedido = p.id_pedido
+
+                            INNER JOIN bonos b
+                                ON b.id_bono = pi.id_bono
+
+                            INNER JOIN productos pr
+                                ON pr.id_producto = b.id_producto
+
+                            WHERE p.is_deleted = 0
+                            AND p.id_cliente = ?
+                            AND pi.tipo_item = 'bono'
+
+                            GROUP BY
+                                p.id_cliente,
+                                b.id_producto,
+                                pr.nombre,
+                                p.fecha_pedido,
+                                p.id_pedido
+                        ) mb
+
+                        LEFT JOIN (
+                            -- CONSUMOS DE PRODUCTOS POR PEDIDO
+                            SELECT
+                                pc.id_cliente,
+                                consumo.id_producto,
+                                pc.fecha_pedido,
+                                pc.id_pedido,
+                                SUM(consumo.calc_cantidad_metros) AS metros_consumidos
+
+                            FROM pedidos pc
+
+                            INNER JOIN pedido_items consumo
+                                ON consumo.id_pedido = pc.id_pedido
+
+                            WHERE pc.is_deleted = 0
+                            AND consumo.tipo_item = 'producto'
+
+                            GROUP BY
+                                pc.id_cliente,
+                                consumo.id_producto,
+                                pc.fecha_pedido,
+                                pc.id_pedido
+                        ) mp
+
+                            ON mp.id_cliente = mb.id_cliente
+                        AND mp.id_producto = mb.id_producto
+
+                        -- Solo pedidos posteriores a la compra del bono
+                        AND (
+                                mp.fecha_pedido > mb.fecha_compra
+                                OR (
+                                    mp.fecha_pedido = mb.fecha_compra
+                                    AND mp.id_pedido > mb.id_pedido_compra
+                                )
+                        )
+
+                        GROUP BY
+                            mb.id_cliente,
+                            mb.id_producto,
+                            mb.nombre,
+                            mb.total_metros_bono,
+                            mb.fecha_compra,
+                            mb.id_pedido_compra
+
+                        HAVING saldo_metros > 0
+
+                        ORDER BY mb.nombre
+            ";
+            $stmt_sm = $conn->prepare($sql_sm);
+            if (!$stmt_sm) {
+                throw new Exception('Error al preparar consulta: ' . $conn->error);
+            }
+            $stmt_sm->bind_param("i", $id_cliente);
+            if (!$stmt_sm->execute()) {
+                throw new Exception('Error al ejecutar consulta: ' . $stmt_sm->error);
+            }
+            $result_sm = $stmt_sm->get_result();
+            
+            // Preparar el array único de líneas de saldo metros del cliente
+            $arr_saldo_metros = [];
+
+            while ($item = $result_sm->fetch_assoc()) {
+
+                $arr_saldo_metros[] = [
+                    'id_cliente'             => $item['id_cliente'], 
+                    'id_producto'            => $item['id_producto'], 
+                    'nombre'                 => $item['nombre'], 
+                    'total_metros_bono'      => (float) $item['total_metros_bono'], 
+                    'total_metros_producto'  => (float) $item['total_metros_producto'], 
+                    'saldo_metros'           => (float) $item['saldo_metros']
+                ];
+            }
+
+            $stmt_sm->close();
+        }
+        //=======================================================================
+        // end - Calcular saldos de metros
+        //=======================================================================
+
     
         $respuesta  = [
             'success' => true,
@@ -130,6 +264,9 @@ try {
             'precio_fijo_dtf' => $row['precio_fijo_dtf'],
             'precio_fijo_uv' => $row['precio_fijo_uv'],
             'saldo' => $row['saldo'],
+
+            //array de saldos de metros
+            'arr_saldo_metros' => $arr_saldo_metros,
     
             'created_at' => $row['created_at'],
             'updated_at' => $row['updated_at'],

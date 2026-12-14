@@ -2060,6 +2060,14 @@ p.prim .btn.tres_puntos .btn_img {
     /* background:#edcbcb; */
 }
 
+.precio_valor {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px;
+}
+
 
 .uso {
     background: orange !important;
@@ -2243,6 +2251,12 @@ p.prim .btn.tres_puntos .btn_img {
     padding-right: 35px;
 }
 
+.d_total_sm {
+    font-weight: bold;
+    /* color: orange; */
+    padding: 2px 0;
+}
+
 .sp_importe {
     white-space: nowrap;
 }
@@ -2354,4 +2368,39 @@ p.prim .btn.tres_puntos .btn_img {
     justify-content: space-between;
     padding: 3px 0px !important;
     border-bottom: 1px dotted #a4a4a4;
+    gap: 20px;
+}
+
+.cantidad_valor {
+    display: flex;
+    gap: 5px;
+}
+
+.separador_barra {
+    color: #deccb1;
+}
+
+.importe_valor {
+    color: orange;
+}
+
+.wr_precios_importes {
+    display: flex;
+    flex-direction: row;
+}
+
+.div_sm {
+    cursor: pointer;
+    transition: 0.3s ease;
+    padding: 2px 0px;
+    outline: 1px solid transparent;
+    border-radius: 3px 3px 3px 0;
+    margin: 0 -3px;
+    padding: 2px 3px;
+}
+.div_sm:hover {
+    background: #cecece;
+    border-bottom: 1px dotted transparent;
+    outline: 1px solid #afafaf;
+    border-radius: 3px;
 }

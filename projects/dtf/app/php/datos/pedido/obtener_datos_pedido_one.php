@@ -82,6 +82,11 @@ try {
                 p.tipo_pago,
                 p.estado_pago,
 
+                p.metros_producto,
+                p.metros_bono,
+                p.metros_bono_bonificados,
+                p.total_metros,
+
                 p.subtotal,
                 p.iva_incluido,
                 p.iva_total,
@@ -89,6 +94,7 @@ try {
 
                 COALESCE(m.total_pagado, 0) AS total_pagado,
 
+                p.titulo,
                 p.comentario,
 
                 p.created_at, 
@@ -143,6 +149,10 @@ try {
                             id_bono,
                             id_servicio,
                             nombre,
+                            cantidad_metros,
+                            cantidad_metros_bonificada,
+                            calc_cantidad_metros,
+                            calc_cantidad_metros_bonificada,
                             cantidad,
                             precio,
                             importe
@@ -184,12 +194,16 @@ try {
                 }
 
                 $arr_items[] = [
-                    'tipo_item' => $item['tipo_item'],
-                    'id'            => $id_item,
-                    'nombre'        => $item['nombre'],
-                    'cantidad'      => (float) $item['cantidad'],
-                    'precio'        => (float) $item['precio'],
-                    'importe'       => (float) $item['importe']
+                    'tipo_item'                         => $item['tipo_item'],
+                    'id'                                => $id_item,
+                    'nombre'                            => $item['nombre'],                    
+                    'cantidad_metros'                   => (float) $item['cantidad_metros'],
+                    'cantidad_metros_bonificada'        => (float) $item['cantidad_metros_bonificada'],
+                    'calc_cantidad_metros'              => (float) $item['calc_cantidad_metros'],
+                    'calc_cantidad_metros_bonificada'   => (float) $item['calc_cantidad_metros_bonificada'],
+                    'cantidad'                          => (float) $item['cantidad'],
+                    'precio'                            => (float) $item['precio'],
+                    'importe'                           => (float) $item['importe']
                 ];
             }
             $stmt_items->close();
@@ -285,12 +299,20 @@ try {
             'tipo_pago' => $row['tipo_pago'],
             'estado_pago' => $row['estado_pago'],
             
+            //totales métricos
+            'metros_producto' => $row['metros_producto'],
+            'metros_bono' => $row['metros_bono'],
+            'metros_bono_bonificados' => $row['metros_bono_bonificados'],
+            'total_metros' => $row['total_metros'],
+
+            //totales económicos
             'subtotal' => $row['subtotal'],
             'iva_incluido' => $row['iva_incluido'],
             'iva_total' => $row['iva_total'],
             'total' => $row['total'],
             'total_pagado' => $row['total_pagado'],
 
+            'titulo' => $row['titulo'],
             'comentario' => $row['comentario'],
 
             'created_at' => $row['created_at'],

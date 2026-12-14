@@ -87,6 +87,7 @@ try {
                     id_taquilla,
 
                     fecha_pedido, 
+                    titulo, 
                     comentario, 
 
                     total,
@@ -204,6 +205,7 @@ try {
             'id_taquilla' => $row['id_taquilla'],
 
             'fecha_pedido' => $row['fecha_pedido'],
+            'titulo' => $row['titulo'],
             'comentario' => $row['comentario'],
             'total' => $row['total'],
             'created_at' => $row['created_at'],
