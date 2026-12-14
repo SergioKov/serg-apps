@@ -393,7 +393,7 @@ async function buildMovimiento(movimiento_action = null){
                         name="importe" 
                         required="" 
                         placeholder=" " 
-                        value="${importe_val}"
+                        value="${importe_val.toFixed(2)}"
                     >
                     <label for="importe">Importe</label>
                 </div>
