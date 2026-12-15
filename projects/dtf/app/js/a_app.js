@@ -376,6 +376,59 @@ function getDiaSemana(fechaStr) {
     return dias[fecha.getDay()];
 }
 
+function getDiaCompleto(fecha_valor, mostrar_anio = false) {
+
+    // Extraer año, mes y día
+    const [fecha] = fecha_valor.split(' ');
+    const [anio, mes, dia] = fecha.split('-').map(Number);
+
+    // Crear fecha local
+    const fechaNormalizada = new Date(anio, mes - 1, dia);
+
+    const hoy = new Date();
+
+    const hoyNormalizado = new Date(
+        hoy.getFullYear(),
+        hoy.getMonth(),
+        hoy.getDate()
+    );
+
+    // Diferencia en días
+    const diferencia = Math.round(
+        (fechaNormalizada - hoyNormalizado) / 86400000
+    );
+
+    // Mostrar año si se solicita o si el año es diferente al actual
+    const incluirAnio = mostrar_anio || anio !== hoy.getFullYear();
+
+    const opciones = {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long'
+    };
+
+    if (incluirAnio) {
+        opciones.year = 'numeric';
+    }
+
+    let textoFecha = fechaNormalizada.toLocaleDateString('es-ES', opciones);
+
+    textoFecha = textoFecha.charAt(0).toUpperCase() + textoFecha.slice(1);
+
+    // Etiquetas especiales
+    const etiquetas = {
+        '-2': 'Anteayer',
+        '-1': 'Ayer',
+        '0': 'Hoy',
+        '1': 'Mañana',
+        '2': 'Pasado mañana'
+    };
+
+    return etiquetas[diferencia] !== undefined
+        ? `${etiquetas[diferencia]}. ${textoFecha}`
+        : textoFecha;
+}
+
 function hideShowBlock(id_div, action = 'toggle'){//action: toggle, show, hide
     console.log('=== function hideShowBlock() ===');
     console.log('id_div: ',id_div);
@@ -1187,4 +1240,17 @@ function mostrarContenedor(id_contenedor, id_btn, tipo_display) {//tipo_display:
         contenedor.classList.add(`d-${tipo_display}`);
         btn.textContent = 'Ocultar taquillas';
     }
+}
+
+
+function pintSeparadorDia(contenedor, dia_text){
+    
+    const wr_diasem = document.createElement('div');
+    wr_diasem.className = 'wr_diasem';
+    wr_diasem.innerHTML = `
+        <div class="dia_text">${dia_text}</div>
+        <div class="dia_linea"></div>
+    `;
+    
+    contenedor.append(wr_diasem); 
 }

@@ -1234,10 +1234,18 @@ async function pintMovimientosAll(){//pintar todos los div de movimientos, o al 
         addFilterListener(contenedor_filtro, sp_icon_filtro, el_input, selector_items, arr_spans);
         */
 
+        let last_dia_text = '';
+
         //CREAR DIV'S Y P'S
         //Recorrer movimientos encontradas... 
         objDataMovimientos.arr_data.forEach( obj => {
             console.log('obj: ', obj);
+            
+            const dia_text = getDiaCompleto(obj.fecha_movimiento);
+            if(last_dia_text !== dia_text){
+                pintSeparadorDia(eid_contenedor_movimientos, dia_text);
+                last_dia_text = dia_text;
+            }
 
             pintMovimientoOne(obj, 'abajo');//cada div de movimiento se pinta al final (abajo)
         });
@@ -1292,13 +1300,15 @@ function pintMovimientoOne(objMovimientoOne, lugar_de_pintar = 'abajo'){//pintar
     d_movimiento.innerHTML = `
         <div class="datos_art_outer">
             <div class="datos_movimiento datos_art">
-                <div class="wr_id_nombre">
-                    <div class="da_id">${objMovimientoOne.id_movimiento}</div>
-                    <div class="da_diasem">${diaSemana_val}</div>
-                </div>
-                <div class="da_fechahora">
-                    <div class="da_fecha">${fecha_val}</div>
-                    <div class="da_hora">${hora_val}</div>
+                <div class="wr_nombre_fecha">
+                    <div class="wr_id_nombre">
+                        <div class="da_id">${objMovimientoOne.id_movimiento}</div>
+                        <div class="da_diasem">${diaSemana_val}</div>
+                    </div>
+                    <div class="da_fechahora">
+                        <div class="da_fecha">${fecha_val}</div>
+                        <div class="da_hora">${hora_val}</div>
+                    </div>
                 </div>
                 <div class="da_nombre ${cl_da_nombre}">${objMovimientoOne.nombre}</div>
                 <div class="da_tel ${cl_da_tel}">${objMovimientoOne.telefono}</div>

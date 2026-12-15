@@ -220,7 +220,14 @@
 }
 
 
-/* Mobilka hasta width 500px */
+/* Mobilka hasta width 600px */
+@media screen and (min-width: 1px) and (max-width: 600px) { 
+    .datos_movimiento .wr_nombre_fecha {
+        flex-direction: column;
+    }
+}
+
+    /* Mobilka hasta width 500px */
 @media screen and (min-width: 1px) and (max-width: 500px) { /* antes 600px */
     .d_art_row {
         gap: 10px;

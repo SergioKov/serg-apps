@@ -2804,10 +2804,18 @@ async function pintPedidosAll(){//pintar todos los div de pedidos, o al load o a
         addFilterListener(contenedor_filtro, sp_icon_filtro, el_input, selector_items, arr_spans);
         */
 
+        let last_dia_text = '';
+
         //CREAR DIV'S Y P'S
         //Recorrer pedidos encontradas... 
         objDataPedidos.arr_data.forEach( obj => {
             console.log('obj: ', obj);
+
+            const dia_text = getDiaCompleto(obj.fecha_pedido);
+            if(last_dia_text !== dia_text){
+                pintSeparadorDia(eid_contenedor_pedidos, dia_text);
+                last_dia_text = dia_text;
+            }
 
             pintPedidoOne(obj, 'abajo');//cada div de pedido se pinta al final (abajo)
         });
@@ -2817,6 +2825,7 @@ async function pintPedidosAll(){//pintar todos los div de pedidos, o al load o a
     console.timeEnd('time_pintPedidosAlll');
    
 }
+
 
 function pintPedidoOne(objPedidoOne, lugar_de_pintar = 'abajo'){//pintar solo un div de un pedido, o al load, o al crear, o al find
     console.log('=== function pintPedidoOne() === ');
