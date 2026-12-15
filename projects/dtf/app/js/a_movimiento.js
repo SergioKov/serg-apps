@@ -134,7 +134,7 @@ async function buildMovimiento(movimiento_action = null){
 
         metodo_pago_val = (objMovimiento.metodo_pago) ? escaparHTML(objMovimiento.metodo_pago) : '';
 
-        importe_val = (objMovimiento.importe) ? numeroPositivo(objMovimiento.importe) : '';
+        importe_val = (objMovimiento.importe) ? numeroPositivo(objMovimiento.importe).toFixed(2) : '';
         importe_text = (objMovimiento.importe) ? `${importe_val} €` : '--';
     }
 
@@ -393,7 +393,7 @@ async function buildMovimiento(movimiento_action = null){
                         name="importe" 
                         required="" 
                         placeholder=" " 
-                        value="${importe_val.toFixed(2)}"
+                        value="${importe_val}"
                     >
                     <label for="importe">Importe</label>
                 </div>

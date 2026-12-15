@@ -459,7 +459,7 @@ header:not(#myModal header) {
     cursor: pointer;
     position: relative;
     gap: 20px;
-    /* min-height: 56px; */
+    min-height: 56px;
 }
 .d_art:hover {
     background: #545454;
@@ -1363,6 +1363,10 @@ p.prim .btn.tres_puntos .btn_img {
     gap: 5px;
     max-height: 300px;
     padding: 8px;
+}
+
+.wr_block_find_body .d_art {
+    min-height: fit-content;
 }
 
 .wr_num_regs {
