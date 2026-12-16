@@ -495,15 +495,22 @@ header:not(#myModal header) {
 
 
 .taq_codigo_apertura,
+.da_codigo_cliente,
 .da_codigo_apertura,
 .da_id_pedido
 {
     background: black;
-    padding: 2px 3px 0px;
+    padding: 2px 3px 1px;
     border-radius: 3px;
     outline: 1px solid #FF9800;
     color: #FF9800;
     font-size: 80%;
+}
+
+.da_codigo_cliente {
+    background: darkorange;
+    color: #000000;
+    outline: 1px solid #000000;
 }
 
 .da_id_pedido {
@@ -2415,15 +2422,18 @@ p.prim .btn.tres_puntos .btn_img {
 }
 .dia_text {
     padding: 5px 10px 2px;
-    background: orange;
     border-radius: 10px 10px 0px 0px;
     width: fit-content;
-    color: #000000;
     font-size: 70%;
 }
 .dia_linea {
     width: 100%;
     border-radius: 0px 3px 3px 3px;
     height: 3px;
-    background: orange;
+}
+.dia_text, .dia_linea {
+    background: #885800;
+    color: #ffa601;
+    /* background: orange; */
+    /* color: #000000; */
 }

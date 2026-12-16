@@ -65,6 +65,7 @@ try {
             
             c.nombre AS cliente_nombre,
             c.telefono AS cliente_telefono,
+            c.codigo_cliente AS codigo_cliente,
 
             t.nombre, 
             t.comentario, 
@@ -174,9 +175,12 @@ try {
             'id_almacen' => $row['id_almacen'],
             'id_cliente' => $row['id_cliente'],
 
+            //cliente
             'cliente_nombre' => $row['cliente_nombre'],
             'cliente_telefono' => $row['cliente_telefono'],
+            'codigo_cliente' => $row['codigo_cliente'],
 
+            //taquilla
             'nombre' => $row['nombre'],
             'comentario' => $row['comentario'],
 

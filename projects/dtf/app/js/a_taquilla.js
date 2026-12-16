@@ -1331,6 +1331,7 @@ function pintTaquillaOne(contenedorTaquilla, objTaquillaOne, lugar_de_pintar = '
     d_taquilla.innerHTML = `
         <div class="datos_taquilla datos_art">
             <div class="da_nombre">${escaparHTML(objTaquillaOne.nombre) || '(nombre no asignado)'}</div>
+            <div class="da_codigo_cliente ${objTaquillaOne.codigo_cliente ? '' : 'd-none'}">${objTaquillaOne.codigo_cliente || ''}</div>
             <div class="da_codigo_apertura ${objTaquillaOne.codigo_apertura ? '' : 'd-none'}">${objTaquillaOne.codigo_apertura || ''}</div>
 
             ${(cantidad_pedidos_en_taquilla > 0) ? wr_pedidos_in_taq.outerHTML : ''}

@@ -43,11 +43,11 @@ switch ($buscar_en) {
     case '1'://Todos los campos por defecto disponibles (rápido)
     default:
         //'t.taquilla_search' -> campo optimizado para busquedas con indice fulltext 
-        $arr_campos = ['t.id_taquilla', 'c.nombre', 'c.telefono', 't.nombre', 't.codigo_taquilla', 't.codigo_apertura_old', 't.codigo_apertura', 't.comentario', 't.taquilla_search'];
+        $arr_campos = ['t.id_taquilla', 'c.nombre', 'c.telefono', 'c.codigo_cliente', 't.nombre', 't.codigo_taquilla', 't.codigo_apertura_old', 't.codigo_apertura', 't.comentario', 't.taquilla_search'];
         break;
 
     case '2'://Todos los campos disponibles (lento)
-        $arr_campos = ['t.id_taquilla', 'c.nombre', 'c.telefono', 't.nombre', 't.comentario', 't.taquilla_search', 't.codigo_taquilla', 't.codigo_apertura', 't.estado_taquilla'];
+        $arr_campos = ['t.id_taquilla', 'c.nombre', 'c.telefono', 'c.codigo_cliente', 't.nombre', 't.comentario', 't.taquilla_search', 't.codigo_taquilla', 't.codigo_apertura', 't.estado_taquilla'];
         break;
     
     case '3'://Todos los campos de texto disponibles
@@ -55,7 +55,7 @@ switch ($buscar_en) {
         break;
 
     case '4'://Todos los campos de números disponibles
-        $arr_campos = ['t.id_taquilla', 't.codigo_taquilla', 't.codigo_apertura', 'c.telefono'];
+        $arr_campos = ['t.id_taquilla', 't.codigo_taquilla', 't.codigo_apertura', 'c.telefono', 'c.codigo_cliente'];
         break;
 
     case '5'://Sólo el identificador de taquilla
@@ -82,6 +82,7 @@ $campos_permitidos = [
 
     'cliente_nombre'       => 'c.nombre',
     'cliente_telefono'     => 'c.telefono',
+    'codigo_cliente'       => 'c.codigo_cliente',
     
     'nombre'               => 't.nombre',
     'codigo_taquilla'      => 't.codigo_taquilla',
@@ -127,6 +128,7 @@ try {
 
                 c.nombre AS cliente_nombre,
                 c.telefono AS cliente_telefono,
+                c.codigo_cliente AS codigo_cliente,
 
                 p.id_pedido,
 
@@ -301,9 +303,12 @@ try {
                 'id_taquilla' => $row['id_taquilla'],
                 'id_almacen' => $row['id_almacen'],
     
+                //cliente
                 'cliente_nombre' => $row['cliente_nombre'],
                 'cliente_telefono' => $row['cliente_telefono'],
-    
+                'codigo_cliente' => $row['codigo_cliente'],
+
+                //taquilla
                 'nombre' => $row['nombre'],
                 'comentario' => $row['comentario'],
     
