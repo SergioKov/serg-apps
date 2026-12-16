@@ -166,3 +166,7 @@
     background: #ff1100;
     opacity: 1;
 }
+
+.toast_mensaje h3 {
+    text-align: center;
+}

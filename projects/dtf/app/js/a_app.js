@@ -630,6 +630,28 @@ function resetDivActive(contenedor, element_class) {//Ej.: contenedor = eid_cont
     });
 }
 
+function resetTextContent(contenedor) {//Ej.: contenedor = codigo_cliente_text
+    if(!contenedor) return;
+    contenedor.textContent = '';
+}
+
+function resetTextContentBySelector(contenedorSelector) {//Ej.: contenedor = codigo_cliente_text
+    const contenedor = document.querySelector(contenedorSelector);
+    if(!contenedor) return;
+    contenedor.textContent = '';
+}
+
+function resetInnerHTML(contenedor) {//Ej.: contenedor = codigo_cliente_text
+    if(!contenedor) return;
+    contenedor.innerHTML = '';//reset
+}
+
+function resetInnerHTMLBySelector(contenedorSelector) {//Ej.: contenedor = codigo_cliente_text
+    const contenedor = document.querySelector(contenedorSelector);
+    if(!contenedor) return;
+    contenedor.innerHTML = '';//reset
+}
+
 function escaparHTML(texto) {
     if (texto == null) return texto;
 

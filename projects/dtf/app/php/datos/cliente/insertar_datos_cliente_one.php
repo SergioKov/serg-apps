@@ -101,10 +101,11 @@ try {
     //ya que uso consulta preparada (prepared statements + bind_param()), no hay que usar $conn->real_escape_string()
     $id_cliente = $datos['id_cliente'];
     $nombre = $datos['nombre'];
-    $telefono = $datos['telefono'];
+    // $telefono = $datos['telefono'];//antes
+    // $email = $datos['email'];//antes
+    $telefono = ($datos['telefono'] === '') ? null : $datos['telefono'];//si viene vacio => null
     $codigo_cliente = ($datos['codigo_cliente'] === '') ? null : $datos['codigo_cliente'];//si viene vacio => null
-    //$email = ($datos['email'] === '') ? null : $datos['email'];//si viene vacio => null
-    $email = $datos['email'];
+    $email = ($datos['email'] === '') ? null : $datos['email'];//si viene vacio => null
     $direccion = $datos['direccion'];
     $comentario = $datos['comentario'];
     $taquilla = ($datos['taquilla'] === '') ? null : $datos['taquilla'];//si viene vacio => null
@@ -136,6 +137,13 @@ try {
 
     // Obtener la fecha y hora actual
     $fechaHoraActual = date("Y-m-d H:i:s");
+    
+    //verificación de datos
+    $existe_telefono_o_email = false;//por defecto
+    $existe_codigo_cliente = false;//por defecto
+    $frase_codigo_cliente = '';//por defecto. si hay frase se reasinará
+    $mensaje_aviso = '';
+
 
 
     // ===========================================================
@@ -193,6 +201,197 @@ try {
     $id_cliente_upsert = ($hay_id_cliente_en_tabla)
         ? $id_cliente
         : null;
+
+
+    //===================================================================================
+    //start - busco si existe ya el cliente con los datos duplicados
+    //===================================================================================
+    if ($telefono !== null || $email !== null || $codigo_cliente !== null) {
+        
+        $condiciones = [];
+        $params = [];
+        $types = '';
+    
+        // Comprobar teléfono
+        if ($telefono !== null) {
+            $condiciones[] = "telefono = ?";
+            $params[] = $telefono;
+            $types .= 's';
+        }
+
+        // Comprobar código de cliente
+        if ($codigo_cliente !== null) {
+            $condiciones[] = "codigo_cliente = ?";
+            $params[] = $codigo_cliente;
+            $types .= 's';
+        }
+
+        // Comprobar email
+        if ($email !== null) {
+            $condiciones[] = "email = ?";
+            $params[] = $email;
+            $types .= 's';
+        }
+
+        //consulta para sacar datos duplicados
+        $sql_prep = "SELECT
+                        id_cliente,
+                        nombre,
+                        telefono,
+                        codigo_cliente,
+                        email
+                    FROM clientes
+                    WHERE (" . implode(' OR ', $condiciones) . ")
+        ";
+        // Si estamos editando, excluimos al propio cliente
+        if ($hay_id_cliente_en_tabla) {
+            $sql_prep .= " AND id_cliente <> ?";
+            $params[] = $id_cliente;
+            $types .= 'i';
+        }    
+        
+
+        // ===========================================================
+        // start - ver la consulta “final” (sólo para debug, no ejecutar así en producción):
+        // ===========================================================
+        $finalSQL = '';//por defecto, para no modificar la variable $respuesta
+        if(TRUE){//para debuguear -> TRUE, para no debuguear y producción -> FALSE 
+            $finalSQL = $sql_prep;
+            foreach ($params as $p) {
+                $safe = "'" . $p . "'";
+                $pos = strpos($finalSQL, "?");
+                if ($pos !== false) {
+                    $finalSQL = substr_replace($finalSQL, $safe, $pos, 1);
+                }
+            }
+            //IMPORTANTE! Normalizar Windows/Mac/Linux (debe estar con bind_param())
+            //quito todos los saltos de línea para que se vea bien en la consola JS o en debug_log_x()
+            $finalSQL = str_replace(["\r\n", "\r", "\n"], "", $finalSQL);
+        }
+        // ===========================================================
+        // end - ver la consulta “final” (sólo para debug, no ejecutar así en producción):
+        // ===========================================================
+        //debug_log_x($finalSQL, 'finalSQL');//para ver la consulta preparada para debuguear
+        //echo_json_x($finalSQL, 'finalSQL');//para ver la consulta preparada para debuguear
+
+
+        $stmt = $conn->prepare($sql_prep);    
+        if (!$stmt) {
+            throw new Exception(
+                'Error al preparar la consulta de búsqueda de teléfono, email y código: ' . $conn->error
+            );
+        }    
+        $stmt->bind_param($types, ...$params);    
+        if (!$stmt->execute()) {
+            throw new Exception(
+                'Error al ejecutar la consulta de búsqueda de teléfono, email y código: ' . $stmt->error
+            );
+        }    
+        $result = $stmt->get_result();
+
+        // Inicializar variables
+        $existe_telefono_o_email = false;
+        $existe_codigo_cliente = false;
+
+        $frase_telefono_email = '';
+        $frase_codigo_cliente = '';
+
+        // Recorrer todos los clientes encontrados
+        while ($row = $result->fetch_assoc()) {
+
+            $frase = '';
+
+            // Teléfono duplicado
+            if (
+                $telefono !== null &&
+                $row['telefono'] !== null &&
+                $row['telefono'] === $telefono
+            ) {
+                $existe_telefono_o_email = true;
+                $frase .= '<p>Teléfono: <b>' . $row['telefono'] . '</b></p>';
+            }
+
+            // Email duplicado
+            if (
+                $email !== null &&
+                $row['email'] !== null &&
+                $row['email'] === $email
+            ) {
+                $existe_telefono_o_email = true;
+                $frase .= '<p>Email: <b>' . $row['email'] . '</b></p>';
+            }
+
+            // Código de cliente duplicado
+            if (
+                $codigo_cliente !== null &&
+                $row['codigo_cliente'] !== null &&
+                (string)$row['codigo_cliente'] === (string)$codigo_cliente
+            ) {
+                $existe_codigo_cliente = true;
+
+                $frase_codigo_cliente .=
+                    '<p><span>'
+                        . '<span class="da_id">' . $row['id_cliente'] . '</span> &nbsp;'
+                        . '<span>' . htmlspecialchars($row['nombre']) . '</span>'
+                    . '</span>'
+                    . ' <b>' . $row['codigo_cliente'] . '</b></p>';
+            }
+
+            // Acumular datos de teléfono y email duplicados
+            if ($frase !== '') {
+
+                $frase_telefono_email .=
+                    '<p>Ya existe el cliente <b>'
+                    . $row['nombre'] . ' (id: ' . $row['id_cliente']
+                    . ')</b> con estos datos:</p>'
+                    . '<div class="d_frase">' . $frase . '</div>';
+            }
+
+        }//end while
+
+        // Aviso por código de cliente duplicado
+        if ($existe_codigo_cliente) {
+
+            $mensaje_aviso =
+                '<p>Existen estos clientes con el código de cliente '
+                . '<b>' . htmlspecialchars($codigo_cliente) . '</b>:</p>'
+
+                . '<div class="d_frase">'
+                . $frase_codigo_cliente
+                . '</div>'
+
+                . '<h3>¡Ten cuidado!</h3>'
+                . '<p>Puedes confundir clientes con el mismo código de cliente. '
+                . 'Fíjate bien en su teléfono, que es único y no podrá repetirse.</p>';
+        }
+
+        $stmt->close();
+
+        // Bloquear si existe teléfono o email duplicado
+        if ($existe_telefono_o_email) {
+
+            $respuesta = [
+                'success' => false,
+                'error' =>
+                    $frase_telefono_email
+                    . '<h3>¡Recuerda!</h3>'
+                    . '<p>Teléfono y email deben ser únicos. '
+                    . '<br>Verifica estos datos.</p>',
+                'dic_code' => 'd245'
+            ];
+
+            responderJSON($respuesta);
+        }
+
+        // Aviso por código de cliente duplicado
+        if ($existe_codigo_cliente) {
+            //$mensaje_aviso = $frase_codigo_cliente;
+        }
+    }    
+    //===================================================================================
+    //end - si es un nuevo cliente, busco si existe ya el cliente con el telefono introducido
+    //===================================================================================
+
 
     //consulta UPSERT
     $sql2_upsert = "INSERT INTO clientes
@@ -325,7 +524,8 @@ try {
         'id_cliente' => $id_cliente_val,
         'action' => $action_val,
         'action_tipo' => $action_tipo,
-        'mensaje' => $mensaje_val
+        'mensaje' => $mensaje_val,
+        'mensaje_aviso' => $mensaje_aviso
     ];
 
 } catch (Throwable $e) {

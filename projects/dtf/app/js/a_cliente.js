@@ -233,7 +233,7 @@ async function buildCliente(cliente_action = null){
 
                 <!-- telefono -->
                 <div class="form_group wr_input_general">
-                    <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#telefono')">
+                    <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#telefono');resetTextContentBySelector('#codigo_cliente_text');">
                         <img src="images/x_white.png">
                     </div>
                     <input 
@@ -250,14 +250,15 @@ async function buildCliente(cliente_action = null){
                 </div>
                 
 
-                <!-- codigo_cliente -->
-                <div class="form_group wr_input_general">
-                    <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#codigo_cliente')">
-                        <img src="images/x_white.png">
-                    </div>
-                    <input id="codigo_cliente" type="text" name="codigo_cliente" required="" placeholder=" " value="${codigo_cliente_val}">
-                    <label for="codigo_cliente">Código (4 últ. números)</label>
+                <!-- codigo_cliente new -->
+                <div id="wr_codigo_cliente" class="wr_sel_opt_estado">
+                    <h5 id="h5_codigo_cliente" class="h5_flex">
+                        <span>Código del cliente (4 últ. números):</span>
+                        <span id="codigo_cliente_text">${codigo_cliente_val}</span>
+                    </h5>
+                    <input id="codigo_cliente" type="hidden" name="codigo_cliente" required="" placeholder=" " value="${codigo_cliente_val}">
                 </div>
+                <!-- /codigo_cliente -->
 
 
                 <!-- email -->
@@ -372,9 +373,26 @@ async function buildCliente(cliente_action = null){
     `;
 
     const eid_contenedor_saldo_metros_cliente = form_cliente.querySelector('#contenedor_saldo_metros_cliente');
+    const input_telefono = form_cliente.querySelector('#telefono');
+    const input_codigo_cliente = form_cliente.querySelector('#codigo_cliente');
+    const codigo_cliente_text = form_cliente.querySelector('#codigo_cliente_text');
 
     //pinto el saldo metros del cliente por producto
     pintSaldoMetrosEnContenedor(eid_contenedor_saldo_metros_cliente, id_cliente_val);
+
+    //telefono
+    input_telefono.oninput = (e) => {
+        let texto = e.target.value;
+        texto = texto.replaceAll(' ','');
+
+        if (texto.length > 4) {
+            texto = texto.slice(-4);//cojer 4 ultimos carácteres
+            input_codigo_cliente.value = texto;
+        }
+        
+        codigo_cliente_text.textContent = texto;
+        input_codigo_cliente.value = texto;
+    }
 
     //añado action onclick a wr_img_editar_en_ver
     const element_wr_img_editar_en_ver = form_cliente.querySelector('.wr_img_editar_en_ver');
@@ -524,8 +542,15 @@ async function guardarCliente(event, modo_guardar = 'normal'){
                     break;
             }
             console.log('text_show:', text_show);
-
+            
             showToast('ok', text_show, 5000);
+
+            if(data.mensaje_aviso){
+                setTimeout(()=>{
+                    showToast('warn', data.mensaje_aviso, 50, 'center', true, 'Atención');
+                },1000);
+            }
+
 
             if(data.id_cliente){
                 console.log('id_cliente: ', data.id_cliente);
@@ -583,11 +608,12 @@ async function guardarCliente(event, modo_guardar = 'normal'){
            
         }else{
 
-            let text_show = 'Error al guardar el cliente.';
-            console.log(text_show);
+            let error_title = 'Error al guardar el cliente';
+            console.log(error_title);
             console.error('data.error: ', data.error);
 
-            showToast('error', text_show, 5000);
+            const aviso_text = data.error + '<p>El cliente no se ha guardado.</p>';
+            showToast('error', aviso_text, 50, 'center', true, error_title);
 
         }
     
