@@ -658,6 +658,8 @@ try {
                 id_bono = ?,
                 id_servicio = ?,
                 nombre = ?,
+
+                tipo_servicio = ?,
                 
                 cantidad_metros = ?,
                 cantidad_metros_bonificada = ?,
@@ -668,7 +670,7 @@ try {
                 precio = ?,
                 importe = ?
             WHERE id_pedido_item = ?
-            AND id_pedido = ?
+                AND id_pedido = ?
         ";
         $stmt_update = $conn->prepare($sql_update);
         if (!$stmt_update) {
@@ -687,6 +689,8 @@ try {
                 id_servicio,
                 nombre,
 
+                tipo_servicio,
+
                 cantidad_metros,
                 cantidad_metros_bonificada,
                 calc_cantidad_metros,
@@ -699,7 +703,8 @@ try {
                 created_at
             )
             VALUES (
-                ?, ?, ?, ?, ?, ?, 
+                ?, ?, ?, ?, ?, ?,
+                ?, 
                 ?, ?, ?, ?,  
                 ?, ?, ?, 
                 NOW()
@@ -730,6 +735,8 @@ try {
             $cantidad = (float)($item['cantidad'] ?? 0);
             $precio = (float)($item['precio'] ?? 0);
             $importe = (float)($item['importe'] ?? 0);
+            
+            $tipo_servicio = $item['tipo_servicio'] ?? '';
             
             $cantidad_metros = (float)($item['cantidad_metros'] ?? 0);
             $cantidad_metros_bonificada = (float)($item['cantidad_metros_bonificada'] ?? 0);
@@ -770,12 +777,14 @@ try {
 
                 // UPDATE del item existente
                 $stmt_update->bind_param(
-                    "siiisdddddddii",
+                    "siiissdddddddii",
                     $tipo_item,
                     $id_producto,
                     $id_bono,
                     $id_servicio,
                     $nombre,
+
+                    $tipo_servicio,
 
                     $cantidad_metros,
                     $cantidad_metros_bonificada,
@@ -799,13 +808,15 @@ try {
 
                 // INSERT de un item nuevo
                 $stmt_insert->bind_param(
-                    "isiiisddddddd",
+                    "isiiissddddddd",
                     $id_pedido_val,
                     $tipo_item,
                     $id_producto,
                     $id_bono,
                     $id_servicio,
                     $nombre,
+
+                    $tipo_servicio,
 
                     $cantidad_metros,
                     $cantidad_metros_bonificada,
