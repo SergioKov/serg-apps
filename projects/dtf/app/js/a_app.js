@@ -822,7 +822,7 @@ function crearItemsSelector({
                 ` : ''}
 
                 <div class="art_cols art_col4">
-                    <div>${precio} €</div>
+                    <div>${formatoImporte(precio)} €</div>
                 </div>
             </div>
         `;
