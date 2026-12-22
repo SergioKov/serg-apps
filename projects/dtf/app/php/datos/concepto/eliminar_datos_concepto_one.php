@@ -242,14 +242,14 @@ try {
             $stmt_delete->bind_param("i", $id_concepto_bd);
             if (!$stmt_delete->execute()) {
                 throw new Exception(
-                    'Error al eliminar concepto: ' . $stmt_delete->error
+                    'Error al ejecutar DELETE: ' . $stmt_delete->error
                 );
             }
             $filas_eliminadas = $stmt_delete->affected_rows;
             $stmt_delete->close();
             if ($filas_eliminadas !== 1) {
                 throw new Exception(
-                    'No se pudo confirmar la eliminación del concepto.'
+                    'No se ha podido confirmar la eliminación del registro.'
                 );
             }
 
@@ -260,12 +260,12 @@ try {
             $respuesta = [
                 'success' => true,
                 'valorData' => 'registro_eliminado',
+                'mensaje' => 'El registro se ha eliminado con éxito.',
 
                 'id_concepto' => $row['id_concepto'],
                 'tipo_concepto' => $row['tipo_concepto'],
                 'nombre' => $row['nombre'],
                 'comentario' => $row['comentario'],
-
                 'created_at' => $row['created_at'],
                 'updated_at' => $row['updated_at'],
 
@@ -280,14 +280,16 @@ try {
         $conn->rollback();
     }
 
-    error_log('Error al eliminar concepto: ' . $e->getMessage());
+    $error_text = 'Error al eliminar el registro. Los datos se mantienen intactos.';
+    writeLog($error_text . ' [' . $e->getMessage() . ']','ERROR');//error solo en log para verlo yo
 
     //$http_code = 500;//Error inesperado de PHP o SQL
     //$http_code es correcto. pero lo comento para mostrar aviso por JS
 
     $respuesta = [
         'success' => false,
-        'error' => 'No se pudo eliminar el concepto. No se aplicaron los cambios.'
+        'error' => $error_text,
+        'conn_error' => 'consulta este error en los logs de tu app'
     ];
 
 } finally {

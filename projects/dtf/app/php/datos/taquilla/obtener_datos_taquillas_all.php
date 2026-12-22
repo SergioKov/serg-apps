@@ -60,7 +60,7 @@ try {
                 WHERE is_deleted = 0
                 GROUP BY id_taquilla, id_cliente
             ) p ON p.id_taquilla = t.id_taquilla
-            LEFT JOIN clientes c ON c.id_cliente = p.id_cliente                      
+            LEFT JOIN clientes c ON c.id_cliente = p.id_cliente
             WHERE t.is_deleted = 0
             ORDER BY t.id_taquilla, t.nombre, t.comentario
     ";
@@ -229,7 +229,8 @@ try {
 
     $respuesta = [
         'success' => false,
-        'error' => 'No se ha podido consultar los registros.'
+        'error' => 'No se ha podido consultar los registros.',
+        'conn_error' => 'consulta este error en los logs de tu app'
     ];
 
 } finally {

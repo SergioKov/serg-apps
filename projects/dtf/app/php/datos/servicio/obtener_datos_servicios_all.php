@@ -33,6 +33,7 @@ try {
     $sql = "SELECT 
                 s.id_servicio, 
                 s.nombre, 
+                s.tipo_servicio, 
                 s.descripcion, 
 
                 s.precio,
@@ -94,6 +95,7 @@ try {
 
                 'id_servicio' => $row['id_servicio'],
                 'nombre' => $row['nombre'],
+                'tipo_servicio' => $row['tipo_servicio'],
                 'descripcion' => $row['descripcion'],
     
                 'precio' => $row['precio'],
@@ -129,7 +131,8 @@ try {
 
     $respuesta = [
         'success' => false,
-        'error' => 'No se ha podido consultar los registros.'
+        'error' => 'No se ha podido consultar los registros.',
+        'conn_error' => 'consulta este error en los logs de tu app'
     ];
 
 } finally {

@@ -232,11 +232,11 @@ function prepararQuery($conn, $query, $arr_params, $sign = '?') {
 
 function buildWhere(
     $modo, 
-    $texto, 
+    $texto, //es $words_input
     $campos = ["array de campos"], 
     &$params = [], 
     &$types = "",
-    $filtro = []
+    $filtro = []//filtro simple y extendido
 ) {
     
     $where = "";
@@ -384,44 +384,169 @@ function buildWhere(
                 break;
 
         }
+
     }
 
+
+
     // --------------------------------
-    // 2. Añadir filtros adicionales
+    // 2. Añadir filtros adicionales - new
     // --------------------------------
     if (!empty($filtro)) {
-        // Construir condiciones del filtro
-        foreach ($filtro as $campo => $valor) {
 
-            $operador = '=';//operador por defecto
+        foreach ($filtro as $campo => $config) {
 
-            if (is_array($valor) && isset($valor['operador'])) {
-                $operador = $valor['operador'];
-                $valor = $valor['valor'];
+            // Nuevo formato: lista de condiciones como desde objFilterParamsPedido en JS
+            if (is_array($config) && isset($config['campo'])) {
+
+                $campo = $config['campo'];
+                $operador = $config['operador'] ?? '=';
+                $valor = $config['valor'] ?? null;
+
+            } else {
+
+                // Formato antiguo: campo => valor
+                $operador = '=';
+
+                if (is_array($config) && isset($config['operador'])) {
+                    $operador = $config['operador'];
+                    $valor = $config['valor'] ?? null;
+                } else {
+                    $valor = $config;
+                }
             }
-    
-            // Permitir únicamente operadores seguros
+
+
+            // IN: varios valores
+            if ($operador === 'IN') {
+
+                if (!is_array($valor) || empty($valor)) {
+                    continue;
+                }
+
+                $placeholders = implode(',', array_fill(0, count($valor), '?'));
+
+                $where .= ($where ? " AND " : "")
+                        . "$campo IN ($placeholders)";
+
+                foreach ($valor as $v) {
+                    $params[] = $v;
+                    $types .= is_int($v) ? "i" : (is_float($v) ? "d" : "s");
+                }
+
+                continue;
+            }
+
+
+            // Operadores permitidos
             if (!in_array($operador, ['=', '!=', '>', '<', '>=', '<='], true)) {
                 continue;
             }
-    
+
+
+            // NULL
             if ($valor === null) {
                 $where .= ($where ? " AND " : "") . "$campo IS NULL";
                 continue;
             }
-    
+
+
+            // Ignorar valores vacíos
+            if ($valor === '') {
+                continue;
+            }
+
+
             $where .= ($where ? " AND " : "") . "$campo $operador ?";
-    
+
             $params[] = $valor;
-    
-            // Determinar tipo de parámetro
+
             $types .= is_int($valor) ? "i" : (is_float($valor) ? "d" : "s");
         }
     }
 
+
     return $where;
 }
 
+
+function normalizarArrayIds($valor) {
+
+    if (!is_array($valor)) {
+        return [];
+    }
+
+    $resultado = [];
+
+    foreach ($valor as $id) {
+        $id = filter_var($id, FILTER_VALIDATE_INT);
+
+        if ($id !== false && $id > 0) {
+            $resultado[] = $id;
+        }
+    }
+
+    return array_values(array_unique($resultado));
+}
+
+
+function normalizarDecimal($valor) {
+
+    if ($valor === '' || $valor === null) {
+        return '';
+    }
+
+    if (!is_numeric($valor)) {
+        return '';
+    }
+
+    return (float)$valor;
+}
+
+// Los siguientes arrays pueden contener textos o números.
+// Se normalizan como arrays escalares sin valores vacíos.
+function normalizarValores($valor) {
+    
+    if (!is_array($valor)) {
+        return [];
+    }
+
+    $resultado = [];
+    foreach ($valor as $item) {
+        if (is_string($item) || is_int($item) || is_float($item)) {
+            if ($item !== '') {
+                $resultado[] = $item;
+            }
+        }
+    }
+
+    return array_values(array_unique($resultado, SORT_REGULAR));
+}
+
+
+// Validar fechas con formato YYYY-MM-DD o '2026-12-25 18:20:59'
+function validarFecha($fecha) {
+
+    if ($fecha === '') {
+        return '';
+    }
+
+    foreach (['!Y-m-d', '!Y-m-d H:i:s'] as $formato) {
+
+        $objFecha = DateTime::createFromFormat($formato, $fecha);
+        $errores = DateTime::getLastErrors();
+
+        if (
+            $objFecha &&
+            ($errores === false || ($errores['warning_count'] === 0 && $errores['error_count'] === 0)) &&
+            $objFecha->format(ltrim($formato, '!')) === $fecha
+        ) {
+            return $fecha;
+        }
+    }
+
+    return '';
+}
 
 function convertirFecha($fecha, $separador = '/') {
     $partes = explode('-', $fecha);// de formato sql '2025-08-03' a '03/08/2025' o '03.08.2025'

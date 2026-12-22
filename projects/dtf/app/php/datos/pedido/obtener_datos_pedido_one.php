@@ -91,6 +91,8 @@ try {
                 p.iva_incluido,
                 p.iva_total,
                 p.total,
+                
+                p.has_envio,
 
                 COALESCE(m.total_pagado, 0) AS total_pagado,
 
@@ -311,6 +313,8 @@ try {
             'iva_total' => $row['iva_total'],
             'total' => $row['total'],
             'total_pagado' => $row['total_pagado'],
+            
+            'has_envio' => $row['has_envio'],
 
             'titulo' => $row['titulo'],
             'comentario' => $row['comentario'],

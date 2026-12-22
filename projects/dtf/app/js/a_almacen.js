@@ -327,7 +327,6 @@ async function guardarAlmacen(event, modo_guardar = 'normal'){
         const nombre = form_almacen?.querySelector('#nombre').value.trim();
         const direccion = form_almacen?.querySelector('#direccion').value.trim();
         const comentario = form_almacen?.querySelector('#comentario').value.trim();
-
     
         let errors = [];
 
@@ -338,7 +337,6 @@ async function guardarAlmacen(event, modo_guardar = 'normal'){
         if(nombre == ''){
             errors.push('Nombre del almacén');
         }
-
        
         if(errors.length > 0){
             
@@ -367,24 +365,10 @@ async function guardarAlmacen(event, modo_guardar = 'normal'){
     
         if(data.success){                
             
-            let text_show;
-
-            switch (data.action_tipo) {
-                case 'is_update_almacen':
-                    text_show = 'Datos del almacén han sido actualizados con éxito.';
-                    break;
-                        
-                case 'is_insert_almacen':
-                    text_show = 'Datos del almacén han sido añadidos con éxito.';
-                    break;
-                    
-                default:
-                    text_show = '2. Aquí texto de resultado de guardar...';
-                    break;
+            //Mensaje de guardar - OK
+            if(data.mensaje){
+                showToast('ok', data.mensaje, 5000);
             }
-            console.log('text_show:', text_show);
-
-            showToast('ok', text_show, 5000);
 
             if(data.id_almacen){
                 console.log('id_almacen: ', data.id_almacen);
@@ -451,11 +435,11 @@ async function guardarAlmacen(event, modo_guardar = 'normal'){
            
         }else{
 
-            let text_show = 'Error al guardar el almacen.';  
-            console.log(text_show);
-            console.error('data.error: ', data.error);
+            //Error al guardar  
+            if(data.error){
+                showToast('error', data.error, 1000, 'center', true, 'Error');
+            }
 
-            showToast('error', text_show, 5000);
         }
     
     } catch (error) {
@@ -572,17 +556,16 @@ async function deleteAlmacen(event){
 
         let text1 = 'sigo adelante para eliminar el almacen...'; //clic en "Aceptar"
         console.log(text1);
-        //alert(text1);
-
 
         const data = await deleteAlmacenFromBd();
         console.log('data: ',data);
 
         if(data.success){
-            
-            let text_show;
-            text_show = 'Almacen eliminado con éxito.';
-            console.log(text_show);
+
+            //Mensaje de eliminar - OK
+            if(data.mensaje){
+                showToast('ok', data.mensaje, 5000);
+            }
 
             if(data.id_almacen){
                 console.log('id_almacen: ', data.id_almacen);
@@ -615,18 +598,14 @@ async function deleteAlmacen(event){
 
                 //repinto taquillas ya que tienen almacén eliminado
                 await loadTaquillasAll();
-
-                showToast('ok', text_show, 5000);
             }
             
         }else{
 
-            console.log(`Error al eliminar el almacen.`);            
-            console.error('data.error: ', data.error);
-            console.error('data.dic_code: ',data.dic_code);
-
-            let text_error = data.error;            
-            showToast('error', text_error, 500, 'center', true, 'Error');
+            //Error al eliminar  
+            if(data.error){
+                showToast('error', data.error, 1000, 'center', true, 'Error');
+            }
 
         }
 
@@ -1551,11 +1530,7 @@ async function getDataAlmacenFromBd(id_almacen){
     
             if (data.success) {
                 console.log('success is true');
-
-                console.log(`id_almacen: [${id_almacen}] --- nombre: [${data.nombre}] --- direccion: [${data.direccion}] --- comentario: [${data.comentario}]`);
-
                 return data;    
-                
             } else {
                 console.log('success is false');
                 return 'no_hay_datos';              

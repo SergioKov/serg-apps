@@ -133,7 +133,8 @@ try {
 
     $respuesta = [
         'success' => false,
-        'error' => 'No se ha podido consultar los registros.'
+        'error' => 'No se ha podido consultar los registros.',
+        'conn_error' => 'consulta este error en los logs de tu app'
     ];
 
 } finally {

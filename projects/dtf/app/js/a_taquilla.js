@@ -41,6 +41,9 @@ async function buildTaquilla(taquilla_action = null){
     let cl_id_taquilla = 'd-none';//oculto
     let cl_d_limpiar_input = 'd-none';//oculto en 'ver' y 'eliminar' y muestro en 'editar'
     let cl_solo_ver = '';
+    let cl_solo_estados = '';
+    let cl_wr_btns_editar_estado = '';//por defecto
+    let attr_disabled = '';
     let cl_solo_mostrar_si_hay_cliente = 'd-none';//oculto siempre y muestro si hay id_cliente
     let cl_solo_mostrar_si_hay_pedidos = 'd-none';//oculto siempre y muestro si hay id_pedido
 
@@ -106,7 +109,7 @@ async function buildTaquilla(taquilla_action = null){
     }
 
     //si es ver o editar, muestro id
-    if(['ver','editar'].includes(taquilla_action)){
+    if(['ver','editar','editar_estados'].includes(taquilla_action)){
         p_mensaje.innerHTML = `
             <span class="sp_id">
                 <span>Id: <b class="c_green">${id_taquilla}</b></span>
@@ -144,14 +147,22 @@ async function buildTaquilla(taquilla_action = null){
             }
             objTaquilla = {};//reset
             cl_d_limpiar_input = 'd-flex';//muestro porque es 'nuevo'
-            //resetBlockLista();        
             break;
         
         default:
         case 'ver'://Ver Taquilla - FORMULARIO
-            //console.log('(editar) --- arr_lista_bucle: ', arr_lista_bucle);
             cl_id_taquilla = '';//muestro
             cl_d_limpiar_input = 'd-none';//oculto porque es 'ver'
+            break;
+
+        case 'editar_estados'://Editar estados del Pedido - FORMULARIO
+            cl_d_limpiar_input = 'd-none';//oculto porque es 'ver'
+            cl_solo_ver = 'solo_ver';//permito solo ver y no manejar el click
+            cl_solo_ver_taquilla = '';//permito solo ver y no manejar el click
+            cl_solo_ver_pagos = '';//permito solo ver y no manejar el click
+            cl_solo_estados = 'solo_estados';//permito solo ver y no manejar el click
+            cl_wr_btns_editar_estado = 'wr_btns_editar_estado';//margin-top: -25px
+            attr_disabled = 'disabled';//permito solo ver y no manejar el click
             break;
 
         case 'editar'://Editar Taquilla - FORMULARIO
@@ -232,7 +243,7 @@ async function buildTaquilla(taquilla_action = null){
     
     //Botones de FORMULARIO
     const wr_btns_form = document.createElement('div');
-    wr_btns_form.className = 'wr_btns_form';
+    wr_btns_form.className = `wr_btns_form ${cl_wr_btns_editar_estado}`;
     wr_btns_form.innerHTML = `
         <button id="btn_ResetForm" class="btn btn_big" type="reset">Limpiar</button>
         <button id="btn_GuardarForm" class="btn btn_big" onclick="guardarTaquilla(event)">Guardar</button>
@@ -254,13 +265,13 @@ async function buildTaquilla(taquilla_action = null){
                     <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#nombre')">
                         <img src="images/x_white.png">
                     </div>
-                    <input id="nombre" type="text" name="nombre" required="" placeholder=" " value="${nombre_val}">
+                    <input id="nombre" type="text" name="nombre" required="" placeholder=" " ${attr_disabled} value="${nombre_val}">
                     <label for="nombre">Nombre de la taquilla</label>
                 </div>
 
 
                 <!-- Almacén relacionado -->
-                <div class="form_group wr_input_general">
+                <div class="form_group wr_input_general ${cl_solo_estados}">
                     <select id="id_almacen" name="id_almacen" class="sel_almacenes_select sel_opt" required="">
                         <!-- aki almacenes -->
                     </select>
@@ -269,7 +280,7 @@ async function buildTaquilla(taquilla_action = null){
                
 
                 <!-- codigo_taquilla -->
-                <div class="form_group wr_input_general">
+                <div class="form_group wr_input_general ${cl_solo_estados}">
                     <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#codigo_taquilla')">
                         <img src="images/x_white.png">
                     </div>
@@ -287,7 +298,7 @@ async function buildTaquilla(taquilla_action = null){
 
 
                 <!-- codigo_apertura_old -->
-                <div class="form_group wr_input_general">
+                <div class="form_group wr_input_general ${cl_solo_estados}">
                     <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#codigo_apertura_old')">
                         <img src="images/x_white.png">
                     </div>
@@ -305,7 +316,7 @@ async function buildTaquilla(taquilla_action = null){
 
 
                 <!-- codigo_apertura -->
-                <div class="form_group wr_input_general">
+                <div class="form_group wr_input_general ${cl_solo_estados}">
                     <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#codigo_apertura')">
                         <img src="images/x_white.png">
                     </div>
@@ -381,7 +392,7 @@ async function buildTaquilla(taquilla_action = null){
 
 
                 <!-- comentario -->
-                <div class="form_group">
+                <div class="form_group ${cl_solo_estados}">
                     <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#comentario')">
                         <img src="images/x_white.png">
                     </div>
@@ -390,7 +401,7 @@ async function buildTaquilla(taquilla_action = null){
                 </div>
 
 
-                ${ (['nuevo','editar'].includes(taquilla_action)) ? wr_btns_form.outerHTML : '' }
+                ${ (['nuevo','editar','editar_estados'].includes(taquilla_action)) ? wr_btns_form.outerHTML : '' }
 
             </form>
         </div>     
@@ -563,7 +574,10 @@ async function buildTaquilla(taquilla_action = null){
                                 <div class="cl_campo_v">pagado</div>
                                 <div class="${cl_da_total_pagado}">${total_pagado_text}</div>
                             </div> 
-                            <div class="nc_val_x d_flex_v col_ojo">
+                            <div class="nc_val_x d_flex_v col_go col_estados">
+                                <img class="img_acts img_ver" src="./images/estados_capas_white.svg">
+                            </div> 
+                            <div class="nc_val_x d_flex_v col_go col_ojo">
                                 <img class="btn_img" src="./images/img_ver_white_24x24.png">
                             </div> 
                         </div>
@@ -571,6 +585,11 @@ async function buildTaquilla(taquilla_action = null){
                 `;
 
                 div_pedido.onclick = (e) => {
+                    //click en estados
+                    if(e.target.closest('.col_estados')){
+                        editarEstadosPedido(obj.id_pedido);
+                    }
+
                     //click en ojo
                     if(e.target.closest('.col_ojo')){
                         verPedido(obj.id_pedido);
@@ -735,7 +754,6 @@ async function guardarTaquilla(event, modo_guardar = 'normal'){
             return;
         }
 
-
         const objTaquillaToSend = {
             id_taquilla: id_taquilla || null, //ya que se añade un nuevo taquilla, entonces no hay id_taquilla
             id_almacen,
@@ -752,24 +770,10 @@ async function guardarTaquilla(event, modo_guardar = 'normal'){
     
         if(data.success){                
             
-            let text_show;
-
-            switch (data.action_tipo) {
-                case 'is_update_taquilla':
-                    text_show = 'Datos del taquilla han sido actualizados con éxito.';
-                    break;
-                        
-                case 'is_insert_taquilla':
-                    text_show = 'Datos del taquilla han sido añadidos con éxito.';
-                    break;
-                    
-                default:
-                    text_show = '2. Aquí texto de resultado de guardar...';
-                    break;
+            //Mensaje de guardar - OK
+            if(data.mensaje){
+                showToast('ok', data.mensaje, 5000);
             }
-            console.log('text_show:', text_show);
-
-            showToast('ok', text_show, 5000);
 
             if(data.id_taquilla){
                 console.log('id_taquilla: ', data.id_taquilla);
@@ -812,11 +816,10 @@ async function guardarTaquilla(event, modo_guardar = 'normal'){
            
         }else{
 
-            let text_show = 'Error al guardar el taquilla.';
-            console.log(text_show);
-            console.error('data.error: ', data.error);
-
-            showToast('error', text_show, 5000);
+            //Error al guardar  
+            if(data.error){
+                showToast('error', data.error, 1000, 'center', true, 'Error');
+            }
 
         }
     
@@ -933,17 +936,16 @@ async function deleteTaquilla(event){
 
         let text1 = 'sigo adelante para eliminar la taquilla...'; //clic en "Aceptar"
         console.log(text1);
-        //alert(text1);
-
 
         const data = await deleteTaquillaFromBd();
         console.log('data: ',data);
 
         if(data.success){
             
-            let text_show;
-            text_show = 'Taquilla eliminada con éxito.';
-            console.log(text_show);
+            //Mensaje de eliminar - OK
+            if(data.mensaje){
+                showToast('ok', data.mensaje, 5000);
+            }
 
             if(data.id_taquilla){
                 console.log('id_taquilla: ', data.id_taquilla);
@@ -973,18 +975,14 @@ async function deleteTaquilla(event){
 
                 //al eliminar uno pinto todos los registros para actualizar div filtros aplicados
                 await loadTaquillasAll();
-
-                showToast('ok', text_show, 5000);
             }
             
         }else{
             
-            console.log(`Error al eliminar la taquilla.`);
-            console.error('data.error: ', data.error);
-            console.error('data.dic_code: ',data.dic_code);
-
-            let text_error = data.error;
-            showToast('error', text_error, 500, 'center', true, 'Error');
+            //Error al eliminar  
+            if(data.error){
+                showToast('error', data.error, 1000, 'center', true, 'Error');
+            }
 
         }
 
@@ -1179,9 +1177,6 @@ async function pintTaquillasAll(){//pintar todos los div de taquillas, o al load
         addFilterListener(contenedor_filtro, sp_icon_filtro, el_input, selector_items, arr_spans);
         */
 
-        //crear botones de qué almacen mostrar
-        eid_d_almacenes.innerHTML = '';//reset
-
         //boton para mostrar todos almacenes
         const dbtn_almacen = document.createElement('div');
         dbtn_almacen.className = 'dbtn';
@@ -1296,10 +1291,10 @@ function pintTaquillaOne(contenedorTaquilla, objTaquillaOne, lugar_de_pintar = '
         </div>    
     `;
 
-    const wr_pedidos_in_taq = document.createElement('div');
-    
+    const show_pedidos_in_taq = false;//no muestro pedidos en taquilla    
+    const wr_pedidos_in_taq = document.createElement('div');    
 
-    if(cantidad_pedidos_en_taquilla > 0){
+    if(show_pedidos_in_taq && cantidad_pedidos_en_taquilla > 0){
 
         if(cantidad_pedidos_en_taquilla == 1){
             cl_wr_pedidos_in_taq = 'grid_max_1_columns';
@@ -1334,7 +1329,7 @@ function pintTaquillaOne(contenedorTaquilla, objTaquillaOne, lugar_de_pintar = '
             <div class="da_codigo_cliente ${objTaquillaOne.codigo_cliente ? '' : 'd-none'}">${objTaquillaOne.codigo_cliente || ''}</div>
             <div class="da_codigo_apertura ${objTaquillaOne.codigo_apertura ? '' : 'd-none'}">${objTaquillaOne.codigo_apertura || ''}</div>
 
-            ${(cantidad_pedidos_en_taquilla > 0) ? wr_pedidos_in_taq.outerHTML : ''}
+            ${(show_pedidos_in_taq && cantidad_pedidos_en_taquilla > 0) ? wr_pedidos_in_taq.outerHTML : ''}
         </div>
 
         <div class="tres_puntos">
@@ -1342,6 +1337,9 @@ function pintTaquillaOne(contenedorTaquilla, objTaquillaOne, lugar_de_pintar = '
         </div>
 
         <div class="tres_puntos_menu">
+            <div class="d_estados">
+                <img class="img_acts img_ver" src="./images/estados_capas_white.svg">
+            </div>
             <div class="d_ver">
                 <img class="img_acts img_ver" src="./images/img_ver_white_24x24.png">
             </div>
@@ -1390,6 +1388,7 @@ function pintTaquillaOne(contenedorTaquilla, objTaquillaOne, lugar_de_pintar = '
             console.log('clic fuera de (tres puntos)');
 
             let mostrar_por_defecto = false;
+            let mostrar_estados = false;
             let mostrar_ver = false;
             let mostrar_editar = false;
             let mostrar_eliminar = false;
@@ -1413,6 +1412,10 @@ function pintTaquillaOne(contenedorTaquilla, objTaquillaOne, lugar_de_pintar = '
                     console.log('clic en el boton de ver');
                     mostrar_ver = true;
                 }
+                else if(e.target.classList.contains('d_estados') || e.target.closest('.d_estados')){//clic en el boton de estados
+                    console.log('clic en el boton de estados');
+                    mostrar_estados = true;
+                }
                 else if(e.target.classList.contains('d_editar') || e.target.closest('.d_editar')){//clic en el boton de editar
                     console.log('clic en el boton de editar');
                     mostrar_editar = true;
@@ -1427,6 +1430,9 @@ function pintTaquillaOne(contenedorTaquilla, objTaquillaOne, lugar_de_pintar = '
             //acción
             if(mostrar_por_defecto || mostrar_ver){
                 openModal('full','Taquilla actual',null,'buildTaquilla',true,'ver');
+            }
+            else if(mostrar_estados){
+                openModal('full','Editar Estados de Pedidos de la Taquilla actual',null,'buildTaquilla',true,'editar_estados');
             }
             else if(mostrar_editar){
                 openModal('full','Editar Taquilla actual',null,'buildTaquilla',true,'editar');
@@ -2040,11 +2046,7 @@ async function getDataTaquillaFromBd(id_taquilla){
     
             if (data.success) {
                 console.log('success is true');
-
-                console.log(`id_taquilla: [${id_taquilla}] --- nombre: [${data.nombre}]`);
-
                 return data;    
-                
             } else {
                 console.log('success is false');
                 return 'no_hay_datos';              

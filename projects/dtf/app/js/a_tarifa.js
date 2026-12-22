@@ -409,7 +409,6 @@ async function guardarTarifa(event, modo_guardar = 'normal'){
             return;
         }
 
-
         const objTarifaToSend = {
             id_tarifa: id_tarifa || null, //ya que se añade un nuevo tarifa, entonces no hay id_tarifa
             nombre,
@@ -427,24 +426,10 @@ async function guardarTarifa(event, modo_guardar = 'normal'){
     
         if(data.success){                
             
-            let text_show;
-
-            switch (data.action_tipo) {
-                case 'is_update_tarifa':
-                    text_show = 'Datos del tarifa han sido actualizados con éxito.';
-                    break;
-                        
-                case 'is_insert_tarifa':
-                    text_show = 'Datos del tarifa han sido añadidos con éxito.';
-                    break;
-                    
-                default:
-                    text_show = '2. Aquí texto de resultado de guardar...';
-                    break;
+            //Mensaje de guardar - OK
+            if(data.mensaje){
+                showToast('ok', data.mensaje, 5000);
             }
-            console.log('text_show:', text_show);
-
-            showToast('ok', text_show, 5000);
 
             if(data.id_tarifa){
                 console.log('id_tarifa: ', data.id_tarifa);
@@ -487,11 +472,10 @@ async function guardarTarifa(event, modo_guardar = 'normal'){
            
         }else{
 
-            let text_show = 'Error al guardar el tarifa.';
-            console.log(text_show);
-            console.error('data.error: ', data.error);
-
-            showToast('error', text_show, 5000);
+            //Error al guardar  
+            if(data.error){
+                showToast('error', data.error, 1000, 'center', true, 'Error');
+            }
 
         }
     
@@ -608,17 +592,16 @@ async function deleteTarifa(event){
 
         let text1 = 'sigo adelante para eliminar el tarifa...'; //clic en "Aceptar"
         console.log(text1);
-        //alert(text1);
-
 
         const data = await deleteTarifaFromBd();
         console.log('data: ',data);
 
         if(data.success){
             
-            let text_show;
-            text_show = 'Tarifa eliminado con éxito.';
-            console.log(text_show);
+            //Mensaje de eliminar - OK
+            if(data.mensaje){
+                showToast('ok', data.mensaje, 5000);
+            }
 
             if(data.id_tarifa){
                 console.log('id_tarifa: ', data.id_tarifa);
@@ -648,18 +631,14 @@ async function deleteTarifa(event){
 
                 //al eliminar uno pinto todos los registros para actualizar div filtros aplicados
                 await loadTarifasAll();
-
-                showToast('ok', text_show, 5000);
             }
             
         }else{
             
-            console.log(`Error al eliminar el tarifa.`);
-            console.error('data.error: ', data.error);
-            console.error('data.dic_code: ',data.dic_code);
-
-            let text_error = data.error;
-            showToast('error', text_error, 500, 'center', true, 'Error');
+            //Error al eliminar  
+            if(data.error){
+                showToast('error', data.error, 1000, 'center', true, 'Error');
+            }
 
         }
 
@@ -1609,11 +1588,7 @@ async function getDataTarifaFromBd(id_tarifa){
     
             if (data.success) {
                 console.log('success is true');
-
-                console.log(`id_tarifa: [${id_tarifa}] --- nombre: [${data.nombre}]`);
-
                 return data;    
-                
             } else {
                 console.log('success is false');
                 return 'no_hay_datos';              

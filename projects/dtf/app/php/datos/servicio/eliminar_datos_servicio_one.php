@@ -85,6 +85,7 @@ try {
     $sql_init = "SELECT 
                     id_servicio, 
                     nombre, 
+                    tipo_servicio, 
                     descripcion, 
                     precio,
                     created_at, 
@@ -148,14 +149,14 @@ try {
         $stmt_delete->bind_param("i", $id_servicio_bd);
         if (!$stmt_delete->execute()) {
             throw new Exception(
-                'Error al eliminar servicio: ' . $stmt_delete->error
+                'Error al ejecutar DELETE: ' . $stmt_delete->error
             );
         }
         $filas_eliminadas = $stmt_delete->affected_rows;
         $stmt_delete->close();
         if ($filas_eliminadas !== 1) {
             throw new Exception(
-                'No se pudo confirmar la eliminación del servicio.'
+                'No se ha podido confirmar la eliminación del registro.'
             );
         }
 
@@ -166,9 +167,11 @@ try {
         $respuesta = [
             'success' => true,
             'valorData' => 'registro_eliminado',
+            'mensaje' => 'El registro se ha eliminado con éxito.',
 
             'id_servicio' => $row['id_servicio'],
             'nombre' => $row['nombre'],
+            'tipo_servicio' => $row['tipo_servicio'],
             'descripcion' => $row['descripcion'],
             'precio' => $row['precio'],
             'created_at' => $row['created_at'],
@@ -185,14 +188,16 @@ try {
         $conn->rollback();
     }
 
-    error_log('Error al eliminar servicio: ' . $e->getMessage());
+    $error_text = 'Error al eliminar el registro. Los datos se mantienen intactos.';
+    writeLog($error_text . ' [' . $e->getMessage() . ']','ERROR');//error solo en log para verlo yo
 
     //$http_code = 500;//Error inesperado de PHP o SQL
     //$http_code es correcto. pero lo comento para mostrar aviso por JS
 
     $respuesta = [
         'success' => false,
-        'error' => 'No se pudo eliminar el servicio. No se aplicaron los cambios.'
+        'error' => $error_text,
+        'conn_error' => 'consulta este error en los logs de tu app'
     ];
 
 } finally {

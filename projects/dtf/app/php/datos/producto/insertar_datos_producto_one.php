@@ -303,9 +303,9 @@ try {
     }
 
     if($hay_id_producto_en_tabla){
-        $error_text = 'Error al actualizar datos: ';
+        $error_text = 'Error al actualizar los datos. El registro permanece sin cambios.';
     }else{
-        $error_text = 'Error al insertar datos: ';
+        $error_text = 'Error al insertar los datos. El registro no se ha guardado.';
     }
     writeLog($error_text . ' [' . $e->getMessage() . ']','ERROR');//error solo en log para verlo yo
 
@@ -314,7 +314,7 @@ try {
 
     $respuesta = [
         'success' => false,
-        'error' => $error_text . 'No se aplicaron los cambios.',
+        'error' => $error_text,
         'conn_error' => 'consulta este error en los logs de tu app'
     ];
 

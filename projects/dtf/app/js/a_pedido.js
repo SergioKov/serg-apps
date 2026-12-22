@@ -185,7 +185,7 @@ async function buildPedido(pedido_action = null){
 
         //cliente
         nombre_val = escaparHTML(objPedido.nombre) || '(no asignado)';
-        telefono_val = escaparHTML(objPedido.telefono) || '---';
+        telefono_val = escaparHTML(objPedido.telefono) || '--';
         codigo_cliente_val = escaparHTML(objPedido.codigo_cliente) || '(no asignado)';
 
         //saldo Cliente
@@ -798,7 +798,7 @@ async function buildPedido(pedido_action = null){
                     <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#titulo')">
                         <img src="images/x_white.png">
                     </div>
-                    <input id="titulo" type="text" name="titulo" required="" placeholder=" " value="${titulo_val}">
+                    <input id="titulo" type="text" name="titulo" required="" placeholder=" "  ${attr_disabled} value="${titulo_val}">
                     <label for="titulo">Título</label>
                 </div>
                 <!-- /titulo -->
@@ -815,7 +815,7 @@ async function buildPedido(pedido_action = null){
                 <!-- /comentario -->
 
 
-                ${ (['nuevo','editar', 'editar_estados'].includes(pedido_action)) ? wr_btns_form.outerHTML : '' }
+                ${ (['nuevo','editar','editar_estados'].includes(pedido_action)) ? wr_btns_form.outerHTML : '' }
 
             </form>
         </div>     
@@ -1430,6 +1430,10 @@ function crearTaquillaAsignada(id_taquilla, t_nombre, estado_taquilla, codigo_ap
                 ocultarContenedor(eid_contenedor_taquillas_asignar.id, eid_dbtn_asignar_taquilla.id, tipo_display = 'flex');
             }
             
+        }else{//ir a la taquilla
+
+            verTaquilla(id_taquilla);
+
         }
     }
 
@@ -2267,8 +2271,6 @@ async function guardarPedido(event, pedido_action){
             //return;
         }
 
-
-
         if(pedido_action == 'editar_estado'){
             
             objTaquilla = await getDataTaquillaFromBd(id_taquilla);
@@ -2302,6 +2304,9 @@ async function guardarPedido(event, pedido_action){
             //alert(text1);
         }
 
+        //reviso si por lo menos un item tiene tipo_servicio 'envio'
+        const hay_item_envio = pedido.arr_items.some(v => v.tipo_servicio === 'envio');
+        const has_envio = (hay_item_envio) ? 1 : 0 ;
 
         const objPedidoToSend = {
             id_pedido: id_pedido || null, //ya que se añade un nuevo pedido, entonces no hay id_pedido
@@ -2330,6 +2335,8 @@ async function guardarPedido(event, pedido_action){
             total: pedido.total,
             total_pagado: pedido.total_pagado,
 
+            has_envio: has_envio,
+
             // Líneas del pedido
             arr_items: pedido.arr_items,
             
@@ -2343,24 +2350,10 @@ async function guardarPedido(event, pedido_action){
     
         if(data.success){                
             
-            let text_show;
-
-            switch (data.action_tipo) {
-                case 'is_update_pedido':
-                    text_show = 'Datos del pedido han sido actualizados con éxito.';
-                    break;
-                        
-                case 'is_insert_pedido':
-                    text_show = 'Datos del pedido han sido añadidos con éxito.';
-                    break;
-                    
-                default:
-                    text_show = '2. Aquí texto de resultado de guardar...';
-                    break;
+            //Mensaje de guardar - OK
+            if(data.mensaje){
+                showToast('ok', data.mensaje, 5000);
             }
-            console.log('text_show:', text_show);
-
-            showToast('ok', text_show, 5000);
 
             if(data.id_pedido){
                 console.log('id_pedido: ', data.id_pedido);
@@ -2407,6 +2400,8 @@ async function guardarPedido(event, pedido_action){
                     //3. new -> pero en vez de uno pinto todos para actualizar div filtros aplicados
                     //pintPedidoOne(objPedido, 'arriba');//div de pedido se pinta al inicio (arriba)
                     await loadPedidosAll();
+
+                    marcarPedidoComoActive();
                 }
 
                 //si se ha cambiado total_pagado, actualizo objCliente
@@ -2437,10 +2432,10 @@ async function guardarPedido(event, pedido_action){
            
         }else{
 
-            let text_show = `Error al guardar el pedido: ${data.error}`;
-            console.log(text_show);
-
-            showToast('error', text_show, 1000, 'center', true, 'Error');
+            //Error al guardar  
+            if(data.error){
+                showToast('error', data.error, 1000, 'center', true, 'Error');
+            }
 
         }
     
@@ -2560,17 +2555,16 @@ async function deletePedido(event){
 
         let text1 = 'sigo adelante para eliminar el pedido...'; //clic en "Aceptar"
         console.log(text1);
-        //alert(text1);
-
 
         const data = await deletePedidoFromBd();
         console.log('data: ',data);
 
         if(data.success){
             
-            let text_show;
-            text_show = 'Pedido eliminado con éxito.';
-            console.log(text_show);
+            //Mensaje de eliminar - OK
+            if(data.mensaje){
+                showToast('ok', data.mensaje, 5000);
+            }
 
             if(data.id_pedido){
                 console.log('id_pedido: ', data.id_pedido);
@@ -2606,18 +2600,14 @@ async function deletePedido(event){
                 
                 //actualizo taquillas
                 await loadTaquillasAll();
-
-                showToast('ok', text_show, 5000);
             }
             
         }else{
             
-            console.log(`Error al eliminar el pedido.`);
-            console.error('data.error: ', data.error);
-            console.error('data.dic_code: ',data.dic_code);
-
-            let text_error = data.error;
-            showToast('error', text_error, 500, 'center', true, 'Error');
+            //Error al eliminar  
+            if(data.error){
+                showToast('error', data.error, 1000, 'center', true, 'Error');
+            }
 
         }
 
@@ -2703,17 +2693,22 @@ function pintPedidoActive(){//click en div del contenedor de pedidos que ya est�
 
     console.log('asignado global --- id_pedido: ', id_pedido);
     
-    //resetPSongActive(eid_bl_songs_finded);//new
-    resetDivActive(eid_contenedor_pedidos, 'd_pedido');
-    eid_contenedor_pedidos.querySelector(`.d_pedido[data-id_pedido="${id_pedido}"]`).classList.add('active');
+    marcarPedidoComoActive();
 
     //dejo '==' en vez de '===' porque id_pedido viene como string: "925"
     objPedido = objDataPedidos.arr_data.find(v => v.id_pedido == id_pedido);
     console.log('objPedido: ', objPedido);
 
     pintPedidoActiveSoloDatos();
-
 }
+
+function marcarPedidoComoActive(){//click en div del contenedor de pedidos que ya están en el DOM
+    console.log('=== function marcarPedidoComoActive() === ');
+    
+    resetDivActive(eid_contenedor_pedidos, 'd_pedido');
+    eid_contenedor_pedidos.querySelector(`.d_pedido[data-id_pedido="${id_pedido}"]`).classList.add('active');
+}
+
 
 async function loadPedidosAll(){
     console.log('=== function loadPedidosAll() === ');
@@ -2849,7 +2844,10 @@ function pintPedidoOne(objPedidoOne, lugar_de_pintar = 'abajo'){//pintar solo un
     let cl_total_pagado = (objPedidoOne.total_pagado) ? '' : 'd-none';
     let cl_wr_kvadrat = '';
     let cl_da_kvadrat = '';
+    let da_kvadrat_attr = '';
     let da_kvadrat_html = '';
+    let cl_da_has_envio = (objPedidoOne.has_envio) ? '' : 'd-none';
+    let da_has_envio_img = (objPedidoOne.has_envio) ? '<img class="btn_img" src="./images/envio_coche_orange.svg">' : '';
     let cl_titulo = (objPedidoOne.titulo) ? '' : 'd-none';
 
     const condicion_tiene_taquilla_ocupada = (objPedidoOne.id_taquilla && objPedidoOne.estado_taquilla == 'ocupado');
@@ -2859,6 +2857,7 @@ function pintPedidoOne(objPedidoOne, lugar_de_pintar = 'abajo'){//pintar solo un
         cl_wr_kvadrat = '';
         if(condicion_tiene_taquilla_ocupada){
             cl_da_kvadrat = 'ocupado';
+            da_kvadrat_attr = `data-id_taquilla="${objPedidoOne.id_taquilla}"`;
             da_kvadrat_html = `
                 <div class="taq_nombre">${objPedidoOne.t_nombre}</div>
                 <div class="taq_codigo_apertura ${objPedidoOne.codigo_apertura ? '' : 'd-none'}">${objPedidoOne.codigo_apertura}</div>
@@ -2878,6 +2877,7 @@ function pintPedidoOne(objPedidoOne, lugar_de_pintar = 'abajo'){//pintar solo un
     d_pedido.className = 'd_pedido d_art';
     d_pedido.dataset.id_pedido = objPedidoOne.id_pedido;
     d_pedido.dataset.id_cliente = objPedidoOne.id_cliente;
+    d_pedido.dataset.id_taquilla = objPedidoOne.id_taquilla || '';
     d_pedido.dataset.tipo_art = 'pedido';
     d_pedido.innerHTML = `
         <div class="datos_art_outer">
@@ -2892,17 +2892,19 @@ function pintPedidoOne(objPedidoOne, lugar_de_pintar = 'abajo'){//pintar solo un
                         <div class="da_hora">${hora_val}</div>
                     </div>
                 </div>
+                <div class="da_almacen">${escaparHTML(objPedidoOne.a_nombre)}</div>
                 <div class="da_nombre">${escaparHTML(objPedidoOne.nombre) || '(nombre no asignado)'} </div>
-                <div class="da_tel">${escaparHTML(objPedidoOne.telefono)}</div>
+                <div class="da_tel">${escaparHTML(objPedidoOne.telefono) || '(teléfono no asignado)'}</div>
                 <div class="da_titulo ${cl_titulo}">${escaparHTML(objPedidoOne.titulo)}</div>
             </div>
 
             <div class="wr_datos">
                 <div class="art_cols art_col2 wr_kvadrat ${cl_wr_kvadrat}">
-                    <div class="da_kvadrat ${cl_da_kvadrat}">${da_kvadrat_html}</div>
+                    <div class="da_kvadrat ${cl_da_kvadrat}" ${da_kvadrat_attr}>${da_kvadrat_html}</div>
                 </div>
                 <div class="art_cols art_col3 wr_bola">
                     <div class="da_bola ${objPedidoOne.estado_pago}">€</div>
+                    <div class="da_has_envio ${cl_da_has_envio}">${da_has_envio_img}</div>
                 </div>
             </div>
 
@@ -2920,7 +2922,7 @@ function pintPedidoOne(objPedidoOne, lugar_de_pintar = 'abajo'){//pintar solo un
 
         <div class="tres_puntos_menu">
             <div class="d_estados">
-                <span>Estados</span>
+                <img class="img_acts img_ver" src="./images/estados_capas_white.svg">
             </div>
             <div class="d_ver">
                 <img class="img_acts img_ver" src="./images/img_ver_white_24x24.png">
@@ -2938,9 +2940,10 @@ function pintPedidoOne(objPedidoOne, lugar_de_pintar = 'abajo'){//pintar solo un
         // showToast('warn', '3. p_song clicked en 3755', 1500);//test
 
         console.log('e.currentTarget: ', e.currentTarget);
+        console.log('e.target: ', e.target);
 
         id_pedido = e.currentTarget.dataset.id_pedido;
-        console.log('asigno global --- id_pedido: ', id_pedido); 
+        console.log('asigno global --- id_pedido: ', id_pedido);  
 
         // siempre al clicar en cualquier parte del d_pedido se pinta como activo - revisar si hace falta?...
         // y se muestran datos a la derecha, pero dependiendo de donde se haga clic se muestra una cosa u otra:
@@ -2980,6 +2983,22 @@ function pintPedidoOne(objPedidoOne, lugar_de_pintar = 'abajo'){//pintar solo un
 
                 console.log('clic dentro de d_pedido y click fuera de tres_puntos_menu -> ver');
                 mostrar_por_defecto = true;
+
+                const click_en_da_kvadrat = e.target.classList.contains('da_kvadrat');
+                const click_en_taq_nombre = e.target.classList.contains('taq_nombre');
+                const click_en_taq_codigo_apertura  = e.target.classList.contains('taq_codigo_apertura');
+
+                //click en kvadrat de taquilla
+                if(click_en_da_kvadrat || click_en_taq_nombre || click_en_taq_codigo_apertura){
+                    id_taquilla = e.currentTarget.dataset.id_taquilla || null;
+                    id_taquilla = Number(id_taquilla);
+                    console.log('asigno global --- id_taquilla: ', id_taquilla);
+                    
+                    if(id_taquilla){
+                        verTaquilla(id_taquilla);
+                        return;
+                    }
+                }
             
             }else{//click dentro de tres_puntos_menu 
                 
@@ -2994,7 +3013,7 @@ function pintPedidoOne(objPedidoOne, lugar_de_pintar = 'abajo'){//pintar solo un
                     console.log('clic en el boton de ver');
                     mostrar_ver = true;
                 }
-                else if(e.target.classList.contains('d_estados') || e.target.closest('.d_estados')){//clic en el boton de editar
+                else if(e.target.classList.contains('d_estados') || e.target.closest('.d_estados')){//clic en el boton de estados
                     console.log('clic en el boton de estados');
                     mostrar_estados = true;
                 }
@@ -3450,15 +3469,43 @@ function buildBuscarPedido(){
     console.log('fin func');
 }
 
-async function getDataPedidosFromBdByFind(objFindParamsPedido){
-    console.log('=== function getDataPedidosFromBdByFind(words_input) ===');
+function hayCriteriosBusqueda(objParams) {
+    console.log('=== function hayCriteriosBusqueda() ===');
 
-    let {words_input, modo, buscar_en} = objFindParamsPedido;
+    return typeof objParams.words_input === 'string'
+        && objParams.words_input.trim() !== '';
+}
+
+function hayCriteriosFiltro(objParams) {
+    console.log('=== function hayCriteriosFiltro() ===');
+
+    return Object.entries(objParams).some(([clave, valor]) => {
+
+        // Ignorar parámetros que no son criterios de búsqueda
+        if (['modo', 'buscar_en'].includes(clave)) {
+            return false;
+        }
+
+        // Arrays
+        if (Array.isArray(valor)) {
+            return valor.length > 0;
+        }
+
+        // Valores de texto, números, fechas, etc.
+        return valor !== '' && valor !== null && valor !== undefined;
+    });
+}
+
+async function getDataPedidosFromBdByFind(objParams){
+    console.log('=== function getDataPedidosFromBdByFind(objParams) ===');
+
+    let {words_input, modo, buscar_en} = objParams;
 
     try {
         
-        if(!words_input && modo != 'all'){
-            alert('No hay words_input. hago return...');//'No hay todos los parametros necesarios.'
+        if(!hayCriteriosBusqueda(objParams) && !hayCriteriosFiltro(objParams)){
+            const text_aviso = 'No hay todos los parametros necesarios para la búsqueda o filtro. Introduce el texto o indica parámetros.';
+            showToast('warn', text_aviso, 1000, 'center');
             return;
         }
 
@@ -3469,7 +3516,7 @@ async function getDataPedidosFromBdByFind(objFindParamsPedido){
             headers: {
                 'Content-Type': 'application/json', // Especificar el tipo de contenido como JSON
             },
-            body: JSON.stringify(objFindParamsPedido), // Convertir los datos a formato JSON
+            body: JSON.stringify(objParams), // Convertir los datos a formato JSON
         });
 
         const text = await response.text();
@@ -3553,6 +3600,7 @@ function pintPedidoActiveSoloDatos(){
     const div_da_kvadrat = d_pedido.querySelector('.da_kvadrat');
 
     const div_da_bola = d_pedido.querySelector('.da_bola');
+    const div_da_has_envio = d_pedido.querySelector('.da_has_envio');
 
     const div_da_subtotal = d_pedido.querySelector('.da_subtotal');
     const div_da_iva_total = d_pedido.querySelector('.da_iva_total');
@@ -3574,6 +3622,8 @@ function pintPedidoActiveSoloDatos(){
     let cl_wr_kvadrat = '';
     let cl_da_kvadrat = '';
     let da_kvadrat_html = '';
+    let cl_da_has_envio = (objPedido.has_envio) ? '' : 'd-none';
+    let da_has_envio_img = (objPedido.has_envio) ? '<img class="btn_img" src="./images/envio_coche_orange.svg">' : '';
 
     const condicion_tiene_taquilla_ocupada = (objPedido.id_taquilla && objPedido.estado_taquilla == 'ocupado');
     const condicion_esta_entregado = (objPedido.estado_pedido == 'entregado');
@@ -3616,9 +3666,11 @@ function pintPedidoActiveSoloDatos(){
     //taquilla
     div_wr_kvadrat.className = `art_cols art_col2 wr_kvadrat ${cl_wr_kvadrat}`;
     div_da_kvadrat.className = `da_kvadrat ${cl_da_kvadrat}`;//muestro bg rojo solo con ocupado
-    div_da_kvadrat.innerHTML = `
-        ${da_kvadrat_html}
-    `;
+    div_da_kvadrat.innerHTML = da_kvadrat_html;
+
+    //has_envio
+    div_da_has_envio.className = `da_has_envio ${cl_da_has_envio}`;
+    div_da_has_envio.innerHTML = da_has_envio_img;
 
     //estado_pago
     div_da_bola.className = `da_bola ${objPedido.estado_pago}`;//muestro bola con bg color
@@ -3689,11 +3741,7 @@ async function getDataPedidoFromBd(id_pedido){
     
             if (data.success) {
                 console.log('success is true');
-
-                console.log(`id_pedido: [${id_pedido}] --- nombre: [${data.nombre}]`);
-
                 return data;    
-                
             } else {
                 console.log('success is false');
                 return 'no_hay_datos';              

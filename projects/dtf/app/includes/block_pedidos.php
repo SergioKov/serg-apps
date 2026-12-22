@@ -8,6 +8,9 @@
                     <div class="wr_btn_img" onclick="openModal('full','Buscar Pedido',null,'buildBuscarPedido', true, 'ver');">
                         <img class="btn_img" src="./images/search_zoom_icon_white.svg">
                     </div>
+                    <div class="wr_btn_img" onclick="buildModalFiltrarPedidos()">
+                        <img class="btn_img" src="./images/icon_filter_white_22x22.svg">
+                    </div>
                 </div>
 
                 <div class="wr_bl_buscar_body">

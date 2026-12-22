@@ -996,3 +996,23 @@ function verPedido(id_valor){
     pintPedidoActive();
     openModal('full','Ver Pedido actual',null,'buildPedido',true,'ver');
 }
+
+function editarEstadosPedido(id_valor){
+    if(!id_valor) return;
+
+    id_pedido = id_valor;
+
+    showBlockName('pedidos');
+    pintPedidoActive();
+    openModal('full','Editar estados del Pedido actual',null,'buildPedido',true,'editar_estados');
+}
+
+function verTaquilla(id_valor){
+    if(!id_valor) return;
+
+    id_taquilla = id_valor;
+
+    showBlockName('taquillas');
+    pintTaquillaActive();
+    openModal('full','Ver Taquilla actual',null,'buildTaquilla',true,'ver');
+}

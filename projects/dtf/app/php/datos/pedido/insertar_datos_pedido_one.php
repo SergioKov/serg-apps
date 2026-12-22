@@ -123,6 +123,8 @@ try {
     $iva_incluido = ($datos['iva_incluido'] === '') ? 0 : $datos['iva_incluido'];//si viene vacio => 0
     $iva_total = ($datos['iva_total'] === '') ? null : (float) $datos['iva_total'];//si viene vacio => null
     $total = ($datos['total'] === '') ? null : (float) $datos['total'];//si viene vacio => null
+    
+    $has_envio = ($datos['has_envio'] === '') ? 0 : $datos['has_envio'];//si viene vacio => 0
 
     $arr_items = $datos['arr_items'] ?? [];//si no existe -> asigno array vacío
     $arr_pagos = $datos['arr_pagos'] ?? [];//si no existe -> asigno array vacío
@@ -231,67 +233,6 @@ try {
     //echo_json_x($hay_id_pedido_en_tabla, 'hay_id_pedido_en_tabla');
 
 
-    //solo reviso si la nueva taquilla es distinta a la taquilla de la bd.
-    //es decir, si se asigna nueva taquilla y no se guardan los mismos datos al editar pedido
-    //=========================================================================================
-    // start - Comprobar taquilla
-    //=========================================================================================
-    if($id_taquilla && $id_taquilla != $stored_id_taquilla ){
-        
-        //busco si la taquilla está libre para poder ocuparse
-        $sql_taq = "SELECT     
-                        id_taquilla,
-                        id_cliente,
-                        nombre,
-                        estado_taquilla
-                        FROM taquillas 
-                        WHERE id_taquilla = ? 
-                        AND (
-                            estado_taquilla = 'libre' 
-                            or 
-                            (estado_taquilla = 'ocupado' AND id_cliente = ? )
-                        )
-        ";
-        $stmt = $conn->prepare($sql_taq);
-        if (!$stmt) {
-            throw new Exception(
-                'Error al preparar la consulta de si hay taquilla libre en taquillas: ' . $conn->error
-            );
-        }
-        $stmt->bind_param(
-            "ii", 
-            $id_taquilla,
-            $id_cliente
-        );
-        if (!$stmt->execute()) {
-            throw new Exception(
-                'Error al ejecutar la consulta de si hay taquilla libre en taquillas: ' . $stmt->error
-            );
-        }
-        $result_taq = $stmt->get_result();
-        $row_taq = $result_taq->fetch_assoc();
-        $stmt->close();
-
-        if($row_taq){
-            $hay_taquilla_libre = true;
-        }else{
-            $hay_taquilla_libre = false;
-        }
-
-        if($hay_taquilla_libre == false){
-            $respuesta = [
-                'success' => false,
-                'error' => 'La taquilla indicada está ocupada. Selecciona otra taquilla por favor.',
-                'conn_error' => $conn->error
-            ];
-            responderJSON($respuesta);
-        }
-    }
-    //=========================================================================================
-    // end - Comprobar taquilla
-    //=========================================================================================
-
-
 
     //=========================================================================================
     // start - Verificar cliente
@@ -343,6 +284,68 @@ try {
 
 
 
+    //solo reviso si la nueva taquilla es distinta a la taquilla de la bd.
+    //es decir, si se asigna nueva taquilla y no se guardan los mismos datos al editar pedido
+    //=========================================================================================
+    // start - Comprobar taquilla
+    //=========================================================================================
+    if($id_taquilla && ($id_taquilla != $stored_id_taquilla || $id_cliente != $stored_id_cliente) ){
+        
+        //busco si la taquilla está libre para poder ocuparse
+        $sql_taq = "SELECT     
+                        id_taquilla,
+                        id_cliente,
+                        nombre,
+                        estado_taquilla
+                        FROM taquillas 
+                        WHERE id_taquilla = ? 
+                        AND (
+                            estado_taquilla = 'libre' 
+                            OR 
+                            (estado_taquilla = 'ocupado' AND id_cliente = ? )
+                        )
+        ";
+        $stmt = $conn->prepare($sql_taq);
+        if (!$stmt) {
+            throw new Exception(
+                'Error al preparar la consulta de si hay taquilla libre en taquillas: ' . $conn->error
+            );
+        }
+        $stmt->bind_param(
+            "ii", 
+            $id_taquilla,
+            $id_cliente
+        );
+        if (!$stmt->execute()) {
+            throw new Exception(
+                'Error al ejecutar la consulta de si hay taquilla libre en taquillas: ' . $stmt->error
+            );
+        }
+        $result_taq = $stmt->get_result();
+        $row_taq = $result_taq->fetch_assoc();
+        $stmt->close();
+
+        if($row_taq){
+            $hay_taquilla_libre = true;
+        }else{
+            $hay_taquilla_libre = false;
+        }
+
+        if($hay_taquilla_libre == false){
+            $respuesta = [
+                'success' => false,
+                'error' => 'La taquilla indicada está ocupada por otro cliente. Selecciona otra taquilla por favor.',
+                'conn_error' => $conn->error
+            ];
+            responderJSON($respuesta);
+        }
+    }
+    //=========================================================================================
+    // end - Comprobar taquilla
+    //=========================================================================================
+
+
+
     //===============================================================//
     // start - UPSERT
     //===============================================================//
@@ -384,6 +387,8 @@ try {
                         iva_incluido,
                         iva_total,
                         total,
+
+                        has_envio,
                     
                         created_at
                     )        
@@ -395,6 +400,7 @@ try {
                         ?, ?,
                         ?, ?, ?, ?,
                         ?, ?, ?, ?,
+                        ?,
                         NOW()
                     )
                     
@@ -424,6 +430,8 @@ try {
                         iva_incluido = VALUES(iva_incluido),
                         iva_total = VALUES(iva_total),
                         total = VALUES(total),
+                        
+                        has_envio = VALUES(has_envio),
                     
                         updated_at = NOW()
     ";
@@ -436,7 +444,7 @@ try {
         );
     }
     $stmt->bind_param(
-        "iiiissssssssdddddidd",
+        "iiiissssssssdddddiddi",
     
         $id_pedido_upsert,
         $id_almacen,
@@ -462,7 +470,8 @@ try {
         $subtotal,
         $iva_incluido,
         $iva_total,
-        $total
+        $total,
+        $has_envio
     );
     if (!$stmt->execute()) {
         throw new Exception(
@@ -1323,9 +1332,9 @@ try {
     }
 
     if($hay_id_pedido_en_tabla){
-        $error_text = 'Error al actualizar datos: ';
+        $error_text = 'Error al actualizar los datos. El registro permanece sin cambios.';
     }else{
-        $error_text = 'Error al insertar datos: ';
+        $error_text = 'Error al insertar los datos. El registro no se ha guardado.';
     }
     writeLog($error_text . ' [' . $e->getMessage() . ']','ERROR');//error solo en log para verlo yo
 
@@ -1334,7 +1343,7 @@ try {
 
     $respuesta = [
         'success' => false,
-        'error' => $error_text . 'No se aplicaron los cambios.',
+        'error' => $error_text,
         'conn_error' => 'consulta este error en los logs de tu app'
     ];
 

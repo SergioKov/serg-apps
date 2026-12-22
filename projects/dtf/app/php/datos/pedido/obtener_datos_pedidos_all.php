@@ -65,6 +65,8 @@ try {
                 p.iva_total,
                 p.total,
 
+                p.has_envio,
+
                 COALESCE(m.total_pagado, 0) AS total_pagado,
 
                 p.titulo,
@@ -337,6 +339,8 @@ try {
                 'iva_total' => $row['iva_total'],
                 'total' => $row['total'],
                 'total_pagado' => $row['total_pagado'],
+                
+                'has_envio' => $row['has_envio'],
     
                 'titulo' => $row['titulo'],
                 'comentario' => $row['comentario'],
@@ -376,7 +380,8 @@ try {
 
     $respuesta = [
         'success' => false,
-        'error' => 'No se ha podido consultar los registros.'
+        'error' => 'No se ha podido consultar los registros.',
+        'conn_error' => 'consulta este error en los logs de tu app'
     ];
 
 } finally {

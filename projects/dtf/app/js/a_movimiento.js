@@ -776,24 +776,10 @@ async function guardarMovimiento(event, modo_guardar = 'normal'){
     
         if(data.success){                
             
-            let text_show;
-
-            switch (data.action_tipo) {
-                case 'is_update_movimiento':
-                    text_show = 'Datos del movimiento han sido actualizados con éxito.';
-                    break;
-                        
-                case 'is_insert_movimiento':
-                    text_show = 'Datos del movimiento han sido añadidos con éxito.';
-                    break;
-                    
-                default:
-                    text_show = '2. Aquí texto de resultado de guardar...';
-                    break;
+            //Mensaje de guardar - OK
+            if(data.mensaje){
+                showToast('ok', data.mensaje, 5000);
             }
-            console.log('text_show:', text_show);
-
-            showToast('ok', text_show, 5000);
 
             if(data.id_movimiento){
                 console.log('id_movimiento: ', data.id_movimiento);
@@ -870,10 +856,10 @@ async function guardarMovimiento(event, modo_guardar = 'normal'){
            
         }else{
 
-            let text_show = `Error al guardar el movimiento: ${data.error}`;
-            console.log(text_show);
-
-            showToast('error', text_show, 1000, 'center', true, 'Error');
+            //Error al guardar  
+            if(data.error){
+                showToast('error', data.error, 1000, 'center', true, 'Error');
+            }
 
         }
     
@@ -993,17 +979,16 @@ async function deleteMovimiento(event){
 
         let text1 = 'sigo adelante para eliminar el movimiento...'; //clic en "Aceptar"
         console.log(text1);
-        //alert(text1);
-
 
         const data = await deleteMovimientoFromBd();
         console.log('data: ',data);
 
         if(data.success){
             
-            let text_show;
-            text_show = 'Movimiento eliminado con éxito.';
-            console.log(text_show);
+            //Mensaje de eliminar - OK
+            if(data.mensaje){
+                showToast('ok', data.mensaje, 5000);
+            }
 
             if(data.id_movimiento){
                 console.log('id_movimiento: ', data.id_movimiento);
@@ -1036,18 +1021,14 @@ async function deleteMovimiento(event){
 
                 //actualizo clientes
                 await loadClientesAll();
-
-                showToast('ok', text_show, 5000);
             }
             
         }else{
             
-            console.log(`Error al eliminar el movimiento.`);
-            console.error('data.error: ', data.error);
-            console.error('data.dic_code: ',data.dic_code);
-
-            let text_error = data.error;
-            showToast('error', text_error, 500, 'center', true, 'Error');
+            //Error al eliminar  
+            if(data.error){
+                showToast('error', data.error, 1000, 'center', true, 'Error');
+            }
 
         }
 
@@ -2077,11 +2058,7 @@ async function getDataMovimientoFromBd(id_movimiento){
     
             if (data.success) {
                 console.log('success is true');
-
-                console.log(`id_movimiento: [${id_movimiento}] --- nombre: [${data.nombre}]`);
-
                 return data;    
-                
             } else {
                 console.log('success is false');
                 return 'no_hay_datos';              

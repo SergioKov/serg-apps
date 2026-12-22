@@ -21,6 +21,7 @@ function buildServicio(servicio_action = null){
     //campos de input
     let id_servicio_val = '';
     let nombre_val = '';
+    let tipo_servicio_val = '';
     let descripcion_val = '';
 
     let precio_val = '';
@@ -33,14 +34,14 @@ function buildServicio(servicio_action = null){
     //otras vars
     let cl_id_servicio = 'd-none';//oculto
     let cl_d_limpiar_input = 'd-none';//oculto en 'ver' y 'eliminar' y muestro en 'editar'
+    let cl_solo_ver = '';
+
     let contenedor;//general. se asigna luego  
     
     if(servicio_action == 'nuevo'){//si es nueva
         
-        //mostrarPrim = false;    
-        //ocultarElementosPrimEn(lista_option_inner);
-        //ocultarElementosEditablesEn(lista_option_inner);
-        //mySizeCancion();//importante después de quitar opt_prim y mostrar opt_edit 
+        id_servicio = null;//reset ya que se va a crear un id nuevo
+        objServicio = {};//reset
 
     }else{//si es: ver, editar, eliminar
         
@@ -54,8 +55,10 @@ function buildServicio(servicio_action = null){
             openModal('center','Aviso Servicio',aviso_outer,'showAviso2');
             return; // <- se detiene aquí si no hay id_servicio
         } 
+
         id_servicio_val = objServicio.id_servicio;
         nombre_val = escaparHTML(objServicio.nombre) || '';
+        tipo_servicio_val = escaparHTML(objServicio.tipo_servicio) || '';
         descripcion_val = escaparHTML(objServicio.descripcion) || '';
                 
         precio_val = (objServicio.precio) ? escaparHTML(objServicio.precio) : '';
@@ -103,6 +106,7 @@ function buildServicio(servicio_action = null){
             //console.log('(editar) --- arr_lista_bucle: ', arr_lista_bucle);
             cl_id_servicio = '';//muestro
             cl_d_limpiar_input = 'd-none';//oculto porque es 'ver'
+            cl_solo_ver = 'solo_ver';//permito solo ver y no manejar el click
             break;
 
         case 'editar'://Editar Servicio - FORMULARIO
@@ -200,6 +204,18 @@ function buildServicio(servicio_action = null){
                     <input id="nombre" type="text" name="nombre" required="" placeholder=" " value="${nombre_val}">
                     <label for="nombre">Nombre del servicio</label>
                 </div>
+
+
+                <!-- tipo_servicio -->
+                <div class="form_group wr_input_general">
+                    <label class="lab_varios_btns">Tipo de servicio</label>
+                    <div id="d_tipo_servicio" class="wr_varios_btns ${cl_solo_ver}">
+                        <div class="dbtn" data-value="envio">Envío</div>
+                        <div class="dbtn" data-value="manipulado">Manipulado</div>
+                    </div>
+                    <input id="tipo_servicio" type="hidden" name="tipo_servicio" value="${tipo_servicio_val}"> 
+                </div>
+                <!-- /tipo_servicio -->
                
 
                 <!-- precio -->
@@ -227,6 +243,38 @@ function buildServicio(servicio_action = null){
             </form>
         </div>     
     `;
+
+    const eid_d_tipo_servicio = form_servicio.querySelector('#d_tipo_servicio');
+
+    let tipo_servicio_anterior_val = tipo_servicio_val;//por defecto
+
+    //tipo_servicio
+    eid_d_tipo_servicio.onclick = (e) => {
+        //console.log('e.currentTarget: ', e.currentTarget);
+        //console.log('e.target: ', e.target);
+
+        const contenedor_dbtns = e.currentTarget;
+        const btn = e.target;
+
+        if(contenedor_dbtns.classList.contains('solo_ver')){
+            return;//no dejo cambiar el valor si es form_ver
+        }
+
+        const tipo_servicio_val = btn.dataset.value;
+
+        if(tipo_servicio_val == tipo_servicio_anterior_val){
+            console.log('es el click sobre el mismo valor. no hago nada');
+            return;
+        }
+        meterValor('tipo_servicio', eid_d_tipo_servicio, tipo_servicio_val);
+        pintDivSelected('d_tipo_servicio', eid_d_tipo_servicio, tipo_servicio_val);
+
+        tipo_servicio_anterior_val = tipo_servicio_val;
+    }
+    //al cargar el formulario
+    pintDivSelected('d_tipo_servicio', eid_d_tipo_servicio, tipo_servicio_val);
+
+
 
     //añado action onclick a wr_img_editar_en_ver
     const element_wr_img_editar_en_ver = form_servicio.querySelector('.wr_img_editar_en_ver');
@@ -273,6 +321,7 @@ async function guardarServicio(event, modo_guardar = 'normal'){
         const form_servicio = document.getElementById('form_servicio');
 
         const nombre = form_servicio?.querySelector('#nombre').value.trim();
+        const tipo_servicio = form_servicio?.querySelector('#tipo_servicio').value.trim();
         const descripcion = form_servicio?.querySelector('#descripcion').value.trim();
         const precio = form_servicio?.querySelector('#precio').value.trim();
     
@@ -284,6 +333,9 @@ async function guardarServicio(event, modo_guardar = 'normal'){
 
         if(nombre == ''){
             errors.push('Nombre del servicio');
+        }
+        if(tipo_servicio == ''){
+            errors.push('Tipo de servicio del servicio');
         }
        
         if(errors.length > 0){
@@ -299,10 +351,10 @@ async function guardarServicio(event, modo_guardar = 'normal'){
             return;
         }
 
-
         const objServicioToSend = {
             id_servicio: id_servicio || null, //ya que se añade un nuevo servicio, entonces no hay id_servicio
             nombre,
+            tipo_servicio,
             descripcion,
             precio,
         }
@@ -313,24 +365,10 @@ async function guardarServicio(event, modo_guardar = 'normal'){
     
         if(data.success){                
             
-            let text_show;
-
-            switch (data.action_tipo) {
-                case 'is_update_servicio':
-                    text_show = 'Datos del servicio han sido actualizados con éxito.';
-                    break;
-                        
-                case 'is_insert_servicio':
-                    text_show = 'Datos del servicio han sido añadidos con éxito.';
-                    break;
-                    
-                default:
-                    text_show = '2. Aquí texto de resultado de guardar...';
-                    break;
+            //Mensaje de guardar - OK
+            if(data.mensaje){
+                showToast('ok', data.mensaje, 5000);
             }
-            console.log('text_show:', text_show);
-
-            showToast('ok', text_show, 5000);
 
             if(data.id_servicio){
                 console.log('id_servicio: ', data.id_servicio);
@@ -373,11 +411,10 @@ async function guardarServicio(event, modo_guardar = 'normal'){
            
         }else{
 
-            let text_show = 'Error al guardar el servicio.';
-            console.log(text_show);
-            console.error('data.error: ', data.error);
-
-            showToast('error', text_show, 5000);
+            //Error al guardar  
+            if(data.error){
+                showToast('error', data.error, 1000, 'center', true, 'Error');
+            }
 
         }
     
@@ -494,17 +531,16 @@ async function deleteServicio(event){
 
         let text1 = 'sigo adelante para eliminar el servicio...'; //clic en "Aceptar"
         console.log(text1);
-        //alert(text1);
-
 
         const data = await deleteServicioFromBd();
         console.log('data: ',data);
 
         if(data.success){
             
-            let text_show;
-            text_show = 'Servicio eliminado con éxito.';
-            console.log(text_show);
+            //Mensaje de eliminar - OK
+            if(data.mensaje){
+                showToast('ok', data.mensaje, 5000);
+            }
 
             if(data.id_servicio){
                 console.log('id_servicio: ', data.id_servicio);
@@ -534,18 +570,14 @@ async function deleteServicio(event){
 
                 //al eliminar uno pinto todos los registros para actualizar div filtros aplicados
                 await loadServiciosAll();
-
-                showToast('ok', text_show, 5000);
             }
             
         }else{
             
-            console.log(`Error al eliminar el servicio.`);
-            console.error('data.error: ', data.error);
-            console.error('data.dic_code: ',data.dic_code);
-
-            let text_error = data.error;
-            showToast('error', text_error, 500, 'center', true, 'Error');
+            //Error al eliminar  
+            if(data.error){
+                showToast('error', data.error, 1000, 'center', true, 'Error');
+            }
 
         }
 
@@ -1461,11 +1493,7 @@ async function getDataServicioFromBd(id_servicio){
     
             if (data.success) {
                 console.log('success is true');
-
-                console.log(`id_servicio: [${id_servicio}] --- nombre: [${data.nombre}]`);
-
                 return data;    
-                
             } else {
                 console.log('success is false');
                 return 'no_hay_datos';              

@@ -490,7 +490,6 @@ async function guardarCliente(event, modo_guardar = 'normal'){
 
             inputEmail.setCustomValidity('');
         }
-
        
         if(errors.length > 0){
             
@@ -504,7 +503,6 @@ async function guardarCliente(event, modo_guardar = 'normal'){
             showToast('error', aviso_text, 50, 'center', true, 'Error en los campos introducidos');
             return;
         }
-
 
         const objClienteToSend = {
             id_cliente: id_cliente || null, //ya que se añade un nuevo cliente, entonces no hay id_cliente
@@ -526,31 +524,16 @@ async function guardarCliente(event, modo_guardar = 'normal'){
     
         if(data.success){                
             
-            let text_show;
-
-            switch (data.action_tipo) {
-                case 'is_update_cliente':
-                    text_show = 'Datos del cliente han sido actualizados con éxito.';
-                    break;
-                        
-                case 'is_insert_cliente':
-                    text_show = 'Datos del cliente han sido añadidos con éxito.';
-                    break;
-                    
-                default:
-                    text_show = '2. Aquí texto de resultado de guardar...';
-                    break;
+            //Mensaje de guardar - OK
+            if(data.mensaje){
+                showToast('ok', data.mensaje, 5000);
             }
-            console.log('text_show:', text_show);
-            
-            showToast('ok', text_show, 5000);
 
             if(data.mensaje_aviso){
                 setTimeout(()=>{
                     showToast('warn', data.mensaje_aviso, 50, 'center', true, 'Atención');
                 },1000);
             }
-
 
             if(data.id_cliente){
                 console.log('id_cliente: ', data.id_cliente);
@@ -608,12 +591,10 @@ async function guardarCliente(event, modo_guardar = 'normal'){
            
         }else{
 
-            let error_title = 'Error al guardar el cliente';
-            console.log(error_title);
-            console.error('data.error: ', data.error);
-
-            const aviso_text = data.error + '<p>El cliente no se ha guardado.</p>';
-            showToast('error', aviso_text, 50, 'center', true, error_title);
+            //Error al guardar  
+            if(data.error){
+                showToast('error', data.error, 1000, 'center', true, 'Error');
+            }
 
         }
     
@@ -731,17 +712,16 @@ async function deleteCliente(event){
 
         let text1 = 'sigo adelante para eliminar el cliente...'; //clic en "Aceptar"
         console.log(text1);
-        //alert(text1);
-
 
         const data = await deleteClienteFromBd();
         console.log('data: ',data);
 
         if(data.success){
             
-            let text_show;
-            text_show = 'Cliente eliminado con éxito.';
-            console.log(text_show);
+            //Mensaje de eliminar - OK
+            if(data.mensaje){
+                showToast('ok', data.mensaje, 5000);
+            }
 
             if(data.id_cliente){
                 console.log('id_cliente: ', data.id_cliente);
@@ -771,18 +751,14 @@ async function deleteCliente(event){
 
                 //al eliminar uno pinto todos los registros para actualizar div filtros aplicados
                 await loadClientesAll();
-
-                showToast('ok', text_show, 5000);
             }
             
         }else{
             
-            console.log(`Error al eliminar el cliente.`);
-            console.error('data.error: ', data.error);
-            console.error('data.dic_code: ',data.dic_code);
-
-            let text_error = data.error;
-            showToast('error', text_error, 500, 'center', true, 'Error');
+            //Error al eliminar  
+            if(data.error){
+                showToast('error', data.error, 1000, 'center', true, 'Error');
+            }
 
         }
 
@@ -1688,11 +1664,7 @@ async function getDataClienteFromBd(id_cliente){
     
             if (data.success) {
                 console.log('success is true');
-
-                console.log(`id_cliente: [${id_cliente}] --- nombre: [${data.nombre}] --- telefono: [${data.telefono}] --- comentario: [${data.comentario}]`);
-
                 return data;    
-                
             } else {
                 console.log('success is false');
                 return 'no_hay_datos';              
@@ -1751,6 +1723,10 @@ async function pintDatosClienteFinded(contenedor, obj, input_id_cliente, show_x 
                     <div class="nc_val d_flex_v">
                         <div class="cl_campo_v">id</div>
                         <div>${obj.id_cliente}</div>
+                    </div>
+                    <div class="nc_val d_flex_v">
+                        <div class="cl_campo_v">cod</div>
+                        <div>${codigo_cliente_val}</div>    
                     </div> 
                     <div class="nc_val d_flex_v nc_val_nombre">
                         <div class="cl_campo_v">nombre</div>
@@ -1759,11 +1735,7 @@ async function pintDatosClienteFinded(contenedor, obj, input_id_cliente, show_x 
                     <div class="nc_val d_flex_v">
                         <div class="cl_campo_v">tel</div>
                         <div>${telefono_val}</div>    
-                    </div> 
-                    <div class="nc_val d_flex_v">
-                        <div class="cl_campo_v">cod</div>
-                        <div>${codigo_cliente_val}</div>    
-                    </div>
+                    </div>                    
                     <div class="nc_val d_flex_v">
                         <div class="cl_campo_v">Saldo</div>
                         <div>${saldo_text}</div>

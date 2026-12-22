@@ -101,6 +101,7 @@ try {
     //ya que uso consulta preparada (prepared statements + bind_param()), no hay que usar $conn->real_escape_string()
     $id_servicio = $datos['id_servicio'];
     $nombre = $datos['nombre'];
+    $tipo_servicio = $datos['tipo_servicio'];
     $descripcion = $datos['descripcion'];
     $precio = ($datos['precio'] === '') ? null : $datos['precio'];//si viene vacio => null
     
@@ -187,6 +188,7 @@ try {
                         id_servicio,
                     
                         nombre,
+                        tipo_servicio,
                         servicio_search,
                         descripcion,
                     
@@ -198,7 +200,7 @@ try {
                     (
                         ?,
                     
-                        ?, ?, ?,
+                        ?, ?, ?, ?,
                         
                         ?, 
                     
@@ -208,6 +210,7 @@ try {
                     ON DUPLICATE KEY UPDATE
                     
                         nombre = VALUES(nombre),
+                        tipo_servicio = VALUES(tipo_servicio),
                         servicio_search = VALUES(servicio_search),
                         descripcion = VALUES(descripcion),                    
                     
@@ -223,11 +226,12 @@ try {
         );
     }
     $stmt->bind_param(
-        "isssd",
+        "issssd",
     
         $id_servicio_upsert,
     
         $nombre,
+        $tipo_servicio,
         $servicio_search,
         $descripcion,    
     
@@ -293,9 +297,9 @@ try {
     }
 
     if($hay_id_servicio_en_tabla){
-        $error_text = 'Error al actualizar datos: ';
+        $error_text = 'Error al actualizar los datos. El registro permanece sin cambios.';
     }else{
-        $error_text = 'Error al insertar datos: ';
+        $error_text = 'Error al insertar los datos. El registro no se ha guardado.';
     }
     writeLog($error_text . ' [' . $e->getMessage() . ']','ERROR');//error solo en log para verlo yo
 
@@ -304,7 +308,7 @@ try {
 
     $respuesta = [
         'success' => false,
-        'error' => $error_text . 'No se aplicaron los cambios.',
+        'error' => $error_text,
         'conn_error' => 'consulta este error en los logs de tu app'
     ];
 

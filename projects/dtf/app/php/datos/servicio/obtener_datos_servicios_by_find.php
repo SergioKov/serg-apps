@@ -43,15 +43,15 @@ switch ($buscar_en) {
     case '1'://Todos los campos por defecto disponibles (rápido)
     default:
         //'s.servicio_search' -> campo optimizado para busquedas con indice fulltext 
-        $arr_campos = ['s.id_servicio', 's.nombre', 's.descripcion', 's.servicio_search'];
+        $arr_campos = ['s.id_servicio', 's.nombre', 's.tipo_servicio', 's.descripcion', 's.servicio_search'];
         break;
 
     case '2'://Todos los campos disponibles (lento)
-        $arr_campos = ['s.id_servicio', 's.nombre', 's.descripcion', 's.servicio_search', 's.precio'];
+        $arr_campos = ['s.id_servicio', 's.nombre', 's.tipo_servicio', 's.descripcion', 's.servicio_search', 's.precio'];
         break;
     
     case '3'://Todos los campos de texto disponibles
-        $arr_campos = ['s.nombre', 's.descripcion'];
+        $arr_campos = ['s.nombre', 's.tipo_servicio', 's.descripcion'];
         break;
 
     case '4'://Todos los campos de números disponibles
@@ -78,6 +78,7 @@ switch ($buscar_en) {
 $campos_permitidos = [
     'id_servicio'          => 's.id_servicio',
     'nombre'               => 's.nombre',
+    'tipo_servicio'        => 's.tipo_servicio',
     'descripcion'          => 's.descripcion',
     'precio'               => 's.precio',
     'is_deleted'           => 's.is_deleted',
@@ -113,6 +114,7 @@ try {
     $sql_init = "SELECT 
                 s.id_servicio,
                 s.nombre, 
+                s.tipo_servicio, 
                 s.descripcion, 
 
                 s.precio,
@@ -202,6 +204,7 @@ try {
 
                 'id_servicio' => $row['id_servicio'],
                 'nombre' => $row['nombre'],
+                'tipo_servicio' => $row['tipo_servicio'],
                 'descripcion' => $row['descripcion'],
     
                 'precio' => $row['precio'],
@@ -237,7 +240,8 @@ try {
 
     $respuesta = [
         'success' => false,
-        'error' => 'No se ha podido consultar los registros.'
+        'error' => 'No se ha podido consultar los registros.',
+        'conn_error' => 'consulta este error en los logs de tu app'
     ];
 
 } finally {

@@ -25,10 +25,72 @@ if(FALSE){
 // start - 1. Declarar datos recibidos
 // ===========================================================
 //aquí no hace falta $conn->real_escape_string() porque uso consulta preparada con bind_param()
+
+//BÚSQUEDA POR PALABRAS
 $words_input = $datos['words_input'];
 $modo = $datos['modo'];
 $buscar_en = $datos['buscar_en'];
+
+// Filtro anterior: se mantiene compatible con buildWhere() actual.
 $filtro = $datos['filtro'] ?? [];
+if (!is_array($filtro)) {
+    $filtro = [];
+}
+
+//NEW----------------------------------------------------------
+// FILTROS MÚLTIPLES
+$arr_id_almacen = $datos['arr_id_almacen'] ?? [];
+$arr_id_cliente = $datos['arr_id_cliente'] ?? [];
+$arr_canal_venta = $datos['arr_canal_venta'] ?? [];
+$arr_iva_incluido = $datos['arr_iva_incluido'] ?? [];
+$arr_id_taquilla = $datos['arr_id_taquilla'] ?? [];
+$arr_estado_pedido = $datos['arr_estado_pedido'] ?? [];
+$arr_tipo_pago = $datos['arr_tipo_pago'] ?? [];
+$arr_estado_pago = $datos['arr_estado_pago'] ?? [];
+$arr_canal_aviso = $datos['arr_canal_aviso'] ?? [];
+
+// Fechas e importes: '' significa que el filtro no está activo.
+$fecha_desde = trim((string)($datos['fecha_desde'] ?? ''));
+$fecha_hasta = trim((string)($datos['fecha_hasta'] ?? ''));
+$total_desde = $datos['total_desde'] ?? '';
+$total_hasta = $datos['total_hasta'] ?? '';
+$total_metros_desde = $datos['total_metros_desde'] ?? '';
+$total_metros_hasta = $datos['total_metros_hasta'] ?? '';
+//END - NEW------------------------------------------------------
+
+
+//============================================================
+//start - Normalizar usando las funciones globales de functions.php.
+//============================================================
+// Arrays
+$arr_id_almacen = normalizarArrayIds($arr_id_almacen);
+$arr_id_cliente = normalizarArrayIds($arr_id_cliente);
+$arr_id_taquilla = normalizarArrayIds($arr_id_taquilla);
+
+// Los siguientes arrays pueden contener textos o números.
+// Se normalizan como arrays escalares sin valores vacíos.
+$arr_iva_incluido = normalizarValores($arr_iva_incluido);
+$arr_canal_venta = normalizarValores($arr_canal_venta);
+$arr_estado_pedido = normalizarValores($arr_estado_pedido);
+$arr_tipo_pago = normalizarValores($arr_tipo_pago);
+$arr_estado_pago = normalizarValores($arr_estado_pago);
+$arr_canal_aviso = normalizarValores($arr_canal_aviso);
+
+// Decimales
+// La función global devuelve '' cuando el valor está vacío o no es numérico.
+$total_desde = normalizarDecimal($total_desde);
+$total_hasta = normalizarDecimal($total_hasta);
+$total_metros_desde = normalizarDecimal($total_metros_desde);
+$total_metros_hasta = normalizarDecimal($total_metros_hasta);
+
+//fechas
+$fecha_desde = validarFecha($fecha_desde);
+$fecha_hasta = validarFecha($fecha_hasta);
+//============================================================
+//end - Normalizar usando las funciones globales de functions.php.
+//============================================================
+
+
 
 $params = [];
 $types  = "";
@@ -37,6 +99,152 @@ $arr_campos = [];
 // end - 1. Declarar datos recibidos
 // ===========================================================
 //echo_json_x($datos, 'datos');
+
+
+
+
+//=============================================================
+//start - formar filtro segun parametros
+//=============================================================
+// ALMACENES
+if (!empty($arr_id_almacen)) {
+    $filtro[] = [
+        'campo' => 'p.id_almacen',
+        'operador' => 'IN',
+        'valor' => $arr_id_almacen
+    ];
+}
+
+// CLIENTES
+if (!empty($arr_id_cliente)) {
+    $filtro[] = [
+        'campo' => 'p.id_cliente',
+        'operador' => 'IN',
+        'valor' => $arr_id_cliente
+    ];
+}
+
+// TAQUILLAS
+if (!empty($arr_id_taquilla)) {
+    $filtro[] = [
+        'campo' => 'p.id_taquilla',
+        'operador' => 'IN',
+        'valor' => $arr_id_taquilla
+    ];
+}
+
+// IVA_INCLUIDO
+if (!empty($arr_iva_incluido)) {
+    $filtro[] = [
+        'campo' => 'p.iva_incluido',
+        'operador' => 'IN',
+        'valor' => $arr_iva_incluido
+    ];
+}
+
+// CANAL_VENTA
+if (!empty($arr_canal_venta)) {
+    $filtro[] = [
+        'campo' => 'p.canal_venta',
+        'operador' => 'IN',
+        'valor' => $arr_canal_venta
+    ];
+}
+
+// ESTADO_PEDIDO
+if (!empty($arr_estado_pedido)) {
+    $filtro[] = [
+        'campo' => 'p.estado_pedido',
+        'operador' => 'IN',
+        'valor' => $arr_estado_pedido
+    ];
+}
+
+// TIPO_PAGO
+if (!empty($arr_tipo_pago)) {
+    $filtro[] = [
+        'campo' => 'p.tipo_pago',
+        'operador' => 'IN',
+        'valor' => $arr_tipo_pago
+    ];
+}
+
+// ESTADO_PAGO
+if (!empty($arr_estado_pago)) {
+    $filtro[] = [
+        'campo' => 'p.estado_pago',
+        'operador' => 'IN',
+        'valor' => $arr_estado_pago
+    ];
+}
+
+// CANAL_AVISO
+if (!empty($arr_canal_aviso)) {
+    $filtro[] = [
+        'campo' => 'p.canal_aviso',
+        'operador' => 'IN',
+        'valor' => $arr_canal_aviso
+    ];
+}
+
+// TOTAL DESDE
+if ($total_desde !== '') {
+    $filtro[] = [
+        'campo' => 'p.total',
+        'operador' => '>=',
+        'valor' => $total_desde
+    ];
+}
+
+// TOTAL HASTA
+if ($total_hasta !== '') {
+    $filtro[] = [
+        'campo' => 'p.total',
+        'operador' => '<=',
+        'valor' => $total_hasta
+    ];
+}
+
+// TOTAL METROS DESDE
+if ($total_metros_desde !== '') {
+    $filtro[] = [
+        'campo' => 'p.total_metros',
+        'operador' => '>=',
+        'valor' => $total_metros_desde
+    ];
+}
+
+// TOTAL METROS HASTA
+if ($total_metros_hasta !== '') {
+    $filtro[] = [
+        'campo' => 'p.total_metros',
+        'operador' => '<=',
+        'valor' => $total_metros_hasta
+    ];
+}
+
+// FECHA DESDE
+if ($fecha_desde !== '') {
+    $filtro[] = [
+        'campo' => 'p.fecha_pedido',
+        'operador' => '>=',
+        'valor' => $fecha_desde
+    ];
+}
+
+// FECHA HASTA
+if ($fecha_hasta !== '') {//sumo un dia y uso '<' en vez de '=<'
+    $filtro[] = [
+        'campo' => 'p.fecha_pedido',
+        'operador' => '<',
+        'valor' => (new DateTime($fecha_hasta))
+            ->modify('+1 day')
+            ->format('Y-m-d') . ' 00:00:00'
+    ];
+}
+//=============================================================
+//start - formar filtro segun parametros
+//=============================================================
 
 
 switch ($buscar_en) {
@@ -78,6 +286,7 @@ switch ($buscar_en) {
 $campos_permitidos = [
     'id_pedido'           => 'p.id_pedido',
     'id_almacen'          => 'p.id_almacen',
+    'id_cliente'          => 'p.id_cliente',
     'id_taquilla'         => 'p.id_taquilla',
 
     'nombre'              => 'c.nombre',
@@ -95,14 +304,35 @@ $campos_permitidos = [
     'iva_incluido'        => 'p.iva_incluido',
     'iva_total'           => 'p.iva_total',
     'total'               => 'p.total',
+    'total_metros'        => 'p.total_metros',
+    'has_envio'           => 'p.has_envio',
     'is_deleted'          => 'p.is_deleted',
 ];
 
 $filtro_validado = [];
 
-foreach ($filtro as $campo => $valor) {
-    if (isset($campos_permitidos[$campo])) {
-        $filtro_validado[$campos_permitidos[$campo]] = $valor;
+foreach ($filtro as $campo => $config) {
+
+    // NUEVO FORMATO: lista de condiciones
+    if (is_array($config) && isset($config['campo'])) {
+
+        $campoSql = $config['campo'];
+
+        // Comprobar que el campo SQL está autorizado
+        if (in_array($campoSql, array_values($campos_permitidos), true)) {
+            $filtro_validado[] = [
+                'campo' => $campoSql,
+                'operador' => $config['operador'] ?? '=',
+                'valor' => $config['valor'] ?? null
+            ];
+        }
+
+    } else {
+
+        // FORMATO ANTIGUO: campo => valor
+        if (isset($campos_permitidos[$campo])) {
+            $filtro_validado[$campos_permitidos[$campo]] = $config;
+        }
     }
 }
 
@@ -110,6 +340,11 @@ foreach ($filtro as $campo => $valor) {
 // si words_input es vacio -> se evita construccion de where y where es ''
 // si hay filtro -> se construye el where con sus campos a filtrar
 $where = buildWhere($modo, $words_input, $arr_campos, $params, $types, $filtro_validado);
+
+// Si no hay búsqueda ni filtros, evitar WHERE vacío
+if ($where === '') {
+    $where = '1=1';
+}
 //=======================================================================================//
 // end - construir $where con $filtro
 //=======================================================================================//
@@ -159,6 +394,8 @@ try {
                 p.iva_incluido,
                 p.iva_total,
                 p.total,
+                
+                p.has_envio,
 
                 COALESCE(m.total_pagado, 0) AS total_pagado,
 
@@ -453,7 +690,10 @@ try {
                 'iva_total' => $row['iva_total'],
                 'total' => $row['total'],
                 'total_pagado' => $row['total_pagado'],
-        
+                
+                'has_envio' => $row['has_envio'],
+
+                'titulo' => $row['titulo'],
                 'comentario' => $row['comentario'],
         
                 'created_at' => $row['created_at'],
@@ -487,7 +727,8 @@ try {
 
     $respuesta = [
         'success' => false,
-        'error' => 'No se ha podido consultar los registros.'
+        'error' => 'No se ha podido consultar los registros.',
+        'conn_error' => 'consulta este error en los logs de tu app'
     ];
 
 } finally {

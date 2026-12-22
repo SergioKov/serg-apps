@@ -609,8 +609,25 @@ header:not(#myModal header) {
 .da_diasem,
 .da_iva_total,
 .da_hora
- {
+{
     font-size: 70%;
+    color: grey;
+}
+
+.da_almacen {
+    background: #888888;
+    padding: 1px 5px;
+    border-radius: 3px;
+    color: #000000;
+    font-size: 75%;
+}
+
+
+.wr_nombre_tel {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
     color: grey;
 }
 
@@ -2346,15 +2363,15 @@ p.prim .btn.tres_puntos .btn_img {
     min-width: 80px;
 }
 
-.col_ojo {
+.col_go {
     cursor: pointer;
 }
-.col_ojo img {
+.col_go img {
     margin: 3px;
     opacity: 0.7;
     transition: opacity 0.3s ease;    
 }
-.col_ojo:hover img {
+.col_go:hover img {
     opacity: 1;
 }
 

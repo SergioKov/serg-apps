@@ -60,6 +60,7 @@ try {
     $sql = "SELECT
                 s.id_servicio, 
                 s.nombre, 
+                s.tipo_servicio, 
                 s.descripcion, 
 
                 s.precio,
@@ -97,6 +98,7 @@ try {
 
             'id_servicio' => $row['id_servicio'],
             'nombre' => $row['nombre'],
+            'tipo_servicio' => $row['tipo_servicio'],
             'descripcion' => $row['descripcion'],
     
             'precio' => $row['precio'],

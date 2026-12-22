@@ -195,12 +195,65 @@ let obj_ajustes_def = {
         buscar_en: 1,
         findedRows: 0,
     },    
+    objFilterParamsPedido: {//filtrar pedido
+        // Búsqueda por palabras
+        words_input: '',
+        modo: 3,
+        buscar_en: 1,
+        findedRows: 0,
+
+        // Filtros múltiples
+        arr_id_almacen: [],
+        arr_id_cliente: [],
+        arr_canal_venta: [],
+        arr_iva_incluido: [],
+        arr_id_taquilla: [],
+        arr_estado_pedido: [],
+        arr_tipo_pago: [],
+        arr_estado_pago: [],
+        arr_canal_aviso: [],
+
+        // Filtros de fecha
+        fecha_desde: '',
+        fecha_hasta: '',
+
+        // Filtros de importe
+        total_desde: '',
+        total_hasta: '',
+
+        // Filtros de metros
+        total_metros_desde: '',
+        total_metros_hasta: '',
+    },    
     objFindParamsMovimiento: {
         words_input: "Demko",
         modo: 3,
         buscar_en: 1,
         findedRows: 0,
-    },    
+    },
+    objFilterParamsMovimiento: {//filtrar movimiento
+        words_input: "10",
+        modo: 3,
+        buscar_en: 1,
+        findedRows: 0,
+
+        //params new
+        arr_id_almacen: [],
+        arr_id_cliente: [],
+        fecha_desde: '',
+        fecha_hasta: '',
+        arr_canal_venta: [],
+        arr_iva_incluido: [],
+        arr_id_taquilla: [],
+        arr_estado_pedido: [],
+        arr_tipo_pago: [],
+        arr_estado_pago: [],
+        total_desde: '',
+        total_hasta: '',
+        total_metros_desde: '',
+        total_metros_hasta: '',
+        arr_canal_aviso: [],
+    },        
     objFindParamsConcepto: {
         words_input: "Ingreso",
         modo: 3,
@@ -248,7 +301,9 @@ let {
     objFindParamsTaquilla,
     objFindParamsPedido,
     objFindParamsPedidoSm, //buscar pedido
+    objFilterParamsPedido, //filtrar pedido
     objFindParamsMovimiento,
+    objFilterParamsMovimiento, //filtrar Movimiento
     objFindParamsConcepto,
     objFindParamsConceptoSm //buscar concepto
 
@@ -267,6 +322,7 @@ const arr_divs_permitidos = [
     'd_iva_incluido',
     'd_canal_venta',
     'd_canal_aviso',
+    'd_tipo_servicio',
     'd_tipo_pago',
     'd_tipo_item',
     'd_tipo_movimiento',
@@ -280,6 +336,7 @@ const arr_valores_permitidos = [
     'iva_incluido',
     'canal_venta',
     'canal_aviso',
+    'tipo_servicio',
     'tipo_pago',
     'tipo_item',
     'tipo_movimiento',

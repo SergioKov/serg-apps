@@ -753,11 +753,13 @@ function crearItemsSelector({
 
         const id = obj[campoId];//[campoId] porque campoId no es nombre de la propiedad. son diferentes.
         const nombre = obj.nombre;
-        const precio = Number(obj[campoPrecio]);//[campoPrecio] porque son diferentes en cada elemento 
+        let precio = Number(obj[campoPrecio]);//[campoPrecio] porque son diferentes en cada elemento 
         
         let cantidad_min;
         let cantidad_metros;
         let cantidad_metros_bonificada;
+        let tipo_servicio = '';//es solo de servicio
+        let da_tipo_servicio_html = '';//es solo de servicio
 
 
         switch (tipo_item) {
@@ -777,6 +779,14 @@ function crearItemsSelector({
                 cantidad_min = 1;//no tiene -> por defecto 1;
                 cantidad_metros = 0;
                 cantidad_metros_bonificada = 0;
+                tipo_servicio = obj.tipo_servicio || '';
+                if(tipo_servicio && tipo_servicio == 'envio'){
+                    da_tipo_servicio_html = `
+                        <div class="da_tipo_servicio">
+                            <img class="btn_img" src="./images/envio_coche_orange.svg">
+                        </div>
+                    `;
+                }
                 break;
         
             default:
@@ -790,6 +800,7 @@ function crearItemsSelector({
         d_item.dataset.tipo_item = tipo_item;
         d_item.dataset.id_item = id;
         d_item.dataset.nombre = nombre;
+        d_item.dataset.tipo_servicio = tipo_servicio;//solo si es servicio
         d_item.dataset.precio = precio;
         d_item.dataset.cantidad_min = cantidad_min;
         d_item.dataset.cantidad_metros = cantidad_metros;
@@ -799,6 +810,7 @@ function crearItemsSelector({
                 <div class="wr_id_nombre">
                     <div class="da_id">${id}</div>
                     <div class="da_nombre">${nombre}</div>
+                    ${da_tipo_servicio_html}
                 </div>
             </div>
 
@@ -839,10 +851,26 @@ function crearItemsSelector({
 
             const id_item = element.dataset.id_item;
             const nombre_item = element.dataset.nombre;
-            const precio_item = Number(element.dataset.precio);
+            const tipo_servicio_item = element.dataset.tipo_servicio;//solo si es servicio
+            let precio_item = Number(element.dataset.precio);
             const cantidad_min_item = Number(element.dataset.cantidad_min);
             const cantidad_metros_item = Number(element.dataset.cantidad_metros);
             const cantidad_metros_bonificada_item = Number(element.dataset.cantidad_metros_bonificada);
+
+            if(tipo_item == 'producto' && objCliente.precio_fijo_dtf){
+
+                //DTF Textil
+                if(nombre_item.toUpperCase().includes('DTF TEXTIL') && objCliente.precio_fijo_dtf){
+                    precio_item = Number(objCliente.precio_fijo_dtf);
+                    console.log('new precio_item:', precio_item );
+                }
+                
+                //DTF UV
+                if(nombre_item.toUpperCase().includes('DTF UV') && objCliente.precio_fijo_uv){
+                    precio_item = Number(objCliente.precio_fijo_uv);
+                    console.log('new precio_item:', precio_item );
+                }
+            }
 
             if (!id_item) return;
 
@@ -952,6 +980,7 @@ function crearItemsSelector({
                     tipo_item: tipo_item,
                     id: id_item,
                     nombre: nombre_item,
+                    tipo_servicio: tipo_servicio_item,//solo si es servicio
                     cantidad: 1, //por defecto siempre 1
                     cantidad_min: cantidad_min_item, //'0.5' o '1'
                     cantidad_metros: cantidad_metros_item, //según tipo_item
