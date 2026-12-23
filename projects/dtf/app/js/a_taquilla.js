@@ -578,10 +578,10 @@ async function buildTaquilla(taquilla_action = null){
                                 <div class="cl_campo_v">pagado</div>
                                 <div class="${cl_da_total_pagado}">${total_pagado_text}</div>
                             </div> 
-                            <div class="nc_val_x d_flex_v col_go col_estados">
+                            <div class="nc_val d_flex_v col_go col_estados">
                                 <img class="img_acts img_ver" src="./images/estados_capas_white.svg">
                             </div> 
-                            <div class="nc_val_x d_flex_v col_go col_ojo">
+                            <div class="nc_val d_flex_v col_go col_ojo">
                                 <img class="btn_img" src="./images/img_ver_white_24x24.png">
                             </div> 
                         </div>
