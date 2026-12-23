@@ -219,7 +219,7 @@ function buildServicio(servicio_action = null){
                
 
                 <!-- precio -->
-                <div class="form_group wr_input_general">
+                <div class="wr_importe form_group wr_input_general">
                     <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#precio')">
                         <img src="images/x_white.png">
                     </div>

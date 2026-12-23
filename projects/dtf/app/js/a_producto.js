@@ -212,7 +212,7 @@ function buildProducto(producto_action = null){
 
 
                 <!-- cantidad_min -->
-                <div class="form_group wr_input_general">
+                <div class="wr_importe form_group wr_input_general">
                     <select id="cantidad_min" name="cantidad_min" class="sel_productos_select sel_opt">
                         <option value="1">1 m</option>
                         <option value="0.9">0.9 m</option>
@@ -231,7 +231,7 @@ function buildProducto(producto_action = null){
                
 
                 <!-- precio_compra -->
-                <div class="form_group wr_input_general">
+                <div class="wr_importe form_group wr_input_general">
                     <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#precio_compra')">
                         <img src="images/x_white.png">
                     </div>
@@ -241,7 +241,7 @@ function buildProducto(producto_action = null){
 
 
                 <!-- precio_venta -->
-                <div class="form_group wr_input_general">
+                <div class="wr_importe form_group wr_input_general">
                     <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#precio_venta')">
                         <img src="images/x_white.png">
                     </div>

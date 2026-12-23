@@ -1305,3 +1305,68 @@ function pintSeparadorDia(contenedor, dia_text){
     
     contenedor.append(wr_diasem); 
 }
+
+function showInfo(tipo_info){
+    console.log('=== function showInfo() ===');
+
+    let info_text = 'el texto no está especificado...';
+
+    switch (tipo_info) {
+        case 'pedido':
+            info_text = pedido.info_saldo_pedido;
+            break;
+
+        case 'cliente':
+            info_text = cliente.info_saldo_cliente;
+            break;
+
+        case 'cliente_saldo_metros':
+            info_text = cliente.info_saldo_metros_cliente;
+            break;
+
+        case 'tipo_uso':
+            info_text = `
+                <p>Un concepto sólo puede tener un tipo de uso.</p>
+                <p>Si se selecciona el mismo tipo de uso para varios conceptos, entonces el tipo de uso seleccionado sólo se asigna al último concepto con este tipo de uso.</p>
+                <p>El anterior concepto ya no tendrá este tipo de uso.</p>
+            `;
+            break;
+
+        case 'taquilla_codigo_taquilla':
+            info_text = `
+                <p>De momento este campo no se usa. ¡Averiguar si hace falta tenerlo!</p>
+            `;
+            break;
+
+        case 'taquilla_codigo_apertura_anterior':
+            info_text = `
+                <p>Ejemplo: 1234B (4 dígitos + letra <b>B</b>).</p>
+                <p>Este código es la clave anterior con la que se desbloqueaba esta taquilla.</p>
+            `;
+            break;
+
+        case 'taquilla_codigo_apertura':
+            info_text = `
+                <p>Ejemplo: 1234B (4 dígitos + letra <b>B</b>)</p>
+                <p>Este código es la clave actual con la que se desbloquea esta taquilla.</p>
+            `;
+            break;
+
+        case 'bono_cantidad':
+            info_text = `
+                <p>Introducir cantidad en metros.</p>
+            `;
+            break;
+
+        case 'tarifa_cantidad':
+            info_text = `
+                <p>Introducir cantidad en metros.</p>
+            `;
+            break;
+    
+        default:
+            break;
+    }
+
+    showToast('warn', info_text, 50, 'center', true, 'Info');
+}

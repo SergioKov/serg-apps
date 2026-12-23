@@ -303,7 +303,9 @@
     }
 
     form input[type="datetime-local"],
-    form .wr_importe
+    form .wr_importe,
+    form .wr_codigo_taq,
+    form .wr_cantidad_m
     {
         max-width: 100%;
     }

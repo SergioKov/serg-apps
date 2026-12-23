@@ -35,6 +35,14 @@ form .wr_importe
     max-width: 190px;
 }
 
+form .wr_cantidad_m {
+    max-width: 225px;
+}
+
+form .wr_codigo_taq {
+    max-width: 260px;
+}
+
 form textarea {
     resize: vertical;
     min-height: calc(1.2em * 3 + 16px); /* altura mínima para 3 líneas + padding */

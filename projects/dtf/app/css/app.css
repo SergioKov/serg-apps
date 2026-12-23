@@ -2191,6 +2191,20 @@ p.prim .btn.tres_puntos .btn_img {
     background: #ffb938;
 }
 
+.wr_codigo_taq .d_info_sm,
+.wr_cantidad_m .d_info_sm
+{
+    top: 10px;
+    right: 40px;
+}
+
+.wr_codigo_taq.solo_ver .d_info_sm, 
+.wr_cantidad_m.solo_ver .d_info_sm 
+{
+    top: 10px;
+    right: 10px;
+}
+
 .color_red {
     color: red !important;
 }

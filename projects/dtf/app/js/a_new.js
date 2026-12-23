@@ -178,6 +178,14 @@ async function findWordsPedidoSm(find_by = 'words', referencia_modal, input_id_p
     //console.log('--- words_input: ', words_input);
     
     let filtro = {};
+
+    if(id_almacen_uso){
+        filtro.id_almacen = {
+            operador: '=',//muestro solo de almacen uso aki siempre 
+            valor: id_almacen_uso
+        }    
+    }
+
     objFindParamsPedidoSm.filtro = filtro;//aunque es vacio, lo añado para evitar errores
 
     let objDataPedidosSmFinded;

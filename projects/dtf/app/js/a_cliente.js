@@ -291,7 +291,7 @@ async function buildCliente(cliente_action = null){
 
 
                 <!-- taquilla -->
-                <div class="form_group wr_input_general">
+                <div class="wr_importe form_group wr_input_general">
                     <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#taquilla')">
                         <img src="images/x_white.png">
                     </div>
@@ -301,7 +301,7 @@ async function buildCliente(cliente_action = null){
                 
                 
                 <!-- descuento -->
-                <div class="form_group wr_input_general">
+                <div class="wr_importe form_group wr_input_general">
                     <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#descuento')">
                         <img src="images/x_white.png">
                     </div>
@@ -311,7 +311,7 @@ async function buildCliente(cliente_action = null){
 
 
                 <!-- precio_fijo_dtf -->
-                <div class="form_group wr_input_general">
+                <div class="wr_importe form_group wr_input_general">
                     <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#precio_fijo_dtf')">
                         <img src="images/x_white.png">
                     </div>
@@ -321,7 +321,7 @@ async function buildCliente(cliente_action = null){
 
 
                 <!-- precio_fijo_uv -->
-                <div class="form_group wr_input_general">
+                <div class="wr_importe form_group wr_input_general">
                     <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#precio_fijo_uv')">
                         <img src="images/x_white.png">
                     </div>

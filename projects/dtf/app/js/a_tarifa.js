@@ -43,6 +43,8 @@ function buildTarifa(tarifa_action = null){
     //otras vars
     let cl_id_tarifa = 'd-none';//oculto
     let cl_d_limpiar_input = 'd-none';//oculto en 'ver' y 'eliminar' y muestro en 'editar'
+    let cl_solo_ver = '';
+
     let contenedor;//general. se asigna luego  
     
     if(tarifa_action == 'nuevo'){//si es nueva
@@ -64,6 +66,7 @@ function buildTarifa(tarifa_action = null){
             openModal('center','Aviso Tarifa',aviso_outer,'showAviso2');
             return; // <- se detiene aquí si no hay id_tarifa
         } 
+
         id_tarifa_val = objTarifa.id_tarifa;
         nombre_val = escaparHTML(objTarifa.nombre) || '';
         orden_mostrar_val = Number(objTarifa.orden_mostrar) || 1;
@@ -123,6 +126,7 @@ function buildTarifa(tarifa_action = null){
             //console.log('(editar) --- arr_lista_bucle: ', arr_lista_bucle);
             cl_id_tarifa = '';//muestro
             cl_d_limpiar_input = 'd-none';//oculto porque es 'ver'
+            cl_solo_ver = 'solo_ver';//permito solo ver y no manejar el click
             break;
 
         case 'editar'://Editar Tarifa - FORMULARIO
@@ -227,7 +231,7 @@ function buildTarifa(tarifa_action = null){
 
 
                 <!-- orden_mostrar -->
-                <div class="form_group wr_input_general">
+                <div class="wr_cantidad_m form_group wr_input_general">
                     <input
                         id="orden_mostrar"
                         type="number"
@@ -253,27 +257,29 @@ function buildTarifa(tarifa_action = null){
                
 
                 <!-- cantidad_desde -->
-                <div class="form_group wr_input_general">
+                <div class="wr_cantidad_m form_group wr_input_general ${cl_solo_ver}">
+                    <div class="d_info_sm" onclick="showInfo('tarifa_cantidad');">i</div>
                     <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#cantidad_desde')">
                         <img src="images/x_white.png">
                     </div>
                     <input id="cantidad_desde" type="text" name="cantidad_desde" required="" placeholder=" " value="${cantidad_desde_val}">
-                    <label for="cantidad_desde">Cantidad DESDE (metros)</label>
+                    <label for="cantidad_desde">Cantidad DESDE</label>
                 </div>
                
 
                 <!-- cantidad_hasta -->
-                <div class="form_group wr_input_general">
+                <div class="wr_cantidad_m form_group wr_input_general ${cl_solo_ver}">
+                    <div class="d_info_sm" onclick="showInfo('tarifa_cantidad');">i</div>
                     <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#cantidad_hasta')">
                         <img src="images/x_white.png">
                     </div>
                     <input id="cantidad_hasta" type="text" name="cantidad_hasta" required="" placeholder=" " value="${cantidad_hasta_val}">
-                    <label for="cantidad_hasta">Cantidad HASTA (metros)</label>
+                    <label for="cantidad_hasta">Cantidad HASTA</label>
                 </div>
 
 
                 <!-- precio -->
-                <div class="form_group wr_input_general">
+                <div class="wr_cantidad_m form_group wr_input_general">
                     <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#precio')">
                         <img src="images/x_white.png">
                     </div>

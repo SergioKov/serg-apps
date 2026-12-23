@@ -19,6 +19,7 @@ let objPedido = {};//de solo un pedido
 let objDataPedidosBd = {};//objeto con datos de BD de todos los pedidos 
 let objDataPedidos = {};//objeto con datos de todos los pedidos general
 let objDataPedidosFinded = {};//objeto con datos de todos los pedidos encontrados en 'Buscar' 
+let objDataPedidosByAlmacen = {};//objeto con datos de todos los pedidos 
 
 let objPedidoDef = {
     id_pedido: 1,

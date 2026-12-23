@@ -44,6 +44,7 @@ function buildBono(bono_action = null){
     //let cl_envio_gratis = (objBono?.envio_gratis) ? 'marcado_si' : 'marcado_no';//oculto
     let cl_d_envio_gratis = '';
     let cl_d_limpiar_input = 'd-none';//oculto en 'ver' y 'eliminar' y muestro en 'editar'
+    let cl_solo_ver = '';
     let contenedor;//general. se asigna luego  
     
     if(bono_action == 'nuevo'){//si es nueva
@@ -65,6 +66,7 @@ function buildBono(bono_action = null){
             openModal('center','Aviso Bono',aviso_outer,'showAviso2');
             return; // <- se detiene aquí si no hay id_bono
         } 
+
         id_bono_val = objBono.id_bono;
         nombre_val = escaparHTML(objBono.nombre) || '';
         descripcion_val = escaparHTML(objBono.descripcion) || '';
@@ -124,6 +126,7 @@ function buildBono(bono_action = null){
             //console.log('(editar) --- arr_lista_bucle: ', arr_lista_bucle);
             cl_id_bono = '';//muestro
             cl_d_limpiar_input = 'd-none';//oculto porque es 'ver'
+            cl_solo_ver = 'solo_ver';//permito solo ver y no manejar el click
             cl_d_envio_gratis = 'solo_ver';//permito solo ver y no manejar el click
             break;
 
@@ -238,22 +241,24 @@ function buildBono(bono_action = null){
                
 
                 <!-- cantidad -->
-                <div class="form_group wr_input_general">
+                <div class="wr_cantidad_m form_group wr_input_general ${cl_solo_ver}">
+                    <div class="d_info_sm" onclick="showInfo('bono_cantidad');">i</div>
                     <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#cantidad')">
                         <img src="images/x_white.png">
                     </div>
                     <input id="cantidad" type="text" name="cantidad" required="" placeholder=" " value="${cantidad_val}">
-                    <label for="cantidad">Cantidad (metros)</label>
+                    <label for="cantidad">Cantidad</label>
                 </div>
                
 
                 <!-- cantidad_bonificada -->
-                <div class="form_group wr_input_general">
+                <div class="wr_cantidad_m form_group wr_input_general ${cl_solo_ver}">
+                    <div class="d_info_sm" onclick="showInfo('bono_cantidad');">i</div>
                     <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#cantidad_bonificada')">
                         <img src="images/x_white.png">
                     </div>
                     <input id="cantidad_bonificada" type="text" name="cantidad_bonificada" required="" placeholder=" " value="${cantidad_bonificada_val}">
-                    <label for="cantidad_bonificada">Cantidad bonificada (metros)</label>
+                    <label for="cantidad_bonificada">Cantidad bonificada</label>
                 </div>
 
 
@@ -269,7 +274,7 @@ function buildBono(bono_action = null){
 
 
                 <!-- precio -->
-                <div class="form_group wr_input_general">
+                <div class="wr_cantidad_m form_group wr_input_general ${cl_solo_ver}">
                     <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#precio')">
                         <img src="images/x_white.png">
                     </div>

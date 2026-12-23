@@ -153,6 +153,7 @@ async function buildTaquilla(taquilla_action = null){
         case 'ver'://Ver Taquilla - FORMULARIO
             cl_id_taquilla = '';//muestro
             cl_d_limpiar_input = 'd-none';//oculto porque es 'ver'
+            cl_solo_ver = 'solo_ver';//permito solo ver y no manejar el click
             break;
 
         case 'editar_estados'://Editar estados del Pedido - FORMULARIO
@@ -280,7 +281,8 @@ async function buildTaquilla(taquilla_action = null){
                
 
                 <!-- codigo_taquilla -->
-                <div class="form_group wr_input_general ${cl_solo_estados}">
+                <div class="wr_codigo_taq form_group wr_input_general ${cl_solo_estados} ${cl_solo_ver}">
+                    <div class="d_info_sm" onclick="showInfo('taquilla_codigo_taquilla');">i</div>
                     <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#codigo_taquilla')">
                         <img src="images/x_white.png">
                     </div>
@@ -293,12 +295,13 @@ async function buildTaquilla(taquilla_action = null){
                         placeholder=" " 
                         value="${codigo_taquilla_val}"
                     >
-                    <label for="codigo_taquilla">Código taquilla (identificación)</label>
+                    <label for="codigo_taquilla">Código taquilla</label>
                 </div>
 
 
                 <!-- codigo_apertura_old -->
-                <div class="form_group wr_input_general ${cl_solo_estados}">
+                <div class="wr_codigo_taq form_group wr_input_general ${cl_solo_estados} ${cl_solo_ver}">
+                    <div class="d_info_sm" onclick="showInfo('taquilla_codigo_apertura_anterior');">i</div>
                     <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#codigo_apertura_old')">
                         <img src="images/x_white.png">
                     </div>
@@ -311,12 +314,13 @@ async function buildTaquilla(taquilla_action = null){
                         placeholder=" "
                         value="${codigo_apertura_old_val}"
                     >
-                    <label for="codigo_apertura_old">Código apertura anterior (Ej.: 1234B)</label>
+                    <label for="codigo_apertura_old">Código apertura anterior</label>
                 </div>
 
 
                 <!-- codigo_apertura -->
-                <div class="form_group wr_input_general ${cl_solo_estados}">
+                <div class="wr_codigo_taq form_group wr_input_general ${cl_solo_estados} ${cl_solo_ver}">
+                    <div class="d_info_sm" onclick="showInfo('taquilla_codigo_apertura');">i</div>
                     <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#codigo_apertura')">
                         <img src="images/x_white.png">
                     </div>
@@ -329,7 +333,7 @@ async function buildTaquilla(taquilla_action = null){
                         placeholder=" "
                         value="${codigo_apertura_val}"
                     >
-                    <label for="codigo_apertura">Código apertura (Ej.: 1234B)</label>
+                    <label for="codigo_apertura">Código apertura</label>
                 </div>
 
 

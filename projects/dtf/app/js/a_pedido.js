@@ -2713,34 +2713,67 @@ function marcarPedidoComoActive(){//click en div del contenedor de pedidos que y
 async function loadPedidosAll(){
     console.log('=== function loadPedidosAll() === ');
 
-    objDataPedidos = await getPedidosAll();
+    objDataPedidos = structuredClone(await getPedidosAll());//se hace copia. objDataPedidosBd se queda con todos los pedidos del bd
+
+    const objDataPint = crearFiltrosAplicadosPedido();
+    pintFiltrosAplicados(eid_bl_buscar_pedidos, objDataPint);
+    
+    // Actualizar visualización
+    pintPedidosAll();
+}
+
+
+function crearFiltrosAplicadosPedido(){
+    let f_frase_text = '';
 
     const wr_filtros_aplicados_inner = document.createElement('div');
     wr_filtros_aplicados_inner.className = 'wr_filtros_aplicados_inner';
-    wr_filtros_aplicados_inner.innerHTML = `
-        <div class="fa_busqueda">
-            <span>Mostrado:</span>
-        </div>
 
-        <div class="fa_option">
-            <span>Todos registros</span>
-        </div>   
-    `;
+    if(id_almacen_uso){
+
+        //filtro solo los pedidos del almacen de uso
+        filtrarPedidosByAlmacen(id_almacen_uso);
+        f_frase_text = `Pedidos de Almacén: ${objAlmacenUso.nombre}`;
+
+        wr_filtros_aplicados_inner.innerHTML = `
+            <div class="fa_busqueda">
+                <span>Mostrado:</span>
+            </div>
+
+            <div class="fa_option">
+                <span>Almacén: ${objAlmacenUso.nombre}</span>
+            </div>   
+        `;
     
+    }else{
+
+        f_frase_text = '(Todos pedidos)';
+
+        wr_filtros_aplicados_inner.innerHTML = `
+            <div class="fa_busqueda">
+                <span>Mostrado:</span>
+            </div>
+
+            <div class="fa_option">
+                <span>Todos registros</span>
+            </div>   
+        `;
+    }  
+        
     const objDataPint = {
-        f_frase: '(Todos pedidos)',
+        f_frase: f_frase_text,
         f_num: objDataPedidos?.totalRows || 0,
         element_inner: wr_filtros_aplicados_inner,
     }
 
-    pintFiltrosAplicados(eid_bl_buscar_pedidos, objDataPint);
-    
-    pintPedidosAll();
-
+    return objDataPint;
 }
 
+
 async function pintPedidosAll(){//pintar todos los div de pedidos, o al load o al find
-    console.log('=== function pintPedidosAll() === '); 
+    console.log('=== function pintPedidosAll() === ');
+    //si hay id_almacen_uso se pintan solo pedidos de este almacen
+    //si no hay id_almacen_uso, se pintan todos pedidos
     
     console.time('time_pintPedidosAlll');
 
@@ -3090,15 +3123,23 @@ async function findWordsPedido(){
         return;
     }
 
+    let filtro = {};
+
+    if(id_almacen_uso){
+        filtro.id_almacen = {
+            operador: '=',//muestro solo de almacen uso aki siempre 
+            valor: id_almacen_uso
+        }    
+    }
+
+    objFindParamsPedido.filtro = filtro;  
     objFindParamsPedido.words_input = words_input;
     objFindParamsPedido.modo = modo;
     objFindParamsPedido.buscar_en = buscar_en;
     objFindParamsPedido.findedRows = 0;//por defecto '0' luego lo actualizo si hay coincidencias
 
-
     objDataPedidosFinded = await getDataPedidosFromBdByFind(objFindParamsPedido);
-    console.log('objDataPedidosFinded: ', objDataPedidosFinded);   
-
+    console.log('objDataPedidosFinded: ', objDataPedidosFinded); 
     
     const hay_coincidencias = (esObjeto(objDataPedidosFinded) && objDataPedidosFinded.arr_data?.length > 0);//true o false
     
@@ -3146,10 +3187,18 @@ async function findWordsPedido(){
                 objDataPedidos = structuredClone(objDataPedidosFinded);
                 console.log('objDataPedidos: ', objDataPedidos);
 
-
-
                 const modo_val = objModoBusquedaPedido[`modo${objFindParamsPedido.modo}`].titulo;
                 const buscar_en_val = objBuscarEnBusquedaPedido[`buscar_en${objFindParamsPedido.buscar_en}`].titulo;
+
+                let div_almacen_html = '';
+
+                if(id_almacen_uso){
+                    div_almacen_html = `
+                        <div class="fa_option">
+                            <span>Almacén: ${objAlmacenUso.nombre}</span>
+                        </div>
+                    `;
+                }
 
                 const wr_filtros_aplicados_inner = document.createElement('div');
                 wr_filtros_aplicados_inner.className = 'wr_filtros_aplicados_inner';
@@ -3164,7 +3213,8 @@ async function findWordsPedido(){
 
                     <div class="fa_option">
                         <span>${buscar_en_val}</span>
-                    </div>   
+                    </div>
+                    ${div_almacen_html}
                 `;
 
                 const objDataPint = {
@@ -3218,15 +3268,13 @@ async function findWordsPedido(){
 
 async function getPedidosAll(){
     console.log('=== async function getPedidosAll() ===');
-    console.time('time_getPedidosAll');
+    //console.time('time_getPedidosAll');
 
     objDataPedidosBd = await getDataPedidosAllFromBd();//la funcion que saca todos los pedido para pintarlo
     console.log('objDataPedidosBd: ', objDataPedidosBd);
 
-    console.timeEnd('time_getPedidosAll');
-
+    //console.timeEnd('time_getPedidosAll');
     return objDataPedidosBd;
-
 }
 
 async function crear_objDataPedidos(){
@@ -3772,35 +3820,3 @@ async function update_objFindParamsPedido(){
     await update_obj_ajustes();
 }
 
-function showInfo(tipo_info){
-    console.log('=== function showInfo() ===');
-
-    let info_text = 'el texto no está especificado...';
-
-    switch (tipo_info) {
-        case 'pedido':
-            info_text = pedido.info_saldo_pedido;
-            break;
-
-        case 'cliente':
-            info_text = cliente.info_saldo_cliente;
-            break;
-
-        case 'cliente_saldo_metros':
-            info_text = cliente.info_saldo_metros_cliente;
-            break;
-
-        case 'tipo_uso':
-            info_text = `
-                <p>Un concepto sólo puede tener un tipo de uso.</p>
-                <p>Si se selecciona el mismo tipo de uso para varios conceptos, entonces el tipo de uso seleccionado sólo se asigna al último concepto con este tipo de uso.</p>
-                <p>El anterior concepto ya no tendrá este tipo de uso.</p>
-            `;
-            break;
-    
-        default:
-            break;
-    }
-
-    showToast('warn', info_text, 50, 'center', true, 'Info');
-}

@@ -178,7 +178,7 @@ function buildAlmacen(almacen_action = null){
     const wr_btn_usar_almacen = document.createElement('div');
     wr_btn_usar_almacen.className = 'wr_btn_usar_almacen';
     wr_btn_usar_almacen.innerHTML = `
-        <div id="btn_usar_almacen" class="btn btn_big ${cl_id_almacen_uso}" onclick="usarAlmacen(this, ${id_almacen_val})">${btn_usar_almacen_text}</div>
+        <div id="btn_usar_almacen" class="btn btn_big ${cl_id_almacen_uso}">${btn_usar_almacen_text}</div>
     `;
 
     
@@ -238,6 +238,13 @@ function buildAlmacen(almacen_action = null){
         </div>     
     `;
 
+    const btn_usar_almacen = form_almacen.querySelector('#btn_usar_almacen');
+    btn_usar_almacen.onclick = (e) => {
+        const btn_usar_almacen = e.currentTarget;
+        toggleUsoAlmacen(btn_usar_almacen, id_almacen_val);
+    }
+
+
     //añado action onclick a wr_img_editar_en_ver
     const element_wr_img_editar_en_ver = form_almacen.querySelector('.wr_img_editar_en_ver');
     if(element_wr_img_editar_en_ver){
@@ -261,7 +268,21 @@ function buildAlmacen(almacen_action = null){
     console.log('fin func');
 }
 
+function toggleUsoAlmacen(btn_usar_almacen, id_almacen_val) {
+
+    // Si ya es el almacén de uso, quitarlo
+    if (id_almacen_uso == id_almacen_val) {
+        quitarAlmacenUso(btn_usar_almacen);
+        return;
+    }
+
+    // Si es otro almacén, establecerlo como almacén de uso
+    usarAlmacen(btn_usar_almacen, id_almacen_val);
+}
+
 function usarAlmacen(btn_usar_almacen, id_almacen_val){
+    console.log('=== function usarAlmacen() ===');
+    
     if(!id_almacen_val || !btn_usar_almacen) return;    
 
     //busco obj de este almacen
@@ -296,12 +317,82 @@ function usarAlmacen(btn_usar_almacen, id_almacen_val){
         //cambio el almacen de uso en taquillas
         showTaquillasByAlmacen(id_almacen_uso);
 
+        //filtro solo los pedidos del almacen de uso
+        filtrarPedidosByAlmacen(id_almacen_uso);
+
+        const objDataPint = crearFiltrosAplicadosPedido();
+        pintFiltrosAplicados(eid_bl_buscar_pedidos, objDataPint);
+        
+        // Actualizar visualización
+        pintPedidosAll();
+
     }else{
         const aviso_text = `No existe almacén con el identificador <b>${id_almacen_val}</b>. Revisa los datos de almacenes.`;
         showToast('warn', aviso_text, 50, 'center', true, 'Ejemplo');
     }
     
 }
+
+function quitarAlmacenUso(btn_usar_almacen){
+    console.log('=== function quitarAlmacenUso() ===');    
+
+    //reasigno id
+    id_almacen_uso = null;
+    localStorage.setItem('id_almacen_uso', id_almacen_uso);
+
+    objAlmacenUso = {};
+
+    //pinto btn clicked
+    btn_usar_almacen.textContent = 'Usar este almacén';
+    btn_usar_almacen.classList.remove('uso');
+
+    //pinto y oculto btn en header
+    resetAlmacenUsoInHeader()
+
+    //no filtro sino recupero todas las taquillas
+    objDataTaquillasByAlmacen.arr_data = [...(objDataTaquillas?.arr_data || [])];
+
+    //pinto en bg div del almacen de uso en almacenes
+    eid_contenedor_almacenes.querySelectorAll('.d_almacen').forEach(div => {
+        div.classList.remove('uso');
+    });
+
+    //muestro todos los almacenes en taquillas
+    showTaquillasByAlmacen('todos');
+
+    objDataPedidos = structuredClone(objDataPedidosBd);
+
+    const objDataPint = crearFiltrosAplicadosPedido();
+    pintFiltrosAplicados(eid_bl_buscar_pedidos, objDataPint);
+    
+    // Actualizar visualización
+    pintPedidosAll();
+}
+
+
+function filtrarPedidosByAlmacen(id_almacen_val){
+    console.log('=== function filtrarPedidosByAlmacen() ==='); 
+
+    const hay_almacen = objDataAlmacenes.arr_data.some(a => a.id_almacen == id_almacen_val);
+    
+    if (id_almacen_val && hay_almacen) {
+        console.log('=== function filtrarPedidosByAlmacen() ==='); 
+
+        // Filtrar siempre desde los pedidos originales -> objDataPedidosBd
+        objDataPedidos.arr_data = objDataPedidosBd.arr_data.filter(
+            pedido => pedido.id_almacen == id_almacen_val
+        );
+        
+        objDataPedidos.totalRows = objDataPedidos.arr_data.length;
+
+    } else {
+
+        // Recuperar todos los pedidos originales
+        objDataPedidos = structuredClone(objDataPedidosBd);
+    }
+}
+
+
 
 async function guardarAlmacen(event, modo_guardar = 'normal'){
     //modo_guardar: 'normal' o 'fast' (para guardar rápido sin pasar por el formulario, 
@@ -722,6 +813,16 @@ async function pintAlmacenUsoInHeader(){
     head_block_almacen_uso.classList.remove('d-none');
     head_block_almacen_uso.textContent = objAlmacenUso.nombre;
 }
+
+
+async function resetAlmacenUsoInHeader(){
+    console.log('=== function resetAlmacenUsoInHeader() === ');
+
+    //oculto btn en header
+    head_block_almacen_uso.classList.add('d-none');
+    head_block_almacen_uso.textContent = 'no asignado';
+}
+
 
 async function loadAlmacenesAll(){
     console.log('=== function loadAlmacenesAll() === ');
