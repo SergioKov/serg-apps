@@ -251,15 +251,15 @@ switch ($buscar_en) {
     case '1'://Todos los campos por defecto disponibles (rápido)
     default:
         //'p.pedido_search' -> campo optimizado para busquedas con indice fulltext //aki no hace falta
-        $arr_campos = ['p.id_pedido', 'p.id_cliente', 'c.nombre', 'c.telefono', 'p.canal_venta' ,'p.canal_aviso', 'p.estado_pedido', 'p.tipo_pago', 'p.estado_pago', 'p.subtotal', 'p.total', 'p.titulo', 'p.comentario'];
+        $arr_campos = ['p.id_pedido', 'p.id_cliente', 'c.nombre', 'a.nombre', 't.nombre', 'c.telefono', 'p.canal_venta' ,'p.canal_aviso', 'p.estado_pedido', 'p.tipo_pago', 'p.estado_pago', 'p.subtotal', 'p.total', 'p.titulo', 'p.comentario'];
         break;
 
     case '2'://Todos los campos disponibles (lento)
-        $arr_campos = ['p.id_pedido', 'p.id_cliente', 'c.nombre', 'c.telefono', 'p.fecha_pedido', 'p.canal_venta' ,'p.canal_aviso', 'p.estado_pedido', 'p.tipo_pago', 'p.estado_pago', 'p.subtotal', 'p.iva_total', 'p.total', 'p.titulo', 'p.comentario'];
+        $arr_campos = ['p.id_pedido', 'p.id_cliente', 'c.nombre', 'a.nombre', 't.nombre', 'c.telefono', 'p.fecha_pedido', 'p.canal_venta' ,'p.canal_aviso', 'p.estado_pedido', 'p.tipo_pago', 'p.estado_pago', 'p.subtotal', 'p.iva_total', 'p.total', 'p.titulo', 'p.comentario'];
         break;
     
     case '3'://Todos los campos de texto disponibles
-        $arr_campos = ['c.nombre', 'p.canal_venta' ,'p.canal_aviso', 'p.estado_pedido', 'p.tipo_pago', 'p.estado_pago', 'p.titulo', 'p.comentario'];
+        $arr_campos = ['c.nombre', 'a.nombre', 't.nombre', 'p.canal_venta' ,'p.canal_aviso', 'p.estado_pedido', 'p.tipo_pago', 'p.estado_pago', 'p.titulo', 'p.comentario'];
         break;
 
     case '4'://Todos los campos de números disponibles
@@ -291,6 +291,9 @@ $campos_permitidos = [
 
     'nombre'              => 'c.nombre',
     'telefono'            => 'c.telefono',
+    
+    'a_nombre'            => 'a.nombre',
+    't_nombre'            => 't.nombre',
 
     'fecha_pedido'        => 'p.fecha_pedido',
     'titulo'              => 'p.titulo',
