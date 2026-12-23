@@ -306,7 +306,7 @@ async function buildCliente(cliente_action = null){
                         <img src="images/x_white.png">
                     </div>
                     <input id="descuento" type="text" name="descuento" required="" placeholder=" " value="${descuento_val}">
-                    <label for="descuento">Descuento (Ej.: 10%)</label>
+                    <label for="descuento">Descuento</label>
                 </div>
 
 

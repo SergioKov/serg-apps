@@ -570,8 +570,7 @@ function pintFiltrosAplicados(contenedor, objDataPint){
     contenedor.querySelector('.f_num').textContent = objDataPint.f_num;
 
     contenedor.querySelector('.wr_filtros_aplicados').innerHTML = '';//reset
-    contenedor.querySelector('.wr_filtros_aplicados').append(objDataPint.element_inner);
-    
+    contenedor.querySelector('.wr_filtros_aplicados').append(objDataPint.element_inner);    
 }
 
 
@@ -783,7 +782,7 @@ function crearItemsSelector({
                 if(tipo_servicio && tipo_servicio == 'envio'){
                     da_tipo_servicio_html = `
                         <div class="da_tipo_servicio">
-                            <img class="btn_img" src="./images/envio_coche_orange.svg">
+                            <img class="btn_img" src="./images/envio_coche_white.svg">
                         </div>
                     `;
                 }

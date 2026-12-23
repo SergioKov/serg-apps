@@ -184,7 +184,7 @@ async function buildPedido(pedido_action = null){
         console.log('objCliente: ', objCliente);
 
         //cliente
-        nombre_val = escaparHTML(objPedido.nombre) || '(no asignado)';
+        nombre_val = escaparHTML(objPedido.nombre) || '';
         telefono_val = escaparHTML(objPedido.telefono) || '--';
         codigo_cliente_val = escaparHTML(objPedido.codigo_cliente) || '(no asignado)';
 
@@ -2880,7 +2880,7 @@ function pintPedidoOne(objPedidoOne, lugar_de_pintar = 'abajo'){//pintar solo un
     let da_kvadrat_attr = '';
     let da_kvadrat_html = '';
     let cl_da_has_envio = (objPedidoOne.has_envio) ? '' : 'd-none';
-    let da_has_envio_img = (objPedidoOne.has_envio) ? '<img class="btn_img" src="./images/envio_coche_orange.svg">' : '';
+    let da_has_envio_img = (objPedidoOne.has_envio) ? '<img class="btn_img_big" src="./images/envio_coche_white.svg">' : '';
     let cl_titulo = (objPedidoOne.titulo) ? '' : 'd-none';
 
     const condicion_tiene_taquilla_ocupada = (objPedidoOne.id_taquilla && objPedidoOne.estado_taquilla == 'ocupado');
@@ -2926,7 +2926,7 @@ function pintPedidoOne(objPedidoOne, lugar_de_pintar = 'abajo'){//pintar solo un
                     </div>
                 </div>
                 <div class="da_almacen">${escaparHTML(objPedidoOne.a_nombre)}</div>
-                <div class="da_nombre">${escaparHTML(objPedidoOne.nombre) || '(nombre no asignado)'} </div>
+                <div class="da_nombre">${escaparHTML(objPedidoOne.nombre) || ''} </div>
                 <div class="da_tel">${escaparHTML(objPedidoOne.telefono) || '(teléfono no asignado)'}</div>
                 <div class="da_titulo ${cl_titulo}">${escaparHTML(objPedidoOne.titulo)}</div>
             </div>
@@ -3671,7 +3671,7 @@ function pintPedidoActiveSoloDatos(){
     let cl_da_kvadrat = '';
     let da_kvadrat_html = '';
     let cl_da_has_envio = (objPedido.has_envio) ? '' : 'd-none';
-    let da_has_envio_img = (objPedido.has_envio) ? '<img class="btn_img" src="./images/envio_coche_orange.svg">' : '';
+    let da_has_envio_img = (objPedido.has_envio) ? '<img class="btn_img_big" src="./images/envio_coche_white.svg">' : '';
 
     const condicion_tiene_taquilla_ocupada = (objPedido.id_taquilla && objPedido.estado_taquilla == 'ocupado');
     const condicion_esta_entregado = (objPedido.estado_pedido == 'entregado');
@@ -3700,7 +3700,7 @@ function pintPedidoActiveSoloDatos(){
     div_da_diasem.classList.remove('d-none');//muestro tenga o no diasemana
 
     //nombre
-    div_da_nombre.textContent = objPedido.nombre || '(nombre no asignado)';
+    div_da_nombre.textContent = objPedido.nombre || '';
     div_da_nombre.classList.remove('d-none');//muestro tenga o no el nombre
 
     //telefono

@@ -967,8 +967,12 @@ p.p_aviso a {
 
 .btn_img {
     width: 24px;
-    height: 24px;
-    
+    height: 24px;    
+}
+
+.btn_img_big {
+    width: 36px;
+    height: 36px;    
 }
 
 .wr_bl_buscar {
