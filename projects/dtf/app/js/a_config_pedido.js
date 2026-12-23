@@ -17,7 +17,7 @@ const eid_contenedor_pedidos = document.getElementById('contenedor_pedidos');
 let id_pedido = null;//id actual
 let objPedido = {};//de solo un pedido
 let objDataPedidosBd = {};//objeto con datos de BD de todos los pedidos 
-let objDataPedidos = {};//objeto con datos de todos los pedidos general
+let objDataPedidos = {};//objeto con datos de los pedidos. con este objeto tranabo.
 let objDataPedidosFinded = {};//objeto con datos de todos los pedidos encontrados en 'Buscar' 
 let objDataPedidosByAlmacen = {};//objeto con datos de todos los pedidos 
 
