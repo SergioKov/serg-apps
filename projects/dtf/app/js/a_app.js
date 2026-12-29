@@ -1104,6 +1104,7 @@ function resetId(id_name, contenedor, input_id){
             id_cliente = null;//reset
             input_id.value = '';//reset
             objCliente = {};//reset
+            cliente.arr_precios_fijos = [];//reset
             pintDatosClienteFinded(contenedor, objCliente, input_id);
             const eid_contenedor_saldo_metros_cliente = document.getElementById('contenedor_saldo_metros_cliente');
             if(eid_contenedor_saldo_metros_cliente){

@@ -2027,6 +2027,11 @@ async function findWordsClienteSm(find_by = 'words', referencia_modal, input_id_
                 objCliente = await getDataClienteFromBd(id_cliente);//IMPORTANTE para cojer todos los datos necesarios
                 console.log('objCliente: ', objCliente);
 
+                if(objCliente.arr_precios_fijos){
+                    cliente.arr_precios_fijos = structuredClone(objCliente.arr_precios_fijos);//aki imprescindible structuredClone() y no [...array_new]
+                    console.log('cliente.arr_precios_fijos:', cliente.arr_precios_fijos);
+                }
+
                 const wr_saldo_cliente = document.getElementById('wr_saldo_cliente');
                 const eid_datos_cliente_finded = document.getElementById('datos_cliente_finded');
                 const eid_contenedor_saldo_metros_cliente = document.getElementById('contenedor_saldo_metros_cliente');
