@@ -70,7 +70,7 @@ function buildBono(bono_action = null){
         id_bono_val = objBono.id_bono;
         nombre_val = escaparHTML(objBono.nombre) || '';
         descripcion_val = escaparHTML(objBono.descripcion) || '';
-        id_producto_val = escaparHTML(objBono.id_producto) || '';
+        id_producto_val = objBono.id_producto || '';
         
         cantidad_val = (objBono.cantidad) ? escaparHTML(objBono.cantidad) : '';
         cantidad_text = (objBono.cantidad) ? `${cantidad_val} m` : '--';

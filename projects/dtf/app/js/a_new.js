@@ -459,7 +459,7 @@ async function buildModalPago(pedido_action, id_movimiento = null, index_item = 
 
     //relleno formulario
     contenido.innerHTML = `
-        <form class="form_pago">
+        <form class="form_pago form_modal2">
 
                 <p class="mensaje">
                     ${titulo_pago_html}
@@ -968,6 +968,84 @@ function pintSaldoMetrosEnContenedor(contenedor, id_cliente){
         const d_prim = document.createElement('div');
         d_prim.className = 'prim';
         d_prim.textContent = 'No hay saldo de metros del cliente vinculado.';
+
+        contenedor_inner.append(d_prim);
+    }
+
+}
+
+
+function pintPreciosFijosEnContenedorByIdCliente(contenedor, id_cliente){
+    console.log('=== function pintPreciosFijosEnContenedorByIdCliente() === ');
+
+    if(!contenedor){
+        const aviso_text = `<p>No has selecionado contenedor del cliente para los precios fijos.`;        
+        showToast('error', aviso_text, 50, 'center', true, 'Error');
+        return;
+    }
+
+    const contenedor_inner = contenedor.querySelector('.bl_totales_inner');
+    contenedor_inner.innerHTML = '';//reset
+
+    if(objCliente?.arr_precios_fijos?.length > 0){
+
+        // Ordeno según el id: primero los antiguos
+        objCliente.arr_precios_fijos.sort((a, b) =>
+            b.id_producto - a.id_producto
+        );
+
+        objCliente.arr_precios_fijos.forEach((obj,i) => {
+
+            console.log('obj: ', obj);
+    
+            const div_pf = document.createElement('div');
+            div_pf.className = 'div_pf row_tot';
+            div_pf.dataset.index_item = i;
+            div_pf.dataset.id_producto = obj.id_producto;
+            div_pf.dataset.nombre = obj.nombre;
+            div_pf.dataset.precio = obj.precio;
+            div_pf.innerHTML = `
+                <span>${obj.id_producto}:</span> 
+                <span>${obj.nombre}:</span> 
+                <span class="sp_precio">${formatoImporte(obj.precio)} €</span>
+            `;
+    
+            div_pf.onclick = async (e) => {
+                console.log('div_pf.onclick');
+    
+                const pf_clicked = e.currentTarget;
+                console.log('pf_clicked: ',pf_clicked);
+    
+                const aviso_html = `
+                    <p>Cálculo de metros de producto disponibles por bono adquirido:</p>
+                    <p>Producto: <b>${obj.nombre}</b></p>
+                    <div class="d_frase">
+                        <p>
+                            <span>Metros bono adquiridos:</span>
+                            <span>${formatoMetros(obj.total_metros_bono)} m</span>
+                        </p>
+                        <p>
+                            <span>Metros producto gastados:</span>
+                            <span>${formatoMetros(obj.total_metros_producto)} m</span>
+                        </p>
+                        <p>
+                            <span>Metros disponibles:</span>
+                            <span>${formatoMetros(obj.precios_fijos)} m</span>
+                        </p>
+                    </div>
+                `;
+                //showToast('warn', aviso_html, 50, 'center', true, 'Información');
+            }
+            
+            //añado al DOM
+            contenedor_inner.append(div_pf);
+        });
+
+    }else{
+        
+        const d_prim = document.createElement('div');
+        d_prim.className = 'prim';
+        d_prim.textContent = 'No hay precios fijos del cliente vinculado.';
 
         contenedor_inner.append(d_prim);
     }

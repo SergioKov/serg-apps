@@ -29,8 +29,6 @@ let objClienteDef = {
     comentario: "es un cliente fiable!...",
     taquilla: "5",
     descuento: "20%",
-    precio_fijo_dtf: "",
-    precio_fijo_uv: "",
     saldo: "100",
     created_at: "2026/09/29 16:20:05",
     updated_at: "2026/09/29 16:20:05",

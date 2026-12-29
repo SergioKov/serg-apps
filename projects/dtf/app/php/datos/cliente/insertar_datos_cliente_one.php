@@ -110,8 +110,8 @@ try {
     $comentario = $datos['comentario'];
     $taquilla = ($datos['taquilla'] === '') ? null : $datos['taquilla'];//si viene vacio => null
     $descuento = ($datos['descuento'] === '') ? null : $datos['descuento'];//si viene vacio => null
-    $precio_fijo_dtf = ($datos['precio_fijo_dtf'] === '') ? null : $datos['precio_fijo_dtf'];//si viene vacio => null
-    $precio_fijo_uv = ($datos['precio_fijo_uv'] === '') ? null : $datos['precio_fijo_uv'];//si viene vacio => null
+
+    $arr_precios_fijos = $datos['arr_precios_fijos'] ?? [];//si no existe -> asigno array vacío
     
     //variables de busqueda
     $cliente_search = normalizeSearchText($nombre ?? '');
@@ -409,10 +409,7 @@ try {
                         comentario,
                         taquilla,
                         descuento,
-                    
-                        precio_fijo_dtf,
-                        precio_fijo_uv,
-                    
+                                        
                         created_at
                     )        
                     VALUES
@@ -424,8 +421,6 @@ try {
                         ?, ?, ?,
                     
                         ?, ?, ?, ?,
-
-                        ?, ?,
                     
                         NOW()
                     )
@@ -443,10 +438,7 @@ try {
                         comentario = VALUES(comentario),
                         taquilla = VALUES(taquilla),
                         descuento = VALUES(descuento),
-                    
-                        precio_fijo_dtf = VALUES(precio_fijo_dtf),
-                        precio_fijo_uv = VALUES(precio_fijo_uv),
-                    
+                                        
                         updated_at = NOW()
     ";
     //mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);//para ver el error exacto
@@ -457,7 +449,7 @@ try {
         );
     }
     $stmt->bind_param(
-        "issssssssidd",
+        "issssssssi",
     
         $id_cliente_upsert,
     
@@ -471,10 +463,7 @@ try {
         $direccion,
         $comentario,
         $taquilla,
-        $descuento,
-    
-        $precio_fijo_dtf,
-        $precio_fijo_uv
+        $descuento
     );
     if (!$stmt->execute()) {
         throw new Exception(
@@ -483,11 +472,198 @@ try {
     }
 
     // Guardar ID generado antes de ejecutar otras consultas
-    $id_cliente_insertado = $conn->insert_id;//importante! si se inserta tendrá id de insert, lo guardo en esta variable ya que con otras consultas (si hay) $conn->insert_id se modifica y no es el valor correcto para mi!!!
+    $id_cliente_insertado = (int) $conn->insert_id;//importante! si se inserta tendrá id de insert, lo guardo en esta variable ya que con otras consultas (si hay) $conn->insert_id se modifica y no es el valor correcto para mi!!!
     $stmt->close();
     //===============================================================//
     // end - UPSERT
     //===============================================================//
+
+
+    // Obtener el ID definitivo del cliente
+    $id_cliente_val = $hay_id_cliente_en_tabla
+        ? $stored_id_cliente
+        : $id_cliente_insertado;
+
+
+    //===============================================================//
+    // START - INSERTAR PRECIOS FIJOS DEL CLIENTE EN PRECIOS_FIJOS
+    //===============================================================//
+    //SIEMPRE EJECUTAR ESTE BLOQUE! incluso cuando arr_precios_fijos viene vacio!
+    //Si $arr_precios_fijos está vacío:
+    // - No se ejecutará ningún UPDATE.
+    // - No se ejecutará ningún INSERT.
+    // - Se eliminarán todos los precios_fijos anteriores del cliente.
+    if(TRUE){
+        // 1. Obtener los IDs de los precios_fijos existentes del cliente
+        $sql_existentes = "SELECT id_precio_fijo
+                            FROM precios_fijos
+                            WHERE id_cliente = ?
+        ";
+        $stmt_existentes = $conn->prepare($sql_existentes);
+        if (!$stmt_existentes) {
+            throw new Exception(
+                'Error al preparar la consulta de precios_fijos existentes del cliente: ' . $conn->error
+            );
+        }
+        $stmt_existentes->bind_param("i", $id_cliente_val);
+        if (!$stmt_existentes->execute()) {
+            throw new Exception(
+                'Error al ejecutar la consulta de precios_fijos existentes del cliente: ' . $stmt_existentes->error
+            );
+        }
+        $result_existentes = $stmt_existentes->get_result();
+
+        $arr_precios_fijos_existentes = [];
+
+        while ($row = $result_existentes->fetch_assoc()) {
+            $arr_precios_fijos_existentes[(int)$row['id_precio_fijo']] = true;
+        }
+        $stmt_existentes->close();
+
+
+
+
+        // 2. Preparar consulta UPDATE
+        $sql_update = "UPDATE precios_fijos 
+                        SET
+                            id_cliente = ?,
+                            id_producto = ?,
+                            precio_fijo = ?,
+                            comentario = ?,
+                            updated_at = NOW()
+                        WHERE id_precio_fijo = ?
+                            AND id_cliente = ?
+        ";
+        $stmt_update = $conn->prepare($sql_update);
+        if (!$stmt_update) {
+            throw new Exception(
+                'Error al preparar la consulta de actualizar precios_fijos del cliente: ' . $conn->error
+            );
+        }
+
+        // 3. Preparar consulta INSERT
+        $sql_insert = "INSERT INTO precios_fijos
+                        (
+                            id_cliente,
+                            id_producto,
+                            precio_fijo,
+                            comentario,
+                            created_at
+                        )
+                        VALUES (?, ?, ?, ?, NOW())
+        ";
+        $stmt_insert = $conn->prepare($sql_insert);
+        if (!$stmt_insert) {
+            throw new Exception(
+                'Error al preparar la consulta de insertar precios_fijos del cliente: ' . $conn->error
+            );
+        }
+
+        $arr_ids_precios_fijos_recibidos = [];
+
+        foreach ($arr_precios_fijos as $item) {
+
+            $id_precio_fijo = (int)($item['id_precio_fijo'] ?? 0);
+
+            $id_producto = (int)($item['id_producto'] ?? 0);
+            $precio_fijo = (float)($item['precio_fijo'] ?? 0);
+            $comentario = $item['comentario'] ?? '';
+
+            // Normalizar saltos de línea
+            $comentario = str_replace(["\r\n", "\r"], "\n", $comentario);
+
+            // 5. Si tiene ID, actualizar el precio_fijo
+            if ($id_precio_fijo > 0) {
+
+                // Si no pertenece al cliente, ignorar este elemento y no lanzar exepción ya que rompería la ejecusión de consulta
+                if (!isset($arr_precios_fijos_existentes[$id_precio_fijo])) {
+                    continue;
+                }
+
+                // Evitar IDs duplicados en el array recibido
+                if (isset($arr_ids_precios_fijos_recibidos[$id_precio_fijo])) {
+                    continue;
+                }
+
+                $stmt_update->bind_param(
+                    "iidsii",
+                    $id_cliente_val,
+                    $id_producto,
+                    $precio_fijo,
+                    $comentario,
+                    $id_precio_fijo,
+                    $id_cliente_val
+                );
+
+                if (!$stmt_update->execute()) {
+                    throw new Exception(
+                        'Error al ejecutar la actualización de precios_fijos del cliente: ' . $stmt_update->error
+                    );
+                }
+
+                $arr_ids_precios_fijos_recibidos[$id_precio_fijo] = true;
+
+            } else {
+
+                // 6. Si no tiene ID, insertar un nuevo movimiento
+                $stmt_insert->bind_param(
+                    "iids",
+                    $id_cliente_val,
+                    $id_producto,
+                    $precio_fijo,
+                    $comentario
+                );
+
+                if (!$stmt_insert->execute()) {
+                    throw new Exception(
+                        'Error al ejecutar la insersión de precios_fijos del cliente: ' . $stmt_insert->error
+                    );
+
+                }
+
+                // MySQL genera automáticamente el nuevo ID
+            }
+        }
+
+        $stmt_update->close();
+        $stmt_insert->close();
+
+        // 7. Eliminar los precios_fijos que ya no vienen en el array
+        $sql_delete = "DELETE FROM precios_fijos
+                        WHERE id_precio_fijo = ?
+                        AND id_cliente = ?
+        ";
+        $stmt_delete = $conn->prepare($sql_delete);
+
+        if (!$stmt_delete) {
+            throw new Exception(
+                'Error al preparar la consulta de eliminar el registro de precios_fijos del cliente: ' . $conn->error
+            );
+        }
+
+        foreach ($arr_precios_fijos_existentes as $id_precio_fijo => $valor) {
+
+            if (!isset($arr_ids_precios_fijos_recibidos[$id_precio_fijo])) {
+
+                $stmt_delete->bind_param(
+                    "ii",
+                    $id_precio_fijo,
+                    $id_cliente_val
+                );
+
+                if (!$stmt_delete->execute()) {
+                    throw new Exception(
+                        'Error al ejecutar la eliminación del registro de precios_fijos del cliente: ' . $stmt_delete->error
+                    );
+                }
+            }
+        }
+        $stmt_delete->close();
+    }
+    //===============================================================//
+    // END - INSERTAR precios_fijos DEL CLIENTE EN precios_fijos
+    //===============================================================//
+
 
 
     // ===========================================================
@@ -495,11 +671,9 @@ try {
     // ===========================================================
     if($hay_id_cliente_en_tabla){//si es update, id_cliente ya lo tengo
         $action_val = 'is_update';
-        $id_cliente_val = (int) $stored_id_cliente;
         $mensaje_val = 'Datos actualizados correctamente.';
     }else{//es insert
         $action_val = 'is_insert';
-        $id_cliente_val = (int) $id_cliente_insertado;//es id insertado del cliente nuevo de esta $conn
         $mensaje_val = 'Datos insertados correctamente.';
     }
     // ===========================================================

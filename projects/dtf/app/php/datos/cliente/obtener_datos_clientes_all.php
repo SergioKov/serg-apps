@@ -41,8 +41,6 @@ try {
 
                 c.taquilla,
                 c.descuento,
-                c.precio_fijo_dtf,
-                c.precio_fijo_uv,
 
                 (
                     SELECT COALESCE(SUM(m.importe), 0)
@@ -253,6 +251,63 @@ try {
         // end - Calcular saldos de metros de todos los clientes
         // ===============================================================
 
+
+
+        //================================================================================//
+        // start - Consultar todas las líneas de movimientos de los pedidos no eliminados
+        //================================================================================//
+        if(TRUE){//hago este bloque. lo pongo asi para poder minimizar
+            $sql_pf = "SELECT
+                            pf.id_precio_fijo,
+                            pf.id_cliente,
+                            pf.id_producto,
+                            p.nombre AS producto_nombre,
+                            pf.precio_fijo,
+                            pf.comentario
+                        FROM precios_fijos pf
+                        INNER JOIN clientes c ON c.id_cliente = pf.id_cliente
+                        INNER JOIN productos p ON p.id_producto = pf.id_producto
+                        WHERE c.is_deleted = 0
+                        ORDER BY pf.id_cliente, pf.id_precio_fijo
+            ";
+            $stmt_pf = $conn->prepare($sql_pf);
+            if (!$stmt_pf) {
+                writeLog('Error al preparar la consulta de precios_fijos en clientes: ' . $conn->error, 'ERROR');
+                http_response_code(500);
+                echo json_encode([
+                    'success' => false,
+                    'error' => 'No se pudieron consultar las líneas de los precios fijos.'
+                ], JSON_UNESCAPED_UNICODE);
+                $conn->close();
+                exit;
+            }
+            $stmt_pf->execute();
+            $result_pf = $stmt_pf->get_result();
+
+            // Agrupar las líneas por pedido
+            $arr_precios_fijos_por_cliente = [];
+
+            while ($item = $result_pf->fetch_assoc()) {
+
+                $id_cliente_pf = $item['id_cliente'];
+
+                // Añadir la línea al array único del pedido
+                $arr_precios_fijos_por_cliente[$id_cliente_pf][] = [
+                    'id_precio_fijo'       => $item['id_precio_fijo'],
+                    'id_cliente'           => $item['id_cliente'],
+                    'id_producto'          => $item['id_producto'],
+                    'producto_nombre'      => $item['producto_nombre'],
+                    'precio_fijo'          => (float) $item['precio_fijo'],
+                    'comentario'           => $item['comentario'],
+                ];
+            }
+            $stmt_pf->close();
+        }
+        //================================================================================//
+        // end - Consultar todas las líneas de movimientos de los pedidos no eliminados
+        //================================================================================//        
+
+
     
         //recorrer los registros de clientes encontrados
         while ($row = $result->fetch_assoc()) {
@@ -272,15 +327,14 @@ try {
     
                 'taquilla' => $row['taquilla'],
                 'descuento' => $row['descuento'],
-                'precio_fijo_dtf' => $row['precio_fijo_dtf'],
-                'precio_fijo_uv' => $row['precio_fijo_uv'],
                 'saldo' => $row['saldo'],    
         
                 'created_at' => $row['created_at'],
                 'updated_at' => $row['updated_at'],
                 
-                // Array de saldos de metros del cliente
+                // arrays
                 'arr_saldo_metros' => $arr_saldo_metros_por_cliente[$id_cliente_row] ?? [],
+                'arr_precios_fijos' => $arr_precios_fijos_por_cliente[$id_cliente_row] ?? [],
     
                 'valorData' => 'hay_datos'
             ];

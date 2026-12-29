@@ -251,7 +251,7 @@ try {
             ";
             $stmt_mov = $conn->prepare($sql_mov);
             if (!$stmt_mov) {
-                error_log('Error al preparar la consulta de movimientos en pedidos: ' . $conn->error);
+                writeLog('Error al preparar la consulta de movimientos en pedidos: ' . $conn->error, 'ERROR');
                 http_response_code(500);
                 echo json_encode([
                     'success' => false,

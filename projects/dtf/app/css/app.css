@@ -2067,12 +2067,15 @@ p.prim .btn.tres_puntos .btn_img {
 }
 
 .div_item .wr_cantidad_item:not(.solo_ver .div_item .wr_cantidad_item),
-.div_pago:not(.solo_ver .div_pago) 
+.div_pago:not(.solo_ver .div_pago),
+.div_precio_fijo:not(.solo_ver .div_precio_fijo) 
 {
     cursor: pointer;
 }
 
-
+.div_precio_fijo .wr_parte_flex {
+    align-items: center;
+}
 
 
 
@@ -2254,7 +2257,9 @@ p.prim .btn.tres_puntos .btn_img {
     #outer_asignar_taquilla,
     .div_item .wr_close_item,
     .div_pago .wr_close_item,
+    .div_precio_fijo .wr_close_item,
     #wr_tipo_items,
+    #wr_precio_plus,
     .wr_pago_plus
     {
         display: none;
@@ -2286,7 +2291,7 @@ p.prim .btn.tres_puntos .btn_img {
     display: inline-block;
 }
 
-.form_pago {
+.form_modal2 {
     padding: 15px !important;
     margin-top: 0 !important;
 }
@@ -2348,7 +2353,7 @@ p.prim .btn.tres_puntos .btn_img {
     /* top: -2px; */
 }
 
-#btn_pago_plus {
+.btn_plus {
     font-size: 170%;
 }
 

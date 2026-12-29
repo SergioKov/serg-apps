@@ -68,8 +68,6 @@ try {
 
                 c.taquilla,
                 c.descuento,
-                c.precio_fijo_dtf,
-                c.precio_fijo_uv,
 
                 (
                     SELECT COALESCE(SUM(m.importe), 0)
@@ -247,6 +245,54 @@ try {
         // end - Calcular saldos de metros
         //=======================================================================
 
+
+
+        //====================================================================//
+        // start - Consultar las líneas precios_fijos del cliente
+        //====================================================================//
+        if(TRUE){//hago este bloque. lo pongo asi para poder minimizar
+            $sql_pf = "SELECT
+                            pf.id_precio_fijo,
+                            pf.id_cliente,
+                            pf.id_producto,
+                            p.nombre AS producto_nombre,
+                            pf.precio_fijo,
+                            pf.comentario
+                        FROM precios_fijos pf
+                        LEFT JOIN productos p ON p.id_producto = pf.id_producto
+                        WHERE id_cliente = ?
+                        ORDER BY id_producto DESC
+            ";
+            $stmt_pf = $conn->prepare($sql_pf);
+            if (!$stmt_pf) {
+                throw new Exception(
+                    'Error al preparar la consulta de precios en precios_fijos: ' . $conn->error
+                );
+            }
+            $stmt_pf->bind_param("i", $id_cliente);
+            $stmt_pf->execute();
+            $result_pf = $stmt_pf->get_result();
+
+            // Preparar el array único de líneas de precios_fijos de cliente
+            $arr_precios_fijos = [];
+
+            while ($item = $result_pf->fetch_assoc()) {
+
+                $arr_precios_fijos[] = [
+                    'id_precio_fijo'     => $item['id_precio_fijo'],
+                    'id_cliente'         => $item['id_cliente'],
+                    'id_producto'        => $item['id_producto'],
+                    'producto_nombre'    => $item['producto_nombre'],
+                    'precio_fijo'        => (float) $item['precio_fijo'],
+                    'comentario'         => $item['comentario'],
+                ];
+            }
+            $stmt_pf->close();
+        }
+        //====================================================================//
+        // end - Consultar las líneas precios_fijos del cliente
+        //====================================================================//
+
     
         $respuesta  = [
             'success' => true,
@@ -261,8 +307,6 @@ try {
     
             'taquilla' => $row['taquilla'],
             'descuento' => $row['descuento'],
-            'precio_fijo_dtf' => $row['precio_fijo_dtf'],
-            'precio_fijo_uv' => $row['precio_fijo_uv'],
             'saldo' => $row['saldo'],
 
             //array de saldos de metros
@@ -270,6 +314,9 @@ try {
     
             'created_at' => $row['created_at'],
             'updated_at' => $row['updated_at'],
+
+            // Líneas de precios_fijos del cliente
+            'arr_precios_fijos' => $arr_precios_fijos,
         
             'valorData' => 'hay_datos'
         ];

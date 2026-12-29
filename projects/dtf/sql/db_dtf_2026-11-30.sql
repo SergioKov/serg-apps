@@ -120,8 +120,6 @@ CREATE TABLE `clientes` (
   `comentario` text COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `taquilla` int(2) DEFAULT NULL,
   `descuento` int(3) DEFAULT NULL,
-  `precio_fijo_dtf` float DEFAULT NULL,
-  `precio_fijo_uv` float DEFAULT NULL,
   `cliente_search` text COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
   `created_at` datetime DEFAULT NULL,

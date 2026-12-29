@@ -710,7 +710,7 @@ async function buildPedido(pedido_action = null){
                     </div>
                     
                     <div class="wr_pago_plus">
-                        <div id="btn_pago_plus" class="btn">+</div>
+                        <div id="btn_pago_plus" class="btn btn_plus">+</div>
                     </div>
                 </div>
                 <!-- wr_pagos -->
@@ -821,6 +821,10 @@ async function buildPedido(pedido_action = null){
         </div>     
     `;
     
+    //=============================================================================//
+    //start - definiciones 
+    //=============================================================================//
+
     
     //tipo_item // no se guarda en bd. solo para seleccionar concepto_venta para items_pedido
     const eid_d_tipo_item = form_pedido.querySelector('#d_tipo_item');
@@ -1669,8 +1673,10 @@ function cambiarValor(contenedor, incremento) {
     item.calc_cantidad_metros = calc_cantidad_metros_item;
     item.calc_cantidad_metros_bonificada = calc_cantidad_metros_bonificada_item;
 
+    const hay_precios_fijos = (objCliente?.arr_precios_fijos?.length) ? true : false ;
+
     //si es producto, saco su precio de tarifas según cantidad de metros                    
-    if(item.tipo_item === 'producto'){
+    if(item.tipo_item === 'producto' && !hay_precios_fijos){
         // Actualizar precio según la tarifa de los metros actuales
         actualizarPrecioProductoSegunTarifa(item, contenedor);
     }

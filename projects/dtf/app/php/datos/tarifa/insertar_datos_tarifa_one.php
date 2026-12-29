@@ -259,7 +259,7 @@ try {
     }
 
     // Guardar ID generado antes de ejecutar otras consultas
-    $id_tarifa_insertado = $conn->insert_id;//importante! si se inserta tendrá id de insert, lo guardo en esta variable ya que con otras consultas (si hay) $conn->insert_id se modifica y no es el valor correcto para mi!!!
+    $id_tarifa_insertado = (int) $conn->insert_id;//importante! si se inserta tendrá id de insert, lo guardo en esta variable ya que con otras consultas (si hay) $conn->insert_id se modifica y no es el valor correcto para mi!!!
     $stmt->close();
     //===============================================================//
     // end - UPSERT

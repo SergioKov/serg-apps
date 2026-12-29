@@ -480,7 +480,7 @@ try {
     }
     
     // Guardar ID generado antes de ejecutar otras consultas
-    $id_pedido_insertado = $conn->insert_id;//importante! si se inserta tendrá id de insert, lo guardo en esta variable ya que con otras consultas (si hay) $conn->insert_id se modifica y no es el valor correcto para mi!!!
+    $id_pedido_insertado = (int) $conn->insert_id;//importante! si se inserta tendrá id de insert, lo guardo en esta variable ya que con otras consultas (si hay) $conn->insert_id se modifica y no es el valor correcto para mi!!!
     $stmt->close();
     //===============================================================//
     // end - UPSERT
@@ -628,91 +628,97 @@ try {
     if(TRUE){
 
         // 1. Obtener los IDs de los items que ya existen en BD
-        $sql_existentes = "
-            SELECT id_pedido_item
-            FROM pedido_items
-            WHERE id_pedido = ?
+        $sql_existentes = "SELECT id_pedido_item
+                            FROM pedido_items
+                            WHERE id_pedido = ?
         ";
         $stmt_existentes = $conn->prepare($sql_existentes);
         if (!$stmt_existentes) {
-            throw new Exception($conn->error);
+            throw new Exception(
+                'Error al preparar la consulta de pedido_items existentes del pedido: ' . $conn->error
+            );
         }
         $stmt_existentes->bind_param("i", $id_pedido_val);
         if (!$stmt_existentes->execute()) {
-            throw new Exception($stmt_existentes->error);
+            throw new Exception(
+                'Error al ejecutar la consulta de pedido_items existentes del pedido: ' . $stmt_existentes->error
+            );
         }
         $result_existentes = $stmt_existentes->get_result();
 
         $arr_items_existentes = [];
+
         while ($row = $result_existentes->fetch_assoc()) {
             $arr_items_existentes[(int)$row['id_pedido_item']] = true;//asi formo array: [15 => true,16 => true,18 => true] para comprobar luego la existencia de id 
         }
         $stmt_existentes->close();
 
         // 2. Preparar consulta UPDATE
-        $sql_update = "
-            UPDATE pedido_items 
-            SET
-                tipo_item = ?,
-                id_producto = ?,
-                id_bono = ?,
-                id_servicio = ?,
-                nombre = ?,
+        $sql_update = "UPDATE pedido_items 
+                        SET
+                            tipo_item = ?,
+                            id_producto = ?,
+                            id_bono = ?,
+                            id_servicio = ?,
+                            nombre = ?,
 
-                tipo_servicio = ?,
-                
-                cantidad_metros = ?,
-                cantidad_metros_bonificada = ?,
-                calc_cantidad_metros = ?,
-                calc_cantidad_metros_bonificada = ?,
+                            tipo_servicio = ?,
+                            
+                            cantidad_metros = ?,
+                            cantidad_metros_bonificada = ?,
+                            calc_cantidad_metros = ?,
+                            calc_cantidad_metros_bonificada = ?,
 
-                cantidad = ?,
-                precio = ?,
-                importe = ?
-            WHERE id_pedido_item = ?
-                AND id_pedido = ?
+                            cantidad = ?,
+                            precio = ?,
+                            importe = ?
+                        WHERE id_pedido_item = ?
+                            AND id_pedido = ?
         ";
         $stmt_update = $conn->prepare($sql_update);
         if (!$stmt_update) {
-            throw new Exception($conn->error);
+            throw new Exception(
+                'Error al preparar la consulta de actualizar pedido_items del pedido: ' . $conn->error
+            );
         }
 
 
         // 3. Preparar consulta INSERT
-        $sql_insert = "
-            INSERT INTO pedido_items
-            (
-                id_pedido,
-                tipo_item,
-                id_producto,
-                id_bono,
-                id_servicio,
-                nombre,
+        $sql_insert = "INSERT INTO pedido_items
+                        (
+                            id_pedido,
+                            tipo_item,
+                            id_producto,
+                            id_bono,
+                            id_servicio,
+                            nombre,
 
-                tipo_servicio,
+                            tipo_servicio,
 
-                cantidad_metros,
-                cantidad_metros_bonificada,
-                calc_cantidad_metros,
-                calc_cantidad_metros_bonificada,
+                            cantidad_metros,
+                            cantidad_metros_bonificada,
+                            calc_cantidad_metros,
+                            calc_cantidad_metros_bonificada,
 
-                cantidad,
-                precio,
-                importe,
+                            cantidad,
+                            precio,
+                            importe,
 
-                created_at
-            )
-            VALUES (
-                ?, ?, ?, ?, ?, ?,
-                ?, 
-                ?, ?, ?, ?,  
-                ?, ?, ?, 
-                NOW()
-            )
+                            created_at
+                        )
+                        VALUES (
+                            ?, ?, ?, ?, ?, ?,
+                            ?, 
+                            ?, ?, ?, ?,  
+                            ?, ?, ?, 
+                            NOW()
+                        )
         ";
         $stmt_insert = $conn->prepare($sql_insert);
         if (!$stmt_insert) {
-            throw new Exception($conn->error);
+            throw new Exception(
+                'Error al preparar la consulta de insertar pedido_items del pedido: ' . $conn->error
+            );
         }
 
         // 4. Recorrer los items recibidos
@@ -799,7 +805,9 @@ try {
                 );
 
                 if (!$stmt_update->execute()) {
-                    throw new Exception($stmt_update->error);
+                    throw new Exception(
+                        'Error al ejecutar la actualización de pedido_items del pedido: ' . $stmt_update->error
+                    );
                 }
 
                 $arr_ids_items_recibidos[$id_pedido_item] = true;
@@ -829,7 +837,9 @@ try {
                 );
 
                 if (!$stmt_insert->execute()) {
-                    throw new Exception($stmt_insert->error);
+                    throw new Exception(
+                        'Error al ejecutar la insersión de pedido_items del pedido: ' . $stmt_insert->error
+                    );
                 }
             }
 
@@ -839,15 +849,16 @@ try {
         $stmt_insert->close();
 
         // 7. Eliminar los items que ya no vienen en el array
-        $sql_delete = "
-            DELETE FROM pedido_items
-            WHERE id_pedido_item = ?
-            AND id_pedido = ?
+        $sql_delete = "DELETE FROM pedido_items
+                        WHERE id_pedido_item = ?
+                        AND id_pedido = ?
         ";
         $stmt_delete = $conn->prepare($sql_delete);
 
         if (!$stmt_delete) {
-            throw new Exception($conn->error);
+            throw new Exception(
+                'Error al preparar la consulta de eliminar el registro de pedido_items del pedido: ' . $conn->error
+            );
         }
 
         foreach ($arr_items_existentes as $id_pedido_item => $valor) {
@@ -861,7 +872,9 @@ try {
                 );
 
                 if (!$stmt_delete->execute()) {
-                    throw new Exception($stmt_delete->error);
+                    throw new Exception(
+                        'Error al ejecutar la eliminación del registro de pedido_items del pedido: ' . $stmt_delete->error
+                    );
                 }
             }
         }
@@ -1016,10 +1029,9 @@ try {
     // - Se eliminarán todos los pagos anteriores del pedido.
     if(TRUE){
         // 1. Obtener los IDs de los movimientos existentes del pedido
-        $sql_existentes = "
-            SELECT id_movimiento
-            FROM movimientos
-            WHERE id_pedido = ?
+        $sql_existentes = "SELECT id_movimiento
+                            FROM movimientos
+                            WHERE id_pedido = ?
         ";
         $stmt_existentes = $conn->prepare($sql_existentes);
         if (!$stmt_existentes) {
@@ -1046,8 +1058,8 @@ try {
         //busco concepto con pago_pedido
         //busco si hay registro en la tabla a donde insertar array
         $sql_prep_con = "SELECT id_concepto 
-            FROM conceptos 
-            WHERE tipo_uso = 'pago_pedido' 
+                        FROM conceptos 
+                        WHERE tipo_uso = 'pago_pedido' 
         ";
         $stmt_con = $conn->prepare($sql_prep_con);
         if (!$stmt_con) {
@@ -1061,19 +1073,18 @@ try {
 
 
         // 2. Preparar consulta UPDATE
-        $sql_update = "
-            UPDATE movimientos SET
-                id_concepto = ?,
-                id_cliente = ?,
-                tipo_movimiento = ?,
-                fecha_movimiento = ?,
-                importe = ?,
-                metodo_pago = ?,
-                titulo = ?,
-                comentario = ?,
-                confirmado = ?
-            WHERE id_movimiento = ?
-                AND id_pedido = ?
+        $sql_update = "UPDATE movimientos SET
+                            id_concepto = ?,
+                            id_cliente = ?,
+                            tipo_movimiento = ?,
+                            fecha_movimiento = ?,
+                            importe = ?,
+                            metodo_pago = ?,
+                            titulo = ?,
+                            comentario = ?,
+                            confirmado = ?
+                        WHERE id_movimiento = ?
+                            AND id_pedido = ?
         ";
         $stmt_update = $conn->prepare($sql_update);
         if (!$stmt_update) {
@@ -1083,22 +1094,21 @@ try {
         }
 
         // 3. Preparar consulta INSERT
-        $sql_insert = "
-            INSERT INTO movimientos
-            (
-                id_concepto,
-                id_cliente,
-                id_pedido,
-                tipo_movimiento,
-                fecha_movimiento,
-                importe,
-                metodo_pago,
-                titulo,
-                comentario,
-                confirmado,
-                created_at
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
+        $sql_insert = "INSERT INTO movimientos
+                        (
+                            id_concepto,
+                            id_cliente,
+                            id_pedido,
+                            tipo_movimiento,
+                            fecha_movimiento,
+                            importe,
+                            metodo_pago,
+                            titulo,
+                            comentario,
+                            confirmado,
+                            created_at
+                        )
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
         ";
         $stmt_insert = $conn->prepare($sql_insert);
         if (!$stmt_insert) {
@@ -1106,9 +1116,6 @@ try {
                 'Error al preparar la consulta de insertar movimientos del pedido: ' . $conn->error
             );
         }
-
-        // 4. Obtener pagos recibidos
-        //$arr_pagos = $datos['arr_pagos'] ?? [];//aki no hace falta esta linea ya que lo tengo de arriba (linea 142)
 
         $arr_ids_movimientos_recibidos = [];
 
@@ -1163,7 +1170,9 @@ try {
                 );
 
                 if (!$stmt_update->execute()) {
-                    throw new Exception($stmt_update->error);
+                    throw new Exception(
+                        'Error al ejecutar la actualización de movimientos del pedido: ' . $stmt_update->error
+                    );
                 }
 
                 $arr_ids_movimientos_recibidos[$id_movimiento] = true;
@@ -1186,7 +1195,9 @@ try {
                 );
 
                 if (!$stmt_insert->execute()) {
-                    throw new Exception($stmt_insert->error);
+                    throw new Exception(
+                        'Error al ejecutar la insersión de movimientos del pedido: ' . $stmt_insert->error
+                    );
                 }
 
                 // MySQL genera automáticamente el nuevo ID
@@ -1197,15 +1208,16 @@ try {
         $stmt_insert->close();
 
         // 7. Eliminar los movimientos que ya no vienen en el array
-        $sql_delete = "
-            DELETE FROM movimientos
-            WHERE id_movimiento = ?
-            AND id_pedido = ?
+        $sql_delete = "DELETE FROM movimientos
+                        WHERE id_movimiento = ?
+                        AND id_pedido = ?
         ";
         $stmt_delete = $conn->prepare($sql_delete);
 
         if (!$stmt_delete) {
-            throw new Exception($conn->error);
+            throw new Exception(
+                'Error al preparar la consulta de eliminar el registro de movimientos del pedido: ' . $conn->error
+            );
         }
 
         foreach ($arr_movimientos_existentes as $id_movimiento => $valor) {
@@ -1219,7 +1231,9 @@ try {
                 );
 
                 if (!$stmt_delete->execute()) {
-                    throw new Exception($stmt_delete->error);
+                    throw new Exception(
+                        'Error al ejecutar la eliminación del registro de movimientos del pedido: ' . $stmt_delete->error
+                    );
                 }
             }
         }
@@ -1302,11 +1316,9 @@ try {
     // ===========================================================
     if($hay_id_pedido_en_tabla){//si es update, id_pedido ya lo tengo
         $action_val = 'is_update';
-        $id_pedido_val = (int) $stored_id_pedido;
         $mensaje_val = 'Datos actualizados correctamente.';
     }else{//es insert
         $action_val = 'is_insert';
-        $id_pedido_val = (int) $id_pedido_insertado;//es id insertado del pedido nuevo de esta $conn
         $mensaje_val = 'Datos insertados correctamente.';
     }
     // ===========================================================

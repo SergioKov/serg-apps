@@ -848,6 +848,8 @@ function crearItemsSelector({
             const element = e.currentTarget;
             console.log('element:', element );
 
+            const hay_precios_fijos = (objCliente.arr_precios_fijos.length) ? true : false ;
+
             const id_item = element.dataset.id_item;
             const nombre_item = element.dataset.nombre;
             const tipo_servicio_item = element.dataset.tipo_servicio;//solo si es servicio
@@ -855,21 +857,6 @@ function crearItemsSelector({
             const cantidad_min_item = Number(element.dataset.cantidad_min);
             const cantidad_metros_item = Number(element.dataset.cantidad_metros);
             const cantidad_metros_bonificada_item = Number(element.dataset.cantidad_metros_bonificada);
-
-            if(tipo_item == 'producto' && objCliente.precio_fijo_dtf){
-
-                //DTF Textil
-                if(nombre_item.toUpperCase().includes('DTF TEXTIL') && objCliente.precio_fijo_dtf){
-                    precio_item = Number(objCliente.precio_fijo_dtf);
-                    console.log('new precio_item:', precio_item );
-                }
-                
-                //DTF UV
-                if(nombre_item.toUpperCase().includes('DTF UV') && objCliente.precio_fijo_uv){
-                    precio_item = Number(objCliente.precio_fijo_uv);
-                    console.log('new precio_item:', precio_item );
-                }
-            }
 
             if (!id_item) return;
 
@@ -933,6 +920,16 @@ function crearItemsSelector({
                 }               
             }
 
+            //comprobar si cliente tiene precios_fijos
+            if(tipo_item == 'producto' && hay_precios_fijos){
+
+                const item_pf = objCliente.arr_precios_fijos.find(item => item.id_producto == id_item);
+
+                if(item_pf){
+                    precio_item = Number(item_pf.precio_fijo);
+                    console.log('new precio_item:', precio_item );
+                }
+            }            
 
             // Buscar el artículo existente por tipo_item e ID
             const item_existente = pedido.arr_items.find(
@@ -957,7 +954,7 @@ function crearItemsSelector({
                 if (div_item_existente) {
                     
                     //si es producto, saco su precio de tarifas según cantidad de metros                    
-                    if(item_existente.tipo_item === 'producto'){
+                    if(item_existente.tipo_item === 'producto' && !hay_precios_fijos){
                         actualizarPrecioProductoSegunTarifa(item_existente, div_item_existente);
                     }                    
                     
@@ -1360,6 +1357,12 @@ function showInfo(tipo_info){
         case 'tarifa_cantidad':
             info_text = `
                 <p>Introducir cantidad en metros.</p>
+            `;
+            break;
+
+        case 'cliente_precios_fijos':
+            info_text = `
+                <p>Puedes crear o modificar precios fijos para cada producto existente.</p>
             `;
             break;
     

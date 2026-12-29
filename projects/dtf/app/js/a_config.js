@@ -411,6 +411,7 @@ let taquilla = {
 };
 
 let cliente = {
+    arr_precios_fijos: [],
     info_saldo_cliente: 'Sin información todavía...',
     info_saldo_metros_cliente: 'Para ver el desglose de los metros disponibles de cada bono, pincha en el nombre del producto correspondiente a continuación.',
 }

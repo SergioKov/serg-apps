@@ -479,3 +479,454 @@ async function filtrarPedidos(find_by = 'words', referencia_modal){//buscar por 
 
     console.timeEnd('time_filtrarPedidos');
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+async function buildModalPrecioFijo(cliente_action, id_precio_fijo = null, index_item = null) {
+    console.log('=== function buildModalPrecioFijo() ===');
+    
+    let titulo_head = '';    
+    let btn_add_nombre = '';    
+    const contenido = document.createElement('div');
+    contenido.className = 'zzz_new';//luego mirar si lo cambio
+
+    //variables de formulatio
+    let titulo_precio_fijo_html = '';
+    let titulo_cliente_html = '';
+    let id_producto_val = '';
+    let precio_fijo_val = '';
+    let comentario_val = '';
+
+    let precio_fijo_item = '';
+
+
+    if(index_item == null){//pago (movimiento) nuevo (no pongo !index_item ya que si es 0 -> funciona incorrectamente)
+        
+        titulo_head = 'Crear Precio Fijo';
+        titulo_precio_fijo_html = `<span>Precio Fijo: <b>NUEVO</b></span>`;
+        btn_add_nombre = 'Añadir';
+        
+    }else{// editar pago
+
+        titulo_head = 'Editar Precio Fijo';
+        btn_add_nombre = 'Editar';
+        
+        //si hay index_item -> cojo datos de cliente.arr_precios_fijos[]
+        precio_fijo_item = cliente.arr_precios_fijos[index_item];
+        id_producto_val = precio_fijo_item.id_producto || '';
+        
+        if(precio_fijo_item){ 
+            titulo_precio_fijo_html = `<span>Precio fijo: <b>${precio_fijo_item.id_precio_fijo ? precio_fijo_item.id_precio_fijo : 'nuevo'}</b></span>`;
+
+            precio_fijo_val = precio_fijo_item.precio_fijo;
+            comentario_val = precio_fijo_item.comentario;
+        }else{
+            const aviso_text = `No se encontró el precio fijo en el índice: <b>${index_item}</b>. Revisa los datos de precios fijos.`;
+            showToast('warn', aviso_text, 50, 'center', true, 'Error');
+            return;
+        }
+    }
+
+
+    //clases css
+    let cl_d_limpiar_input = 'd-flex';
+
+
+    //cliente
+    if(cliente_action == 'nuevo'){//se crea un nuevo pedido
+        titulo_cliente_html = `<span>Cliente: <b>NUEVO</b></span>`;
+    }else{//si es: ver, editar, eliminar
+        titulo_cliente_html = `<span>Cliente: <b>${id_cliente}</b></span>`;
+    }
+
+
+    //relleno formulario
+    contenido.innerHTML = `
+        <form class="form_precio_fijo form_modal2">
+
+                <p class="mensaje">
+                    ${titulo_precio_fijo_html}
+                    ${titulo_cliente_html}
+                </p>
+
+
+                <!-- Producto relacionado -->
+                <div class="form_group wr_input_general">
+                    <select id="id_producto" name="id_producto" class="sel_productos_select sel_opt" required="">
+                        <!-- aki productos -->
+                    </select>
+                    <label for="id_producto">Producto relacionado</label>
+                </div>
+
+
+                <!-- precio_fijo -->
+                <div id="wr_precio_fijo" class="wr_importe form_group wr_input_general">
+                    <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#precio_fijo');">
+                        <img src="images/x_white.png">
+                    </div>
+                    <input 
+                        id="precio_fijo" 
+                        type="text"
+                        inputmode="decimal"
+                        maxlength="10"
+                        name="precio_fijo" 
+                        required="" 
+                        placeholder=" " 
+                        value="${precio_fijo_val}"
+                    >
+                    <label for="precio_fijo">Precio fijo</label>
+                </div>
+                <!-- /precio_fijo -->
+
+
+                <!-- comentario -->
+                <div class="form_group">
+                    <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#comentario')">
+                        <img src="images/x_white.png">
+                    </div>
+                    <textarea id="comentario" name="comentario" rows="4" required="" placeholder=" ">${comentario_val}</textarea>
+                    <label class="lab_textarea" for="comentario">Comentario</label>
+                </div>
+                <!-- /comentario -->                
+
+
+                <div class="wr_btns_form">
+                    <button id="" class="btn btn_big" type="reset">Limpiar</button>
+                    <button id="btn_addPrecioFijo" class="btn btn_big">${btn_add_nombre}</button>
+                </div>
+        
+        </form>
+
+        <div id="regs_finded_pedido_sm" class="wr_block_find d-none">
+            <!-- aki divs de pedidos encontrados -->
+        </div>
+    `;
+    
+    //precio_fijo
+    const eid_wr_precio_fijo = contenido.querySelector('#wr_precio_fijo');
+    const input_precio_fijo = contenido.querySelector('#precio_fijo');
+
+
+    // PRECIO FIJO
+    input_precio_fijo.oninput = (e) => {
+
+        let valor = e.target.value;
+
+        // Eliminar todo excepto números y punto decimal
+        valor = valor.replace(/[^0-9.]/g, '');
+
+        // Permitir solamente un punto decimal
+        const partes = valor.split('.');
+        if (partes.length > 2) {
+            valor = partes[0] + '.' + partes.slice(1).join('');
+        }
+
+        // Máximo dos decimales
+        const [entero, decimal] = valor.split('.');
+        if (decimal !== undefined) {
+            valor = entero + '.' + decimal.slice(0, 2);
+        }
+
+        // Máximo 10 caracteres
+        valor = valor.slice(0, 10);
+
+        e.target.value = valor;
+    };
+
+
+    // Formatear al salir del input
+    input_precio_fijo.onblur = (e) => {
+
+        const valor = e.target.value;
+
+        if (valor === '') return;
+
+        e.target.value = Number(valor).toFixed(2);
+    };
+
+
+    const btn_addPrecioFijo = contenido.querySelector('#btn_addPrecioFijo');
+    btn_addPrecioFijo.onclick = async (e) => {
+        console.log('click en btn_addPrecioFijo');
+        addPrecioFijo(e, contenido, modal2, cliente_action, id_precio_fijo, index_item);
+    };
+
+
+    pintProductosOptionsEnSelect(contenido.querySelector('.sel_productos_select'), id_producto_val);//relleno select de productos
+
+
+    // Mostrar el modal (y añadir al DOM) y guardar la referencia en modal2
+    const modal2 = showModal2Content({
+        titulo: titulo_head,
+        overlay_position: 'top',
+        contenido: contenido,
+        cerrar_exterior: true
+    });
+
+    //despues de añadir al DOM uso .focus()
+    requestAnimationFrame(() => {
+        const input_precio_fijo = modal2.modal2_body.querySelector('#precio_fijo');
+        if(input_precio_fijo){
+            input_precio_fijo.focus();
+            const longitud = input_precio_fijo.value.length;
+            input_precio_fijo.setSelectionRange(longitud, longitud);//colocar el cursor al final del valor
+        }
+    });
+}
+
+
+
+
+
+
+
+function addPrecioFijo(e, contenido, referencia_modal, cliente_action, id_precio_fijo = null, index_item = null){
+    console.log('=== function addPrecioFijo() ===');
+
+    if(e){
+        console.log('hay event. no lo propago...')
+        e.preventDefault();
+    }
+
+    const form_precio_fijo = contenido.querySelector('.form_precio_fijo');
+    
+    const id_producto = form_precio_fijo?.querySelector('#id_producto').value.trim();
+    let producto_nombre = '';
+    const precio_fijo = form_precio_fijo?.querySelector('#precio_fijo').value.trim();
+    const comentario = form_precio_fijo?.querySelector('#comentario').value.trim();
+
+    let errors = [];
+
+    if(id_producto == ''){
+        errors.push(`Producto relacionado`);
+    }
+
+    if(precio_fijo == '' || precio_fijo == 0){
+        errors.push(`Precio fijo`);
+    }
+   
+    if(errors.length > 0){
+        
+        let error_text = '';
+        errors.forEach(error => {
+            error_text += `<p> - ${error}</p>`;
+        });
+        
+        let aviso_text = `<p>Por favor, rellena los siguientes datos: </p> ${error_text}`;
+        
+        showToast('error', aviso_text, 50, 'center', true, 'Error en los campos introducidos');
+        return;
+    }
+
+    //reviso si ya existe id_producto en arr_precios_fijos
+    const hay_producto_en_array = cliente.arr_precios_fijos.some((item, index) => {
+
+        // Comprobar si es el mismo producto
+        if (item.id_producto != id_producto) return false;
+    
+        // Si estamos editando por ID, excluir ese registro
+        if (id_precio_fijo && item.id_precio_fijo == id_precio_fijo) return false;
+    
+        // Si estamos editando por índice, excluir ese registro
+        if (Number.isInteger(index_item) && index === index_item) return false;
+    
+        return true;
+    });
+
+    if(hay_producto_en_array){
+        let aviso_text = `
+            <p>Ya existe este producto en la lista de precios fijos. </p>
+            <p>Sólo se puede fijar un precio fijo por producto.</p>
+            <p>Seleccióna producto que no esté en la lista. Puedes editar también el produco o precio fijo del elemento de la lista pinchando en él.</p>
+        `;
+        showToast('warn', aviso_text, 50, 'center', true, 'Atencion');
+        return;
+    }
+
+    const item_producto = objDataProductos?.arr_data?.find(item => item.id_producto == id_producto);
+    if(item_producto){
+        producto_nombre = item_producto.nombre;
+    }
+
+    const objPrecioFijo = {
+        id_producto: Number(id_producto),
+        producto_nombre: producto_nombre,
+        precio_fijo: Number(precio_fijo),
+        comentario: escaparHTML(comentario),
+    }
+    console.log('objPrecioFijo: ',objPrecioFijo);
+
+    if(id_precio_fijo){
+        // Actualizar pago existente mediante su id_movimiento
+        const itemPrecioFijoUpdate = cliente.arr_precios_fijos.find(item => item.id_precio_fijo == id_precio_fijo);
+        
+        if (!itemPrecioFijoUpdate) {
+            const aviso_text = `No se encontró el precio fijo: <b>${id_precio_fijo}</b>. Revisa los datos de precios fijos.`;
+            showToast('warn', aviso_text, 50, 'center', true, 'Error');
+            return;
+        }
+        Object.assign(itemPrecioFijoUpdate, objPrecioFijo);
+
+    }else if(Number.isInteger(index_item) && index_item >= 0){
+        // Actualizar precio fijo mediante su índice
+        const itemPrecioFijoUpdate = cliente.arr_precios_fijos[index_item];
+        
+        if (!itemPrecioFijoUpdate) {
+            const aviso_text = `No se encontró el precio fijo en el índice: <b>${index_item}</b>. Revisa los datos de precios fijos.`;
+            showToast('warn', aviso_text, 50, 'center', true, 'Error');
+            return;
+        }
+        Object.assign(itemPrecioFijoUpdate, objPrecioFijo); 
+
+    }else{//nuevo pago
+        
+        // Añadir nuevo precio fijo
+        cliente.arr_precios_fijos.push(objPrecioFijo);
+    }        
+    console.log('cliente.arr_precios_fijos: ', cliente.arr_precios_fijos);
+
+    const contenedor_precios_fijos = document.querySelector('#form_cliente #contenedor_precios_fijos');
+    const btn_precio_fijo_plus = document.querySelector('#form_cliente #btn_precio_fijo_plus');
+    const wr_precio_plus = document.querySelector('#form_cliente #wr_precio_plus');
+
+    //pintPagosEnContenedor(contenedor_pagos, pedido_action);   
+    pintPreciosFijosEnContenedor(contenedor_precios_fijos, wr_precio_plus, cliente_action);   
+
+    //cierro modal
+    referencia_modal.cerrarModal2();
+}
+
+
+
+
+
+
+function pintPreciosFijosEnContenedor(contenedor, wr_precio_plus, cliente_action){
+    console.log('=== function pintPreciosFijosEnContenedor() === ');
+
+    if(!contenedor || !wr_precio_plus){
+        let aviso_text = `<p>No has selecionado contenedor para precios fijos o el botón '+'.`;        
+        showToast('error', aviso_text, 50, 'center', true, 'Error de contenedor');
+        return;
+    }
+
+    
+    const contenedor_inner = contenedor.querySelector('.bl_totales_inner');
+    contenedor_inner.innerHTML = '';//reset
+
+
+    if(cliente.arr_precios_fijos.length > 0){//si hay precios fijos
+
+        contenedor.classList.remove('d-none');//muestro contenedor
+        wr_precio_plus.classList.remove('d-none');//muestro '+'
+
+        // Ordeno según id_producto: primero los últimos
+        cliente.arr_precios_fijos.sort((a, b) =>
+            new Date(b.id_producto) - new Date(a.id_producto)
+        );
+
+        //recorrer precios fijos
+        cliente.arr_precios_fijos.forEach((obj,i) => {
+
+            const div_precio_fijo = document.createElement('div');
+            div_precio_fijo.className = 'div_precio_fijo row_tot';
+            div_precio_fijo.dataset.index_item = i;
+            div_precio_fijo.dataset.id_producto = obj.id_producto;
+            div_precio_fijo.dataset.producto_nombre = obj.producto_nombre;
+            div_precio_fijo.dataset.id_precio_fijo = obj.id_precio_fijo || '';
+            div_precio_fijo.innerHTML = `
+                <div class="wr_parte_flex">
+    
+                    <div class="da_id">${obj.id_producto}</div>
+    
+                    <div class="wr_parte_row">
+                        <div class="parte_row">
+                            <div class="sp_producto_nombre">${obj.producto_nombre}</div>
+                            <div class="sp_precio_fijo">${formatoImporte(obj.precio_fijo)} €</div>
+                        </div>
+                        <div class="parte_row da_nombre ${obj.comentario ? '' : 'd-none'}">${obj.comentario}</div>
+                    </div>
+    
+                </div>
+                
+                <div class="wr_close_item">
+                    <span class="close">✕</span>
+                </div>
+            `;
+    
+            div_precio_fijo.onclick = async (e) => {
+                console.log('div_precio_fijo.onclick');
+    
+                const precio_fijo_clicked = e.currentTarget;
+                console.log('precio_fijo_clicked: ',precio_fijo_clicked);
+    
+                //si el contenedor es de solo ver, no permito el click. 
+                if(div_precio_fijo.closest('#wr_precios_fijos.solo_ver')){
+                    return;
+                }
+    
+                // Eliminar div_precio_fijo del pedido
+                // Click en X para eliminar el div_precio_fijo del pedido
+                if(e.target.closest('.wr_close_item')){//click sobre 'X' de cerrar div_item
+                    const index_item = Number(div_precio_fijo.dataset.index_item);
+    
+                    cliente.arr_precios_fijos.splice(index_item, 1);//elimino del array
+                    div_precio_fijo.remove();//elimino delDOM
+    
+                    //construyo todos los div_precio_fijo's
+                    pintPreciosFijosEnContenedor(contenedor, wr_precio_plus, cliente_action);
+    
+                    // Mostrar mensaje si la lista queda vacía
+                    if (cliente.arr_precios_fijos.length === 0) {
+                        contenedor_inner.innerHTML = '';//reset
+    
+                        const d_prim = document.createElement('div');
+                        d_prim.className = 'prim';
+                        d_prim.textContent = 'Lista de precios fijos de cliente vacía.';
+    
+                        contenedor_inner.append(d_prim);
+                    }
+    
+                    return;
+    
+                } else {//editar
+                    console.log('voy a editar...');
+    
+                    const index_item = Number(precio_fijo_clicked.dataset.index_item);//siempre existe
+    
+                    //siempre existe index_item
+                    buildModalPrecioFijo(cliente_action, null, index_item);
+                }
+            }
+            
+            //añado al DOM
+            contenedor_inner.append(div_precio_fijo);
+        });
+
+    
+    }else {
+        
+        const d_prim = document.createElement('div');
+        d_prim.className = 'prim';
+        d_prim.textContent = 'No hay precios fijos del cliente.';
+
+        contenedor_inner.append(d_prim);
+    }
+     
+    
+    if(cliente.arr_precios_fijos.length === objDataProductos.arr_data.length){
+        wr_precio_plus.classList.add('d-none');
+    }
+}

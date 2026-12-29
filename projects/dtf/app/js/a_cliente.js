@@ -29,10 +29,10 @@ async function buildCliente(cliente_action = null){
 
     let taquilla_val = '';
     let descuento_val = '';
-    let precio_fijo_dtf_val = '';
-    let precio_fijo_uv_val = '';
     let saldo_val = '';
     let saldo_metros_val = '';
+
+    let cantidad_precios_fijos = 0;//por defecto. si los hay, se modifica
         
     //elemento de título en el top
     const p_mensaje = document.createElement('p');
@@ -42,14 +42,21 @@ async function buildCliente(cliente_action = null){
     let cl_id_cliente = 'd-none';//oculto
     let cl_saldo = '';//se reasigna luego
     let cl_d_limpiar_input = 'd-none';//oculto en 'ver' y 'eliminar' y muestro en 'editar'
+    let cl_solo_ver_precios_fijos = '';
+
     let contenedor;//general. se asigna luego  
     
     if(cliente_action == 'nuevo'){//si es nueva
+        console.log('es cliente nuevo');
         
         id_cliente = null;//reset
         objCliente = {};//reset
 
+        //reseteo cliente
+        cliente.arr_precios_fijos = [];
+
     }else{//si es: ver, editar, eliminar
+        console.log('es cliente que se edita');
         
         if(!hay_id(id_cliente, 'id_cliente', 'buildCliente()')){
             const aviso_outer = document.createElement('div');
@@ -76,8 +83,13 @@ async function buildCliente(cliente_action = null){
         comentario_val = escaparHTML(objCliente.comentario) || '';
         taquilla_val = escaparHTML(objCliente.taquilla) || '';
         descuento_val = escaparHTML(objCliente.descuento) || '';
-        precio_fijo_dtf_val = objCliente.precio_fijo_dtf || '';
-        precio_fijo_uv_val = objCliente.precio_fijo_uv || '';
+
+        if(objCliente.arr_precios_fijos){
+            cliente.arr_precios_fijos = structuredClone(objCliente.arr_precios_fijos);//aki imprescindible structuredClone() y no [...array_new]
+            console.log('cliente.arr_precios_fijos:', cliente.arr_precios_fijos);
+        }
+
+        cantidad_precios_fijos = cliente.arr_precios_fijos.length;
 
         saldo_val = objCliente.saldo || '';
 
@@ -128,6 +140,7 @@ async function buildCliente(cliente_action = null){
         case 'ver'://Ver Cliente - FORMULARIO
             cl_id_cliente = '';//muestro
             cl_d_limpiar_input = 'd-none';//oculto porque es 'ver'
+            cl_solo_ver_precios_fijos = 'solo_ver';//permito solo ver y no manejar el click
             break;
 
         case 'editar'://Editar Cliente - FORMULARIO
@@ -310,24 +323,24 @@ async function buildCliente(cliente_action = null){
                 </div>
 
 
-                <!-- precio_fijo_dtf -->
-                <div class="wr_importe form_group wr_input_general">
-                    <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#precio_fijo_dtf')">
-                        <img src="images/x_white.png">
-                    </div>
-                    <input id="precio_fijo_dtf" type="text" name="precio_fijo_dtf" required="" placeholder=" " value="${precio_fijo_dtf_val}">
-                    <label for="precio_fijo_dtf">Precio fijo DTF</label>
-                </div>
+                <!-- precios_fijos del Cliente -->
+                <div id="wr_precios_fijos" class="wr_sel_opt_estado ${cl_solo_ver_precios_fijos}">
+                    <h5>
+                        <span>Precios fijos del Cliente:</span>
+                        <div class="d_info_sm" onclick="showInfo('cliente_precios_fijos');">i</div>
+                    </h5>
 
-
-                <!-- precio_fijo_uv -->
-                <div class="wr_importe form_group wr_input_general">
-                    <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#precio_fijo_uv')">
-                        <img src="images/x_white.png">
+                    <div id="contenedor_precios_fijos" class="bl_totales">
+                        <div class="bl_totales_inner">
+                            <!-- aki divs de precios_fijos por producto -->
+                        </div>
                     </div>
-                    <input id="precio_fijo_uv" type="text" name="precio_fijo_uv" required="" placeholder=" " value="${precio_fijo_uv_val}">
-                    <label for="precio_fijo_uv">Precio fijo UV</label>
+
+                    <div id="wr_precio_plus">
+                        <div id="btn_precio_fijo_plus" class="btn btn_plus">+</div>
+                    </div>
                 </div>
+                <!-- /precios_fijos del Cliente --> 
 
 
                 <!-- saldo -->
@@ -372,10 +385,31 @@ async function buildCliente(cliente_action = null){
         </div>     
     `;
 
+    //=============================================================================//
+    //start - definiciones 
+    //=============================================================================//
+    const eid_wr_precios_fijos = form_cliente.querySelector('#wr_precios_fijos');
+    const eid_contenedor_precios_fijos = form_cliente.querySelector('#contenedor_precios_fijos'); 
+    const eid_wr_precio_plus = form_cliente.querySelector('#wr_precio_plus');
+    const eid_btn_precio_fijo_plus = form_cliente.querySelector('#btn_precio_fijo_plus');   
+
     const eid_contenedor_saldo_metros_cliente = form_cliente.querySelector('#contenedor_saldo_metros_cliente');
     const input_telefono = form_cliente.querySelector('#telefono');
     const input_codigo_cliente = form_cliente.querySelector('#codigo_cliente');
     const codigo_cliente_text = form_cliente.querySelector('#codigo_cliente_text');
+
+    //pinto el saldo metros del cliente por producto
+    // pintPreciosFijosEnContenedorByIdCliente(eid_contenedor_precios_fijos, id_cliente_val);
+    pintPreciosFijosEnContenedor(eid_contenedor_precios_fijos, eid_wr_precio_plus, cliente_action);
+
+    //btn añadir precio fijo nuevo
+    eid_btn_precio_fijo_plus.onclick = (e) => {
+        if(eid_wr_precios_fijos.classList.contains('solo_ver')){
+            return;//no dejo cambiar el valor si es form_ver
+        }
+        buildModalPrecioFijo(cliente_action);//aki solo añadir precio_fijo nuevo
+    }
+
 
     //pinto el saldo metros del cliente por producto
     pintSaldoMetrosEnContenedor(eid_contenedor_saldo_metros_cliente, id_cliente_val);
@@ -448,8 +482,6 @@ async function guardarCliente(event, modo_guardar = 'normal'){
         const direccion = form_cliente?.querySelector('#direccion').value.trim();
         const comentario = form_cliente?.querySelector('#comentario').value.trim();
         const descuento = form_cliente?.querySelector('#descuento').value.trim();
-        const precio_fijo_dtf = form_cliente?.querySelector('#precio_fijo_dtf').value.trim();
-        const precio_fijo_uv = form_cliente?.querySelector('#precio_fijo_uv').value.trim();
         //saldo es dinámico y se calcula automáticamente en movimientos
     
         let errors = [];
@@ -514,8 +546,9 @@ async function guardarCliente(event, modo_guardar = 'normal'){
             comentario,
             taquilla,
             descuento,
-            precio_fijo_dtf,
-            precio_fijo_uv
+
+            // Líneas de precios fijos del cliente
+            arr_precios_fijos: cliente.arr_precios_fijos ?? []
         }
         console.log('objClienteToSend: ',objClienteToSend);
     
@@ -579,7 +612,7 @@ async function guardarCliente(event, modo_guardar = 'normal'){
                         const idCliente = divPedido.dataset.id_cliente;
 
                         if (idCliente == id_cliente) {
-                            divPedido.querySelector('.da_nombre').textContent = objCliente.nombre || '(nombre no asignado)';
+                            divPedido.querySelector('.da_nombre').textContent = objCliente.nombre || '...';
                             divPedido.querySelector('.da_tel').textContent = objCliente.telefono;//telefono es obligatorio               
                         }                   
                     
@@ -979,7 +1012,7 @@ function pintClienteOne(objClienteOne, lugar_de_pintar = 'abajo'){//pintar solo 
         <div class="datos_cliente datos_art">
             <div class="wr_id_nombre">
                 <div class="da_id">${objClienteOne.id_cliente}</div>
-                <div class="da_nombre">${escaparHTML(objClienteOne.nombre) || '(nombre no asignado)'}</div>
+                <div class="da_nombre">${escaparHTML(objClienteOne.nombre) || '...'}</div>
             </div>
             <div class="da_tel">${escaparHTML(objClienteOne.telefono)}</div>
             <div class="da_com ${cl_da_comm}">${escaparHTML(objClienteOne.comentario) || '(sin comentario)'}</div>
@@ -1966,7 +1999,7 @@ async function findWordsClienteSm(find_by = 'words', referencia_modal, input_id_
                     <div class="wr_id_nombre">
                         <div class="da_id">${(el.id_cliente)}</div>
                         <div class="da_nombre ${(el.nombre) ? '' : 'd-none'}">
-                            ${escaparHTML(el.nombre) || '(nombre no asignado)'}
+                            ${escaparHTML(el.nombre) || '...'}
                         </div>
                     </div>                    
                     <div class="da_tel ${(el.telefono) ? '' : 'd-none'}">

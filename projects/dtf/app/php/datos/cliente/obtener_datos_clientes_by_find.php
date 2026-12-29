@@ -47,7 +47,7 @@ switch ($buscar_en) {
         break;
 
     case '2'://Todos los campos disponibles (lento)
-        $arr_campos = ['c.id_cliente', 'c.nombre', 'c.telefono', 'c.codigo_cliente', 'c.email', 'c.direccion', 'c.comentario', 'c.cliente_search', 'c.taquilla', 'c.descuento', 'c.precio_fijo_dtf', 'c.precio_fijo_uv'];
+        $arr_campos = ['c.id_cliente', 'c.nombre', 'c.telefono', 'c.codigo_cliente', 'c.email', 'c.direccion', 'c.comentario', 'c.cliente_search', 'c.taquilla', 'c.descuento'];
         break;
     
     case '3'://Todos los campos de texto disponibles
@@ -55,7 +55,7 @@ switch ($buscar_en) {
         break;
 
     case '4'://Todos los campos de números disponibles
-        $arr_campos = ['c.id_cliente', 'c.telefono', 'c.codigo_cliente', 'c.taquilla', 'c.descuento', 'c.precio_fijo_dtf', 'c.precio_fijo_uv'];
+        $arr_campos = ['c.id_cliente', 'c.telefono', 'c.codigo_cliente', 'c.taquilla', 'c.descuento'];
         break;
 
     case '5'://Sólo el identificador de cliente
@@ -85,8 +85,6 @@ $campos_permitidos = [
     'comentario'           => 'c.comentario',
     'taquilla'             => 'c.taquilla',
     'descuento'            => 'c.descuento',
-    'precio_fijo_dtf'      => 'c.precio_fijo_dtf',
-    'precio_fijo_uv'       => 'c.precio_fijo_uv',
     'is_deleted'           => 'c.is_deleted',
 ];
 
@@ -128,8 +126,6 @@ try {
 
                 c.taquilla,
                 c.descuento,
-                c.precio_fijo_dtf,
-                c.precio_fijo_uv,
 
                 (
                     SELECT COALESCE(SUM(m.importe), 0)
@@ -389,8 +385,6 @@ try {
     
                 'taquilla' => $row['taquilla'],
                 'descuento' => $row['descuento'],
-                'precio_fijo_dtf' => $row['precio_fijo_dtf'],
-                'precio_fijo_uv' => $row['precio_fijo_uv'],
                 'saldo' => $row['saldo'],
         
                 'created_at' => $row['created_at'],

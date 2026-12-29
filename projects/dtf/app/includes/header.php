@@ -1,4 +1,12 @@
 
+<?php
+
+if($_SERVER['HTTP_HOST'] === 'serg-apps.com'){//HOSTALIA
+        $dtf_app_logo_sm = 'dtf_app_logo_sm.png';
+    }else{//LOCALHOST
+        $dtf_app_logo_sm = 'dtf_app_logo_sm_local.png';//con texto LOCAL para distinguirlo visualmente
+    }
+?>    
     <!-- header -->
     <header>
 
@@ -17,7 +25,7 @@
                 <div id="head_block_c">
                     <div id="head_block_almacen_uso" class="btn d-none" onclick="showBlockName('almacenes')">...</div>
                     <a href="<?= RUTA_APP ?>home">
-                        <img class="logo_sm" src="<?= RUTA_APP ?>images/dtf_app_logo_sm.png" alt="Logo de DTF App">
+                        <img class="logo_sm" src="<?= RUTA_APP ?>images/<?= $dtf_app_logo_sm ?>" alt="Logo de DTF App">
                     </a>
                 </div>
 
