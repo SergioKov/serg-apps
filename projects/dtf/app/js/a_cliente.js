@@ -1642,7 +1642,7 @@ function pintClienteActiveSoloDatos(){
     const div_da_com = d_cliente.querySelector('.da_com');
 
     //nombre
-    div_da_nombre.textContent = objCliente.nombre || '(nombre no asignado)';
+    div_da_nombre.textContent = objCliente.nombre || '...';
     div_da_nombre.classList.remove('d-none');//muestro tenga o no el nombre
 
     //telefono
