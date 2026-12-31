@@ -250,6 +250,7 @@ form p.mensaje {
     font-family: Arial;
     color: #FF9800;
     display: flex;
+    gap: 10px;
     justify-content: space-between;
     margin-bottom: 30px;
     border-bottom: 1px solid #444444;
