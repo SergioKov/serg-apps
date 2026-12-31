@@ -1129,7 +1129,7 @@ function pintMovimientoActive(){//click en div del contenedor de movimientos que
 async function loadMovimientosAll(){
     console.log('=== function loadMovimientosAll() === ');
 
-    objDataMovimientos = await getMovimientosAll();
+    objDataMovimientos = structuredClone(await getMovimientosAll());
 
     const wr_filtros_aplicados_inner = document.createElement('div');
     wr_filtros_aplicados_inner.className = 'wr_filtros_aplicados_inner';

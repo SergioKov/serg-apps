@@ -269,6 +269,15 @@ function pintAlmacenesAllForFilter(contenedor, btn_todos, modal2){
 
     contenedor.innerHTML = '';//reset contenedor de almacenes
 
+    //filtro por almacen de uso si esta establecido
+    if(id_almacen_uso){
+        //filtro almacenes por id_almacen_uso
+        objDataAlmacenes.arr_data = objDataAlmacenesBd.arr_data?.filter(item => item.id_almacen == id_almacen_uso);
+        objFilterParamsPedido.arr_id_almacen = [id_almacen_uso];//siempre
+    }else{
+        objDataAlmacenes = structuredClone(objDataAlmacenesBd);
+    }
+
     const hay_datos = (esObjeto(objDataAlmacenes) && objDataAlmacenes.arr_data?.length > 0);//true o false
 
     if(!hay_datos){
@@ -286,7 +295,17 @@ function pintAlmacenesAllForFilter(contenedor, btn_todos, modal2){
 
         //boton para mostrar todos almacenes
         btn_todos.onclick = async () => {
-            toggleAlmacenFilterAll(objFilterParamsPedido);
+            if(!id_almacen_uso){//dejo cambiar si no hay almacen uso
+                toggleAlmacenFilterAll(objFilterParamsPedido);
+            }else{
+                const aviso_text = `
+                    <p>Con el almacen de uso seleccionado sólo se muestran los pedidos de este almacen.</p>
+                    <p>Para ver otros almacenes debes quitar la selección de almacen de uso.</p>
+                    <div class="btn btn_big" onclick="verAlmacenesAll('autoclose_aviso','autoclose_modal2')">Quitar almacen de uso</div>
+                `;
+                showToast('warn', aviso_text, 50, 'center', true, 'Atención');
+                return;
+            }
             pintDivSelectedAllFilter(contenedor, objFilterParamsPedido.arr_id_almacen, 'int');
             await filtrarPedidos(find_by = 'filter_params', modal2);
         }
@@ -304,7 +323,17 @@ function pintAlmacenesAllForFilter(contenedor, btn_todos, modal2){
             dbtn_almacen.dataset.value = id_almacen;
             dbtn_almacen.textContent = nombre;
             dbtn_almacen.onclick = async () => {
-                toggleAlmacenFilterOne(objFilterParamsPedido, id_almacen);
+                if(!id_almacen_uso){//dejo cambiar si no hay almacen uso
+                    toggleAlmacenFilterOne(objFilterParamsPedido, id_almacen);
+                }else{
+                    const aviso_text = `
+                        <p>Con el almacen de uso seleccionado sólo se muestran los pedidos de este almacen.</p>
+                        <p>Para ver otros almacenes debes quitar la selección de almacen de uso.</p>
+                        <div class="btn btn_big" onclick="verAlmacenesAll('autoclose_aviso','autoclose_modal2')">Quitar almacen de uso</div>
+                    `;
+                    showToast('warn', aviso_text, 50, 'center', true, 'Atención');
+                    return;
+                }
                 pintDivSelectedAllFilter(contenedor, objFilterParamsPedido.arr_id_almacen, 'int');
                 await filtrarPedidos(find_by = 'filter_params', modal2);
             }
@@ -904,6 +933,14 @@ async function filtrarPedidos(find_by = 'words', referencia_modal){//buscar por 
     
     let filtro = {};
 
+    //si hay id_almacen_uso, entonces siempre mostrar datos sólo de este almacen
+    if(id_almacen_uso){
+        filtro.id_almacen = {
+            operador: '=',
+            valor: Number(id_almacen_uso)
+        }
+    }
+
     /*
     
     filtro.tipo_concepto = {
@@ -917,8 +954,6 @@ async function filtrarPedidos(find_by = 'words', referencia_modal){//buscar por 
     } 
     
     */
-
-    objFindParamsPedidoSm.filtro = filtro;//aunque es vacio, lo añado para evitar errores
 
     let objDataPedidosSmFinded;
 
@@ -946,10 +981,12 @@ async function filtrarPedidos(find_by = 'words', referencia_modal){//buscar por 
             return;
         }
     
-        objFilterParamsPedido.words_input = words_input;
-        objFilterParamsPedido.modo = modo;
-        objFilterParamsPedido.buscar_en = buscar_en;
-        objFilterParamsPedido.findedRows = 0;//por defecto '0' luego lo actualizo si hay coincidencias
+        objFindParamsPedidoSm.words_input = words_input;
+        objFindParamsPedidoSm.modo = modo;
+        objFindParamsPedidoSm.buscar_en = buscar_en;
+        objFindParamsPedidoSm.findedRows = 0;//por defecto '0' luego lo actualizo si hay coincidencias
+        
+        objFindParamsPedidoSm.filtro = filtro;
 
         objDataPedidosSmFinded = await getDataPedidosFromBdByFind(objFindParamsPedidoSm);
     }
@@ -962,6 +999,11 @@ async function filtrarPedidos(find_by = 'words', referencia_modal){//buscar por 
         objFilterParamsPedido.buscar_en = buscar_en;
         objFilterParamsPedido.findedRows = 0;//por defecto '0' luego lo actualizo si hay coincidencias
 
+        //si hay id_almacen_uso, entonces siempre mostrar datos sólo de este almacen
+        if(id_almacen_uso){
+            objFilterParamsPedido.arr_id_almacen = [Number(id_almacen_uso)];
+        }
+
         objDataPedidosSmFinded = await getDataPedidosFromBdByFind(objFilterParamsPedido);
     }
 
@@ -973,8 +1015,14 @@ async function filtrarPedidos(find_by = 'words', referencia_modal){//buscar por 
         objFindParamsPedidoSm.modo = modo;
         objFindParamsPedidoSm.buscar_en = buscar_en;
         objFindParamsPedidoSm.findedRows = 0;//por defecto '0' luego lo actualizo si hay coincidencias
+
+        objFindParamsPedidoSm.filtro = filtro;
         
-        objDataPedidosSmFinded = await getDataPedidosAllFromBd();
+        if(id_almacen_uso){
+            objDataPedidosSmFinded = await getDataPedidosFromBdByFind(objFindParamsPedidoSm);
+        }else{
+            objDataPedidosSmFinded = await getDataPedidosAllFromBd();
+        }
     }
 
     console.log('objDataPedidosSmFinded: ', objDataPedidosSmFinded);

@@ -892,7 +892,7 @@ function pintClienteActive(){//click en div del contenedor de clientes que ya es
 async function loadClientesAll(){
     console.log('=== function loadClientesAll() === ');
 
-    objDataClientes = await getClientesAll();
+    objDataClientes = structuredClone(await getClientesAll());
 
     const wr_filtros_aplicados_inner = document.createElement('div');
     wr_filtros_aplicados_inner.className = 'wr_filtros_aplicados_inner';

@@ -2715,7 +2715,7 @@ function marcarPedidoComoActive(){//click en div del contenedor de pedidos que y
     console.log('=== function marcarPedidoComoActive() === ');
     
     resetDivActive(eid_contenedor_pedidos, 'd_pedido');
-    eid_contenedor_pedidos.querySelector(`.d_pedido[data-id_pedido="${id_pedido}"]`).classList.add('active');
+    eid_contenedor_pedidos.querySelector(`.d_pedido[data-id_pedido="${id_pedido}"]`)?.classList.add('active');
 }
 
 

@@ -679,7 +679,7 @@ function pintServicioActive(){//click en div del contenedor de servicios que ya 
 async function loadServiciosAll(){
     console.log('=== function loadServiciosAll() === ');
 
-    objDataServicios = await getServiciosAll();
+    objDataServicios = structuredClone(await getServiciosAll());
 
     const wr_filtros_aplicados_inner = document.createElement('div');
     wr_filtros_aplicados_inner.className = 'wr_filtros_aplicados_inner';

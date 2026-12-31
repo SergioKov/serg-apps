@@ -769,7 +769,7 @@ function pintBonoActive(){//click en div del contenedor de bonos que ya están e
 async function loadBonosAll(){
     console.log('=== function loadBonosAll() === ');
 
-    objDataBonos = await getBonosAll();
+    objDataBonos = structuredClone(await getBonosAll());
 
     const wr_filtros_aplicados_inner = document.createElement('div');
     wr_filtros_aplicados_inner.className = 'wr_filtros_aplicados_inner';

@@ -678,7 +678,7 @@ function pintProductoActive(){//click en div del contenedor de productos que ya 
 async function loadProductosAll(){
     console.log('=== function loadProductosAll() === ');
 
-    objDataProductos = await getProductosAll();
+    objDataProductos = structuredClone(await getProductosAll());
 
     const wr_filtros_aplicados_inner = document.createElement('div');
     wr_filtros_aplicados_inner.className = 'wr_filtros_aplicados_inner';

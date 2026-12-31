@@ -827,7 +827,7 @@ async function resetAlmacenUsoInHeader(){
 async function loadAlmacenesAll(){
     console.log('=== function loadAlmacenesAll() === ');
 
-    objDataAlmacenes = await getAlmacenesAll();
+    objDataAlmacenes = structuredClone(await getAlmacenesAll());//se hace copia. objDataAlmacenesBd se queda con todos los almacenes del bd
 
     const wr_filtros_aplicados_inner = document.createElement('div');
     wr_filtros_aplicados_inner.className = 'wr_filtros_aplicados_inner';

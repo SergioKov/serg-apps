@@ -1088,7 +1088,7 @@ function pintTaquillaActive(){//click en div del contenedor de taquillas que ya 
 async function loadTaquillasAll(){
     console.log('=== function loadTaquillasAll() === ');
 
-    objDataTaquillas = await getTaquillasAll();
+    objDataTaquillas = structuredClone(await getTaquillasAll());
 
     const wr_filtros_aplicados_inner = document.createElement('div');
     wr_filtros_aplicados_inner.className = 'wr_filtros_aplicados_inner';

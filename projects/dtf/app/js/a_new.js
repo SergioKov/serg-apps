@@ -1026,12 +1026,20 @@ function verTaquilla(id_valor){
     openModal('full','Ver Taquilla actual',null,'buildTaquilla',true,'ver');
 }
 
-function verAlmacenesAll(close_toast = null){
-    if(close_toast == 'autoclose_aviso'){
+function verAlmacenesAll(close_aviso = null, close_modal2 = null){
+    if(close_aviso == 'autoclose_aviso'){
         const btn_toast_close = eid_toast_container.querySelector('.toast_close');
         if(btn_toast_close){
             btn_toast_close.click();//ciero toast con fade
         }
     }
+    
+    if(close_modal2 == 'autoclose_modal2'){
+        const btn_modal2_close = document.querySelector('.modal2 .modal2_close');
+        if(btn_modal2_close){
+            btn_modal2_close.click();//ciero modal2
+        }
+    }
+
     showBlockName('almacenes');
 }

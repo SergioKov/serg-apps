@@ -770,7 +770,7 @@ function pintConceptoActive(){//click en div del contenedor de conceptos que ya 
 async function loadConceptosAll(){
     console.log('=== function loadConceptosAll() === ');
 
-    objDataConceptos = await getConceptosAll();
+    objDataConceptos = structuredClone(await getConceptosAll());
 
     const wr_filtros_aplicados_inner = document.createElement('div');
     wr_filtros_aplicados_inner.className = 'wr_filtros_aplicados_inner';

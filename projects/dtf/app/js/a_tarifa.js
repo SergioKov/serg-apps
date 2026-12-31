@@ -746,7 +746,7 @@ function pintTarifaActive(){//click en div del contenedor de tarifas que ya est√
 async function loadTarifasAll(){
     console.log('=== function loadTarifasAll() === ');
 
-    objDataTarifas = await getTarifasAll();
+    objDataTarifas = structuredClone(await getTarifasAll());
 
     const wr_filtros_aplicados_inner = document.createElement('div');
     wr_filtros_aplicados_inner.className = 'wr_filtros_aplicados_inner';
