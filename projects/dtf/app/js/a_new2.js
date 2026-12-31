@@ -85,7 +85,7 @@ function buildModalFiltrarPedidos(input_concepto, input_tipo) {
 
             <div id="flt_d_iva_incluido" class="form_group wr_d_filtr">
                 <h5 class="h5_flex">
-                    <span>Estado de pedido</span>
+                    <span>Iva incluido</span>
                     <div id="btn_todos_iva_incluido" class="btn">Todos</div>
                 </h5>
                 <div id="d_iva_incluido_filter" class="wr_varios_btns">
