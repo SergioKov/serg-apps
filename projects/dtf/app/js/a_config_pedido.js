@@ -21,6 +21,96 @@ let objDataPedidos = {};//objeto con datos de los pedidos. con este objeto trana
 let objDataPedidosFinded = {};//objeto con datos de todos los pedidos encontrados en 'Buscar' 
 let objDataPedidosByAlmacen = {};//objeto con datos de todos los pedidos 
 
+//---------------------------------------------
+//start - objetos para seleccionar en el filtro
+//---------------------------------------------
+const objCanalVenta = {
+    whatsapp: {
+        nombre: 'Whatsapp'
+    },
+    mail: {
+        nombre: 'Mail'
+    },
+    web: {
+        nombre: 'Web'
+    }
+};
+const arr_canal_venta_valores = ['whatsapp', 'mail', 'web']; 
+
+
+const objEstadoPedido = {
+    en_preparacion: {
+        nombre: 'En preparación'
+    },
+    impreso: {
+        nombre: 'Impreso'
+    },
+    en_oficina: {
+        nombre: 'En oficina'
+    },
+    en_taquilla: {
+        nombre: 'En taquilla'
+    },
+    entregado: {
+        nombre: 'Entregado'
+    }
+};
+const arr_estado_pedido_valores = Object.keys(objEstadoPedido);//['en_preparacion', 'impreso', ...] 
+
+
+const objIvaIncluido = {
+    0: {
+        nombre: 'Sin IVA'
+    },
+    1: {
+        nombre: 'Con IVA'
+    }
+};
+const arr_iva_incluido_valores = [0,1];//siempre fijo 
+
+
+const objTipoPago = {
+    normal: {
+        nombre: 'Normal'
+    },
+    recurrente: {
+        nombre: 'Recurrente'
+    }
+};
+const arr_tipo_pago_valores = ['normal', 'recurrente'];
+
+
+const objEstadoPago = {
+    pendiente: {
+        nombre: 'Pendiente'
+    },
+    parcial: {
+        nombre: 'Parcial'
+    },
+    pagado: {
+        nombre: 'Pagado'
+    }
+};
+const arr_estado_pago_valores = ['pendiente', 'parcial', 'pagado'];
+
+
+const objCanalAviso = {
+    whatsapp: {
+        nombre: 'Whatsapp'
+    },
+    mail: {
+        nombre: 'Mail'
+    }
+};
+const arr_canal_aviso_valores = ['whatsapp', 'mail']; 
+
+
+
+//---------------------------------------------
+//end - objetos para seleccionar en el filtro
+//---------------------------------------------
+
+
 let objPedidoDef = {
     id_pedido: 1,
     id_cliente: 1,

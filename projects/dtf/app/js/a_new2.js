@@ -14,53 +14,154 @@ function buildModalFiltrarPedidos(input_concepto, input_tipo) {
     let cl_d_limpiar_input = 'd-flex';
 
     contenido.innerHTML = `
-        <div class="d_title_form">
-            <div>&nbsp;</div>
-            <div class="btn btn_mostrar_todos">Mostrar todos</div>
-        </div>
-
         <form>
 
-            <div class="wr_input_data_buscar form_group wr_input_general">
+            <p class="mensaje">
+                <span>Combina parámetros para filtrar pedidos</span>
+                <span class="btn btn_mostrar_todos">Mostrar todos</span>
+            </p>
+
+            
+            <div class="wr_input_data_buscar form_group wr_input_general d-n-one">
                 <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#buscar_pedido')">
                     <img src="images/x_white.png">
                 </div>
                 <input id="buscar_pedido" type="text" name="buscar_pedido" required="" placeholder=" " value="">
-                <label for="buscar_pedido">Buscar pedido por palabras</label>
+                <label for="buscar_pedido">Palabras</label>
             </div>
+
+
+
+
+            <div id="flt_d_buscar" class="form_group wr_d_filtr d-none">
+                <h5 class="h5_flex">
+                    <span>Buscar pedido por palabras</span>
+                    <div id="btn_todos_buscar" class="btn">Mostrar todos</div>
+                </h5>
+                <div class="wr_input_buscar_filtr wr_input_general">
+                    <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#buscar_pedido2')">
+                        <img src="images/x_white.png">
+                    </div>
+                    <input id="buscar_pedido2" type="text" name="buscar_pedido" required="" placeholder="Introduce texto aquí..." value="">
+                </div>
+            </div>
+
+
+
+
+
+            <div id="flt_d_almacenes" class="form_group wr_d_filtr">
+                <h5 class="h5_flex">
+                    <span>Almacen</span>
+                    <div id="btn_todos_almacenes" class="btn">Todos</div>
+                </h5>
+                <div id="d_almacenes_filter" class="wr_varios_btns">
+                    <!-- aki todos almacenes -->
+                </div>
+            </div>
+
+
+            <div id="flt_d_canal_venta" class="form_group wr_d_filtr">
+                <h5 class="h5_flex">
+                    <span>Canal de venta</span>
+                    <div id="btn_todos_canal_venta" class="btn">Todos</div>
+                </h5>
+                <div id="d_canal_venta_filter" class="wr_varios_btns">
+                    <!-- aki todos elementos de canal_venta -->
+                </div>
+            </div>
+
+
+            <div id="flt_d_estado_pedido" class="form_group wr_d_filtr">
+                <h5 class="h5_flex">
+                    <span>Estado de pedido</span>
+                    <div id="btn_todos_estado_pedido" class="btn">Todos</div>
+                </h5>
+                <div id="d_estado_pedido_filter" class="wr_varios_btns">
+                    <!-- aki todos elementos de estado_pedido -->
+                </div>
+            </div>
+
+
+            <div id="flt_d_iva_incluido" class="form_group wr_d_filtr">
+                <h5 class="h5_flex">
+                    <span>Estado de pedido</span>
+                    <div id="btn_todos_iva_incluido" class="btn">Todos</div>
+                </h5>
+                <div id="d_iva_incluido_filter" class="wr_varios_btns">
+                    <!-- aki todos elementos de iva_incluido -->
+                </div>
+            </div>
+            
+
+            <div id="flt_d_tipo_pago" class="form_group wr_d_filtr">
+                <h5 class="h5_flex">
+                    <span>Tipo de pago</span>
+                    <div id="btn_todos_tipo_pago" class="btn">Todos</div>
+                </h5>
+                <div id="d_tipo_pago_filter" class="wr_varios_btns">
+                    <!-- aki todos elementos de tipo_pago -->
+                </div>
+            </div>
+            
+
+            <div id="flt_d_estado_pago" class="form_group wr_d_filtr">
+                <h5 class="h5_flex">
+                    <span>Estado de pago</span>
+                    <div id="btn_todos_estado_pago" class="btn">Todos</div>
+                </h5>
+                <div id="d_estado_pago_filter" class="wr_varios_btns">
+                    <!-- aki todos elementos de estado_pago -->
+                </div>
+            </div>
+
+
+            <div id="flt_d_canal_aviso" class="form_group wr_d_filtr">
+                <h5 class="h5_flex">
+                    <span>Canal de aviso</span>
+                    <div id="btn_todos_canal_aviso" class="btn">Todos</div>
+                </h5>
+                <div id="d_canal_aviso_filter" class="wr_varios_btns">
+                    <!-- aki todos elementos de canal_aviso -->
+                </div>
+            </div>            
+
+
+
         
         </form>
 
-        <div id="regs_filtered_pedido" class="wr_block_find d-none">
+        <div id="regs_filtered_pedido" class="wr_block_find wr_block_filtr d-none">
             <!-- aki divs de pedidos encontrados -->
         </div>
 
 
-
-
-        <div class="wr_d_almacenes">
-            <h5>Almacen</h5>
-            <div id="d_almacenes_filter" class="wr_varios_btns">
-                <!-- akitodos almacenes -->
-                <div class="dbtn" data-value="22">test</div>
-                <div class="dbtn" data-value="19">Getafe</div>
-                <div class="dbtn" data-value="17">Otro almacén</div>
-                <div class="dbtn" data-value="2">Fuenlabrada</div>
-                <div class="dbtn" data-value="1">Alcorcón</div>
-            </div>
-        </div>
     `;
 
     //==========================================================================//
     // start - variables
     //==========================================================================//
 
-    const d_almacenes_filter = contenido.querySelector('#d_almacenes_filter');
+    const d_almacenes_filter = contenido.querySelector('#d_almacenes_filter'); 
+    const btn_todos_almacenes = contenido.querySelector('#btn_todos_almacenes'); 
 
+    const d_canal_venta_filter = contenido.querySelector('#d_canal_venta_filter'); 
+    const btn_todos_canal_venta = contenido.querySelector('#btn_todos_canal_venta'); 
     
+    const d_estado_pedido_filter = contenido.querySelector('#d_estado_pedido_filter'); 
+    const btn_todos_estado_pedido = contenido.querySelector('#btn_todos_estado_pedido');  
     
+    const d_iva_incluido_filter = contenido.querySelector('#d_iva_incluido_filter'); 
+    const btn_todos_iva_incluido = contenido.querySelector('#btn_todos_iva_incluido'); 
+    
+    const d_tipo_pago_filter = contenido.querySelector('#d_tipo_pago_filter'); 
+    const btn_todos_tipo_pago = contenido.querySelector('#btn_todos_tipo_pago');
+    
+    const d_estado_pago_filter = contenido.querySelector('#d_estado_pago_filter'); 
+    const btn_todos_estado_pago = contenido.querySelector('#btn_todos_estado_pago');
 
-
+    const d_canal_aviso_filter = contenido.querySelector('#d_canal_aviso_filter'); 
+    const btn_todos_canal_aviso = contenido.querySelector('#btn_todos_canal_aviso'); 
 
 
     const btn_mostrar_todos = contenido.querySelector('.btn_mostrar_todos');
@@ -101,16 +202,65 @@ function buildModalFiltrarPedidos(input_concepto, input_tipo) {
     });
 
     //Almacenes
-    pintAlmacenesAllForFilter(d_almacenes_filter, modal2);//si no hay, pinta aviso
+    pintAlmacenesAllForFilter(d_almacenes_filter, btn_todos_almacenes, modal2);//si no hay, pinta aviso
+    pintDivSelectedAllFilter(d_almacenes_filter, objFilterParamsPedido.arr_id_almacen, 'int');
+
+
+    //Canal de venta
+    pintCanalVentaAllForFilter(d_canal_venta_filter, btn_todos_canal_venta, modal2);//si no hay, pinta aviso
+    pintDivSelectedAllFilter(d_canal_venta_filter, objFilterParamsPedido.arr_canal_venta, tipo_valor = 'string');
+
+
+    //Estado de pedido
+    pintEstadoPedidoAllForFilter(d_estado_pedido_filter, btn_todos_estado_pedido, modal2);//si no hay, pinta aviso
+    pintDivSelectedAllFilter(d_estado_pedido_filter, objFilterParamsPedido.arr_estado_pedido, tipo_valor = 'string');
+
+    
+    //Iva incluido 
+    pintIvaIncluidoAllForFilter(d_iva_incluido_filter, btn_todos_iva_incluido, modal2);//si no hay, pinta aviso
+    pintDivSelectedAllFilter(d_iva_incluido_filter, objFilterParamsPedido.arr_iva_incluido, tipo_valor = 'int');
+
+
+    //Tipo de pago
+    pintTipoPagoAllForFilter(d_tipo_pago_filter, btn_todos_tipo_pago, modal2);//si no hay, pinta aviso
+    pintDivSelectedAllFilter(d_tipo_pago_filter, objFilterParamsPedido.arr_tipo_pago, tipo_valor = 'string');
+
+
+    //Estado de pago
+    pintEstadoPagoAllForFilter(d_estado_pago_filter, btn_todos_estado_pago, modal2);//si no hay, pinta aviso
+    pintDivSelectedAllFilter(d_estado_pago_filter, objFilterParamsPedido.arr_estado_pago, tipo_valor = 'string');
+
+
+    //Canal de aviso
+    pintCanalAvisoAllForFilter(d_canal_aviso_filter, btn_todos_canal_aviso, modal2);//si no hay, pinta aviso
+    pintDivSelectedAllFilter(d_canal_aviso_filter, objFilterParamsPedido.arr_canal_aviso, tipo_valor = 'string');
+
+
+
+
 
     //despues de añadir al DOM uso .focus()
-    requestAnimationFrame(() => {
+    requestAnimationFrame(async () => {
         modal2.modal2_body.querySelector('#buscar_pedido')?.focus();
+
+        await filtrarPedidos(find_by = 'filter_params', modal2);
     });
 }
+//==========================================================
+// end - buildModalFiltrarPedidos()
+//==========================================================
 
 
-function pintAlmacenesAllForFilter(contenedor, modal2){
+
+
+
+
+
+
+//===============================================================
+// start - Filter almacen
+//===============================================================
+function pintAlmacenesAllForFilter(contenedor, btn_todos, modal2){
     console.log('=== function pintAlmacenesAllForFilter() === '); 
 
     if(!contenedor){
@@ -128,7 +278,6 @@ function pintAlmacenesAllForFilter(contenedor, modal2){
         `;
     }
 
-
     if(hay_datos){
         console.log('hay datos...');
         console.log('objDataAlmacenes: ', objDataAlmacenes); 
@@ -136,33 +285,27 @@ function pintAlmacenesAllForFilter(contenedor, modal2){
         const arr_todos_ids = objDataAlmacenes.arr_data.map(v => v.id_almacen);       
 
         //boton para mostrar todos almacenes
-        const dbtn_almacen_todos = document.createElement('div');
-        dbtn_almacen_todos.className = 'dbtn';
-        dbtn_almacen_todos.dataset.value = 'todos';
-        dbtn_almacen_todos.textContent = 'Todos';
-        dbtn_almacen_todos.onclick = async () => {
+        btn_todos.onclick = async () => {
             toggleAlmacenFilterAll(objFilterParamsPedido);
-            pintDivSelectedAllFilter(contenedor, objFilterParamsPedido.arr_id_almacen, arr_todos_ids);
+            pintDivSelectedAllFilter(contenedor, objFilterParamsPedido.arr_id_almacen, 'int');
             await filtrarPedidos(find_by = 'filter_params', modal2);
         }
-        // Añado al DOM
-        contenedor.append(dbtn_almacen_todos);
 
         //pintar taquillas según almacén
         objDataAlmacenes.arr_data.forEach(objAlmacen => {
-
             console.log('objAlmacen: ', objAlmacen); 
 
             const id_almacen = objAlmacen.id_almacen;
+            const nombre = objAlmacen.nombre
 
             //creo boton de almacén según almacen
             const dbtn_almacen = document.createElement('div');
             dbtn_almacen.className = 'dbtn';
             dbtn_almacen.dataset.value = id_almacen;
-            dbtn_almacen.textContent = objAlmacen.nombre;
+            dbtn_almacen.textContent = nombre;
             dbtn_almacen.onclick = async () => {
-                toggleAlmacenFilter(objFilterParamsPedido, id_almacen);
-                pintDivSelectedAllFilter(contenedor, objFilterParamsPedido.arr_id_almacen, arr_todos_ids);
+                toggleAlmacenFilterOne(objFilterParamsPedido, id_almacen);
+                pintDivSelectedAllFilter(contenedor, objFilterParamsPedido.arr_id_almacen, 'int');
                 await filtrarPedidos(find_by = 'filter_params', modal2);
             }
 
@@ -170,25 +313,7 @@ function pintAlmacenesAllForFilter(contenedor, modal2){
             contenedor.append(dbtn_almacen);
         });
     }
-
-
-}  
-
-function toggleAlmacenFilter(objFilterParams, id_almacen) {//objFilterParams => objFilterParamsPedido, objFilterParamsMovimiento
-
-    id_almacen = Number(id_almacen);
-
-    const index = objFilterParams.arr_id_almacen.indexOf(id_almacen);
-
-    if (index === -1) {
-        // No existe: añadir
-        objFilterParams.arr_id_almacen.push(id_almacen);
-    } else {
-        // Ya existe: eliminar
-        objFilterParams.arr_id_almacen.splice(index, 1);
-    }
-}
-
+} 
 
 function toggleAlmacenFilterAll(objFilterParams) {//objFilterParams => objFilterParamsPedido, objFilterParamsMovimiento
     const arr_todos_ids = objDataAlmacenes.arr_data.map(v => v.id_almacen);
@@ -200,23 +325,564 @@ function toggleAlmacenFilterAll(objFilterParams) {//objFilterParams => objFilter
     }    
 }
 
+function toggleAlmacenFilterOne(objFilterParams, id_almacen) {//objFilterParams => objFilterParamsPedido, objFilterParamsMovimiento
+    id_almacen = Number(id_almacen);
+    const index = objFilterParams.arr_id_almacen.indexOf(id_almacen);
 
-function pintDivSelectedAllFilter(contenedor, arr_valores, arr_todos_ids, class_element = 'dbtn'){
+    if (index === -1) {
+        // No existe: añadir
+        objFilterParams.arr_id_almacen.push(id_almacen);
+    } else {
+        // Ya existe: eliminar
+        objFilterParams.arr_id_almacen.splice(index, 1);
+    }
+}
+//===============================================================
+// end - Filter Almacen
+//===============================================================
+
+
+
+
+
+
+
+
+//===============================================================
+// start - Filter canal_venta
+//===============================================================
+function pintCanalVentaAllForFilter(contenedor, btn_todos, modal2){
+    console.log('=== function pintCanalVentaAllForFilter() === '); 
+
+    if(!contenedor){
+        return;
+    }
+
+    contenedor.innerHTML = '';//reset contenedor de almacenes
+
+    const hay_datos = (Object.keys(objCanalVenta).length > 0);//true o false
+
+    if(!hay_datos){
+        console.log('no hay datos...');
+        contenedor.innerHTML = `
+            <p class="prim">No existe ningún elemento de canal de venta.</p>
+        `;
+    }
+
+    if(hay_datos){
+        console.log('hay datos...');
+        
+        //boton para mostrar todos almacenes
+        btn_todos.onclick = async () => {
+            toggleCanalVentaFilterAll(objFilterParamsPedido);
+            pintDivSelectedAllFilter(contenedor, objFilterParamsPedido.arr_canal_venta, tipo_valor = 'string');
+            await filtrarPedidos(find_by = 'filter_params', modal2);
+        }
+
+        //recorrer el objeto
+        Object.entries(objCanalVenta).forEach(item => {
+            console.log('item: ', item);
+            
+            const valor = item[0];
+            const nombre = item[1].nombre;
+            console.log('valor: ', valor);
+            console.log('nombre: ', nombre);
+
+            //creo boton de almacén según almacen
+            const dbtn_almacen = document.createElement('div');
+            dbtn_almacen.className = 'dbtn';
+            dbtn_almacen.dataset.value = valor;
+            dbtn_almacen.textContent = nombre;
+            dbtn_almacen.onclick = async () => {
+                toggleCanalVentaFilterOne(objFilterParamsPedido, valor);
+                pintDivSelectedAllFilter(contenedor, objFilterParamsPedido.arr_canal_venta, tipo_valor = 'string');
+                await filtrarPedidos(find_by = 'filter_params', modal2);
+            }
+
+            // Añado al DOM
+            contenedor.append(dbtn_almacen);
+        });
+    }
+} 
+
+function toggleCanalVentaFilterAll(objFilterParams) {//objFilterParams => objFilterParamsPedido, objFilterParamsMovimiento
+    if (objFilterParams.arr_canal_venta.length > 0) {
+        objFilterParams.arr_canal_venta = [];
+    } else {
+        objFilterParams.arr_canal_venta = [...arr_canal_venta_valores];
+    }    
+}
+
+function toggleCanalVentaFilterOne(objFilterParams, valor) {//objFilterParams => objFilterParamsPedido, objFilterParamsMovimiento
+    valor = String(valor);
+    const index = objFilterParams.arr_canal_venta.indexOf(valor);
+
+    if (index === -1) {// No existe: añadir        
+        objFilterParams.arr_canal_venta.push(valor);
+    } else {// Ya existe: eliminar        
+        objFilterParams.arr_canal_venta.splice(index, 1);
+    }
+}
+//===============================================================
+// end - Filter canal_venta
+//===============================================================
+
+
+
+
+//===============================================================
+// start - Filter estado_pedido
+//===============================================================
+function pintEstadoPedidoAllForFilter(contenedor, btn_todos, modal2){
+    console.log('=== function pintEstadoPedidoAllForFilter() === '); 
+
+    if(!contenedor){
+        return;
+    }
+
+    contenedor.innerHTML = '';//reset contenedor de almacenes
+
+    const hay_datos = (Object.keys(objEstadoPedido).length > 0);//true o false
+
+    if(!hay_datos){
+        console.log('no hay datos...');
+        contenedor.innerHTML = `
+            <p class="prim">No existe ningún elemento de canal de venta.</p>
+        `;
+    }
+
+    if(hay_datos){
+        console.log('hay datos...');
+        
+        //boton para mostrar todos almacenes
+        btn_todos.onclick = async () => {
+            toggleEstadoPedidoFilterAll(objFilterParamsPedido);
+            pintDivSelectedAllFilter(contenedor, objFilterParamsPedido.arr_estado_pedido, tipo_valor = 'string');
+            await filtrarPedidos(find_by = 'filter_params', modal2);
+        }
+
+
+        //recorrer el objeto
+        Object.entries(objEstadoPedido).forEach(item => {
+            console.log('item: ', item);
+
+            const valor = item[0];
+            const nombre = item[1].nombre;
+            console.log('valor: ', valor);
+            console.log('nombre: ', nombre);
+
+            //creo boton de almacén según almacen
+            const dbtn_almacen = document.createElement('div');
+            dbtn_almacen.className = 'dbtn';
+            dbtn_almacen.dataset.value = valor;
+            dbtn_almacen.textContent = nombre;
+            dbtn_almacen.onclick = async () => {
+                toggleEstadoPedidoFilterOne(objFilterParamsPedido, valor);
+                pintDivSelectedAllFilter(contenedor, objFilterParamsPedido.arr_estado_pedido, tipo_valor = 'string');
+                await filtrarPedidos(find_by = 'filter_params', modal2);
+            }
+
+            // Añado al DOM
+            contenedor.append(dbtn_almacen);
+        });
+    }
+} 
+
+function toggleEstadoPedidoFilterAll(objFilterParams) {//objFilterParams => objFilterParamsPedido, objFilterParamsMovimiento
+    if (objFilterParams.arr_estado_pedido.length > 0) {
+        objFilterParams.arr_estado_pedido = [];
+    } else {
+        objFilterParams.arr_estado_pedido = [...arr_estado_pedido_valores];
+    }    
+}
+
+function toggleEstadoPedidoFilterOne(objFilterParams, valor) {//objFilterParams => objFilterParamsPedido, objFilterParamsMovimiento
+    valor = String(valor);
+    const index = objFilterParams.arr_estado_pedido.indexOf(valor);
+
+    if (index === -1) {// No existe: añadir
+        objFilterParams.arr_estado_pedido.push(valor);
+    } else {// Ya existe: eliminar        
+        objFilterParams.arr_estado_pedido.splice(index, 1);
+    }
+}
+//===============================================================
+// end - Filter estado_pedido
+//===============================================================
+
+
+
+
+
+
+
+
+//===============================================================
+// start - Filter iva_incluido
+//===============================================================
+function pintIvaIncluidoAllForFilter(contenedor, btn_todos, modal2){
+    console.log('=== function pintIvaIncluidoAllForFilter() === '); 
+
+    if(!contenedor){
+        return;
+    }
+
+    contenedor.innerHTML = '';//reset contenedor de almacenes
+
+    const hay_datos = (Object.keys(objIvaIncluido).length > 0);//true o false
+
+    if(!hay_datos){
+        console.log('no hay datos...');
+        contenedor.innerHTML = `
+            <p class="prim">No existe ningún elemento de iva incluido.</p>
+        `;
+    }
+
+    if(hay_datos){
+        console.log('hay datos...');
+        
+        //boton para mostrar todos almacenes
+        btn_todos.onclick = async () => {
+            toggleIvaIncluidoFilterAll(objFilterParamsPedido);
+            pintDivSelectedAllFilter(contenedor, objFilterParamsPedido.arr_iva_incluido, tipo_valor = 'int');
+            await filtrarPedidos(find_by = 'filter_params', modal2);
+        }
+
+
+        //recorrer el objeto
+        Object.entries(objIvaIncluido).forEach(item => {
+            console.log('item: ', item);
+
+            const valor = item[0];
+            const nombre = item[1].nombre;
+            console.log('valor: ', valor);
+            console.log('nombre: ', nombre);
+
+            //creo boton de almacén según almacen
+            const dbtn_almacen = document.createElement('div');
+            dbtn_almacen.className = 'dbtn';
+            dbtn_almacen.dataset.value = valor;
+            dbtn_almacen.textContent = nombre;
+            dbtn_almacen.onclick = async () => {
+                toggleIvaIncluidoFilterOne(objFilterParamsPedido, valor);
+                pintDivSelectedAllFilter(contenedor, objFilterParamsPedido.arr_iva_incluido, tipo_valor = 'int');
+                await filtrarPedidos(find_by = 'filter_params', modal2);
+            }
+
+            // Añado al DOM
+            contenedor.append(dbtn_almacen);
+        });
+    }
+} 
+
+function toggleIvaIncluidoFilterAll(objFilterParams) {//objFilterParams => objFilterParamsPedido, objFilterParamsMovimiento
+    if (objFilterParams.arr_iva_incluido.length > 0) {
+        objFilterParams.arr_iva_incluido = [];
+    } else {
+        objFilterParams.arr_iva_incluido = [...arr_iva_incluido_valores];
+    }    
+}
+
+function toggleIvaIncluidoFilterOne(objFilterParams, valor) {//objFilterParams => objFilterParamsPedido, objFilterParamsMovimiento
+    valor = Number(valor);
+    const index = objFilterParams.arr_iva_incluido.indexOf(valor);
+
+    if (index === -1) {// No existe: añadir
+        objFilterParams.arr_iva_incluido.push(valor);
+    } else {// Ya existe: eliminar        
+        objFilterParams.arr_iva_incluido.splice(index, 1);
+    }
+}
+//===============================================================
+// end - Filter iva_incluido
+//===============================================================
+
+
+
+
+
+
+
+
+
+
+//===============================================================
+// start - Filter tipo_pago
+//===============================================================
+function pintTipoPagoAllForFilter(contenedor, btn_todos, modal2){
+    console.log('=== function pintTipoPagoAllForFilter() === '); 
+
+    if(!contenedor){
+        return;
+    }
+
+    contenedor.innerHTML = '';//reset contenedor de almacenes
+
+    const hay_datos = (Object.keys(objTipoPago).length > 0);//true o false
+
+    if(!hay_datos){
+        console.log('no hay datos...');
+        contenedor.innerHTML = `
+            <p class="prim">No existe ningún elemento de tipo de pago.</p>
+        `;
+    }
+
+    if(hay_datos){
+        console.log('hay datos...');
+        
+        //boton para mostrar todos almacenes
+        btn_todos.onclick = async () => {
+            toggleTipoPagoFilterAll(objFilterParamsPedido);
+            pintDivSelectedAllFilter(contenedor, objFilterParamsPedido.arr_tipo_pago, tipo_valor = 'string');
+            await filtrarPedidos(find_by = 'filter_params', modal2);
+        }
+
+
+        //recorrer el objeto
+        Object.entries(objTipoPago).forEach(item => {
+            console.log('item: ', item);
+
+            const valor = item[0];
+            const nombre = item[1].nombre;
+            console.log('valor: ', valor);
+            console.log('nombre: ', nombre);
+
+            //creo boton de almacén según almacen
+            const dbtn_almacen = document.createElement('div');
+            dbtn_almacen.className = 'dbtn';
+            dbtn_almacen.dataset.value = valor;
+            dbtn_almacen.textContent = nombre;
+            dbtn_almacen.onclick = async () => {
+                toggleTipoPagoFilterOne(objFilterParamsPedido, valor);
+                pintDivSelectedAllFilter(contenedor, objFilterParamsPedido.arr_tipo_pago, tipo_valor = 'string');
+                await filtrarPedidos(find_by = 'filter_params', modal2);
+            }
+
+            // Añado al DOM
+            contenedor.append(dbtn_almacen);
+        });
+    }
+} 
+
+function toggleTipoPagoFilterAll(objFilterParams) {//objFilterParams => objFilterParamsPedido, objFilterParamsMovimiento
+    if (objFilterParams.arr_tipo_pago.length > 0) {
+        objFilterParams.arr_tipo_pago = [];
+    } else {
+        objFilterParams.arr_tipo_pago = [...arr_tipo_pago_valores];
+    }    
+}
+
+function toggleTipoPagoFilterOne(objFilterParams, valor) {//objFilterParams => objFilterParamsPedido, objFilterParamsMovimiento
+    valor = String(valor);
+    const index = objFilterParams.arr_tipo_pago.indexOf(valor);
+
+    if (index === -1) {// No existe: añadir
+        objFilterParams.arr_tipo_pago.push(valor);
+    } else {// Ya existe: eliminar        
+        objFilterParams.arr_tipo_pago.splice(index, 1);
+    }
+}
+//===============================================================
+// end - Filter tipo_pago
+//===============================================================
+
+
+
+
+//===============================================================
+// start - Filter estado_pago
+//===============================================================
+function pintEstadoPagoAllForFilter(contenedor, btn_todos, modal2){
+    console.log('=== function pintEstadoPagoAllForFilter() === '); 
+
+    if(!contenedor){
+        return;
+    }
+
+    contenedor.innerHTML = '';//reset contenedor de almacenes
+
+    const hay_datos = (Object.keys(objEstadoPago).length > 0);//true o false
+
+    if(!hay_datos){
+        console.log('no hay datos...');
+        contenedor.innerHTML = `
+            <p class="prim">No existe ningún elemento de estado de pago.</p>
+        `;
+    }
+
+    if(hay_datos){
+        console.log('hay datos...');
+        
+        //boton para mostrar todos almacenes
+        btn_todos.onclick = async () => {
+            toggleEstadoPagoFilterAll(objFilterParamsPedido);
+            pintDivSelectedAllFilter(contenedor, objFilterParamsPedido.arr_estado_pago, tipo_valor = 'string');
+            await filtrarPedidos(find_by = 'filter_params', modal2);
+        }
+
+
+        //recorrer el objeto
+        Object.entries(objEstadoPago).forEach(item => {
+            console.log('item: ', item);
+
+            const valor = item[0];
+            const nombre = item[1].nombre;
+            console.log('valor: ', valor);
+            console.log('nombre: ', nombre);
+
+            //creo boton de almacén según almacen
+            const dbtn_almacen = document.createElement('div');
+            dbtn_almacen.className = 'dbtn';
+            dbtn_almacen.dataset.value = valor;
+            dbtn_almacen.textContent = nombre;
+            dbtn_almacen.onclick = async () => {
+                toggleEstadoPagoFilterOne(objFilterParamsPedido, valor);
+                pintDivSelectedAllFilter(contenedor, objFilterParamsPedido.arr_estado_pago, tipo_valor = 'string');
+                await filtrarPedidos(find_by = 'filter_params', modal2);
+            }
+
+            // Añado al DOM
+            contenedor.append(dbtn_almacen);
+        });
+    }
+} 
+
+function toggleEstadoPagoFilterAll(objFilterParams) {//objFilterParams => objFilterParamsPedido, objFilterParamsMovimiento
+    if (objFilterParams.arr_estado_pago.length > 0) {
+        objFilterParams.arr_estado_pago = [];
+    } else {
+        objFilterParams.arr_estado_pago = [...arr_estado_pago_valores];
+    }    
+}
+
+function toggleEstadoPagoFilterOne(objFilterParams, valor) {//objFilterParams => objFilterParamsPedido, objFilterParamsMovimiento
+    valor = String(valor);
+    const index = objFilterParams.arr_estado_pago.indexOf(valor);
+
+    if (index === -1) {// No existe: añadir
+        objFilterParams.arr_estado_pago.push(valor);
+    } else {// Ya existe: eliminar        
+        objFilterParams.arr_estado_pago.splice(index, 1);
+    }
+}
+//===============================================================
+// end - Filter estado_pago
+//===============================================================
+
+
+
+
+
+//===============================================================
+// start - Filter canal_aviso
+//===============================================================
+function pintCanalAvisoAllForFilter(contenedor, btn_todos, modal2){
+    console.log('=== function pintCanalAvisoAllForFilter() === '); 
+
+    if(!contenedor){
+        return;
+    }
+
+    contenedor.innerHTML = '';//reset contenedor de almacenes
+
+    const hay_datos = (Object.keys(objCanalAviso).length > 0);//true o false
+
+    if(!hay_datos){
+        console.log('no hay datos...');
+        contenedor.innerHTML = `
+            <p class="prim">No existe ningún elemento de canal de venta.</p>
+        `;
+    }
+
+    if(hay_datos){
+        console.log('hay datos...');
+        
+        //boton para mostrar todos almacenes
+        btn_todos.onclick = async () => {
+            toggleCanalAvisoFilterAll(objFilterParamsPedido);
+            pintDivSelectedAllFilter(contenedor, objFilterParamsPedido.arr_canal_aviso, tipo_valor = 'string');
+            await filtrarPedidos(find_by = 'filter_params', modal2);
+        }
+
+        //recorrer el objeto
+        Object.entries(objCanalAviso).forEach(item => {
+            console.log('item: ', item);
+            
+            const valor = item[0];
+            const nombre = item[1].nombre;
+            console.log('valor: ', valor);
+            console.log('nombre: ', nombre);
+
+            //creo boton de almacén según almacen
+            const dbtn_almacen = document.createElement('div');
+            dbtn_almacen.className = 'dbtn';
+            dbtn_almacen.dataset.value = valor;
+            dbtn_almacen.textContent = nombre;
+            dbtn_almacen.onclick = async () => {
+                toggleCanalAvisoFilterOne(objFilterParamsPedido, valor);
+                pintDivSelectedAllFilter(contenedor, objFilterParamsPedido.arr_canal_aviso, tipo_valor = 'string');
+                await filtrarPedidos(find_by = 'filter_params', modal2);
+            }
+
+            // Añado al DOM
+            contenedor.append(dbtn_almacen);
+        });
+    }
+} 
+
+function toggleCanalAvisoFilterAll(objFilterParams) {//objFilterParams => objFilterParamsPedido, objFilterParamsMovimiento
+    if (objFilterParams.arr_canal_aviso.length > 0) {
+        objFilterParams.arr_canal_aviso = [];
+    } else {
+        objFilterParams.arr_canal_aviso = [...arr_canal_aviso_valores];
+    }    
+}
+
+function toggleCanalAvisoFilterOne(objFilterParams, valor) {//objFilterParams => objFilterParamsPedido, objFilterParamsMovimiento
+    valor = String(valor);
+    const index = objFilterParams.arr_canal_aviso.indexOf(valor);
+
+    if (index === -1) {// No existe: añadir        
+        objFilterParams.arr_canal_aviso.push(valor);
+    } else {// Ya existe: eliminar        
+        objFilterParams.arr_canal_aviso.splice(index, 1);
+    }
+}
+//===============================================================
+// end - Filter canal_aviso
+//===============================================================
+
+
+
+
+
+
+
+
+
+
+
+
+
+function pintDivSelectedAllFilter(contenedor, arr_valores, tipo_valor='int', class_element = 'dbtn'){
     console.log('=== function pintDivSelectedAllFilter() ===');
 
-    const todosSeleccionados = (arr_valores.length === arr_todos_ids.length);//true o false
-
     const elementosAll = contenedor.querySelectorAll(`.${class_element}`);
-    let elemento_to_scroll;
 
     elementosAll.forEach(elemento => {
-        const valor = elemento.dataset.value;
+        let valor = elemento.dataset.value;
+        console.log('valor:', valor);
 
-        if (valor === 'todos') {
-            elemento.classList.toggle('active', todosSeleccionados);
+        if(tipo_valor == 'int'){
+            valor = Number(valor);
+        }else{//string
+            valor = String(valor);
+        }
+
+        if (arr_valores.includes(valor)) {
+            elemento.classList.add('active');
         } else {
-            //si arr_valores.includes(Number(valor)) == true, se marca en 'active'; else => se quita 'active'
-            elemento.classList.toggle('active', arr_valores.includes(Number(valor)));
+            elemento.classList.remove('active');
         }
     });
 }
@@ -325,7 +991,8 @@ async function filtrarPedidos(find_by = 'words', referencia_modal){//buscar por 
         eid_regs_filtered_pedido.classList.remove('d-none');
         eid_regs_filtered_pedido.innerHTML = `
             <p class="prim">
-                No se han encontrado resultados para "<b>${words_input_trimed}</b>" con los criterios de búsqueda seleccionados.
+                No se han encontrado resultados con los criterios de filtro seleccionados.<br>
+                Intenta otra combinación de parámetros.
             </p>
         `;
     }
@@ -443,31 +1110,27 @@ async function filtrarPedidos(find_by = 'words', referencia_modal){//buscar por 
                 const d_pedido_clicked = e.target.closest('.d_art');
                 console.log('d_pedido_clicked:', d_pedido_clicked);
 
-                input_id_pedido.value = el.id_pedido;//es input_id_pedido que se pasa como parametro
+                //input_id_pedido.value = el.id_pedido;//es input_id_pedido que se pasa como parametro
 
                 //actualizo objeto de pedido con los datos del pedido seleccionado
                 id_pedido = el.id_pedido;//importante
                 objPedido = await getDataPedidoFromBd(id_pedido);//IMPORTANTE para cojer todos los datos necesarios
                 console.log('objPedido: ', objPedido);
 
-                const wr_saldo_pedido = document.getElementById('wr_saldo_pedido');
-                const eid_datos_pedido_finded = document.getElementById('datos_pedido_finded');
+                verPedido(id_pedido);
+                referencia_modal.cerrarModal2();//cierro modal2
 
-                calcularTotal();
 
-                if(wr_saldo_pedido){
-                    //muestro el block de saldo pedido ya que el pedido ha sido seleccionado
-                    wr_saldo_pedido.classList.remove('d-none')
-                }
+                // const eid_datos_pedido_finded = document.getElementById('datos_pedido_finded');
                 
-                if(eid_datos_pedido_finded){
-                    pintDatosPedidoFinded(eid_datos_pedido_finded, objPedido, input_id_pedido);
+                // if(eid_datos_pedido_finded){
+                //     pintDatosPedidoFinded(eid_datos_pedido_finded, objPedido, input_id_pedido);
 
-                    eid_regs_filtered_pedido.classList.add('d-none');
+                //     eid_regs_filtered_pedido.classList.add('d-none');
                     
-                    console.log('div clicked. cierro modal2');
-                    referencia_modal.cerrarModal2();
-                }
+                //     console.log('div clicked. cierro modal2');
+                //     referencia_modal.cerrarModal2();
+                // }
             }
 
             eid_regs_filtered_pedido.querySelector('.wr_block_find_body').append(d_pedido);
@@ -821,7 +1484,6 @@ function pintPreciosFijosEnContenedor(contenedor, wr_precio_plus, cliente_action
         showToast('error', aviso_text, 50, 'center', true, 'Error de contenedor');
         return;
     }
-
     
     const contenedor_inner = contenedor.querySelector('.bl_totales_inner');
     contenedor_inner.innerHTML = '';//reset

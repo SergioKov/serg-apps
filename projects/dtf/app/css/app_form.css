@@ -257,6 +257,10 @@ form p.mensaje {
     align-items: flex-end;
 }
 
+.modal2 form p.mensaje {
+    margin-bottom: 25px;
+}
+
 .add_result {
     display: block;
     padding: 10px;

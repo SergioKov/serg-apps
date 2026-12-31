@@ -6,7 +6,10 @@ function addPedido(){
     console.log('=== function addPedido() ===');
 
     if(!id_almacen_uso){
-        const aviso_text = 'No has seleccionado <b>Almacén de uso</b>. <br>Ve a Menú => Almacenes y selecciona uno.'
+        const aviso_text = `
+            <p>No has seleccionado <b>Almacén de uso</b>.</p>
+            <div class="btn btn_big" onclick="verAlmacenesAll('autoclose_aviso')">Seleccionar Almacenes de uso</div>
+        `;
         showToast('warn', aviso_text, 50, 'center', true, 'Atención');
         return;
     }

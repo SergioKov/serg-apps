@@ -398,8 +398,7 @@ async function buildCliente(cliente_action = null){
     const input_codigo_cliente = form_cliente.querySelector('#codigo_cliente');
     const codigo_cliente_text = form_cliente.querySelector('#codigo_cliente_text');
 
-    //pinto el saldo metros del cliente por producto
-    // pintPreciosFijosEnContenedorByIdCliente(eid_contenedor_precios_fijos, id_cliente_val);
+    //pinto precios fijos del cliente por producto
     pintPreciosFijosEnContenedor(eid_contenedor_precios_fijos, eid_wr_precio_plus, cliente_action);
 
     //btn añadir precio fijo nuevo
@@ -1817,19 +1816,20 @@ function buildModalBuscarCliente(input_id_cliente) {
     let cl_d_limpiar_input = 'd-flex';
 
     contenido.innerHTML = `
-        <div class="d_title_form">
-            <div>&nbsp;</div>
-            <div class="btn btn_mostrar_todos">Mostrar todos</div>
-        </div>
-
         <form>
+            
+            <p class="mensaje">
+                <span>Buscar cliente</span>
+                <span class="btn btn_mostrar_todos">Mostrar todos</span>
+            </p>
+
 
             <div class="wr_input_data_buscar form_group wr_input_general">
                 <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#buscar_cliente')">
                     <img src="images/x_white.png">
                 </div>
                 <input id="buscar_cliente" type="text" name="buscar_cliente" required="" placeholder=" " value="">
-                <label for="buscar_cliente">Buscar cliente</label>
+                <label for="buscar_cliente">Palabras</label>
             </div>            
         
         </form>

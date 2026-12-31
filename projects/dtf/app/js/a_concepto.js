@@ -1688,20 +1688,22 @@ function buildModalBuscarConcepto(input_concepto, input_tipo) {
     let cl_d_limpiar_input = 'd-flex';
 
     contenido.innerHTML = `
-        <div class="d_title_form">
-            <div>&nbsp;</div>
-            <div class="btn btn_mostrar_todos">Mostrar todos</div>
-        </div>
-
         <form>
+
+            <p class="mensaje">
+                <span>Buscar concepto</span>
+                <span class="btn btn_mostrar_todos">Mostrar todos</span>
+            </p>
+
 
             <div class="wr_input_data_buscar form_group wr_input_general">
                 <div class="d_limpiar_input ${cl_d_limpiar_input}" onclick="limpiarInput('#buscar_concepto')">
                     <img src="images/x_white.png">
                 </div>
                 <input id="buscar_concepto" type="text" name="buscar_concepto" required="" placeholder=" " value="">
-                <label for="buscar_concepto">Buscar concepto</label>
-            </div>            
+                <label for="buscar_concepto">Palabras</label>
+            </div>
+
         
         </form>
 

@@ -1388,8 +1388,8 @@ p.prim .btn.tres_puntos .btn_img {
     overflow: auto;
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    max-height: 300px;
+    gap: 8px;
+    /* max-height: 300px; */
     padding: 8px;
 }
 
@@ -2477,4 +2477,67 @@ p.prim .btn.tres_puntos .btn_img {
     color: #ffa601;
     /* background: orange; */
     /* color: #000000; */
+}
+
+
+.wr_d_filtr {
+    padding: 5px;
+    border: 1px solid #3d3d3d;
+    border-radius: 5px;
+    margin-bottom: 15px;
+    background: #3d3b3b;
+}
+
+.wr_d_filtr h5 {
+    padding: 0px 0 5px;
+}
+
+.wr_block_filtr {
+    margin-top: 25px;
+}
+
+.wr_input_buscar_filtr {
+    position: relative;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.wr_ttt {
+    display: flex;
+    gap: 0px;
+    /* background: grey; */
+    justify-content: space-between;
+}
+
+.wr_ttt div {
+    width: 50%;
+    background: #5a5a5a;
+    text-align: center;
+    padding: 15px;
+    border-radius: 25px 25px 0 0;
+    opacity: 0.3;
+    cursor: pointer;
+}
+
+.wr_ttt div.active {
+    background: #adadad;
+    color:black;
+    opacity: 1;
 }

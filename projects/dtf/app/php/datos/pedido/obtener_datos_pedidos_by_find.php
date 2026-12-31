@@ -457,7 +457,14 @@ try {
             'Error al preparar la consulta: ' . $conn->error
         );
     }
-    $stmt->bind_param($types, ...$params);
+    //echo_json_x($types, 'types');
+    //echo_json_x([$types,$params], 'types, params');
+
+    // Si parametros de búsqueda o filtros no es vacío, construyo parameters
+    if (!empty($params)) {
+        $stmt->bind_param($types, ...$params);
+    }
+
     if (!$stmt->execute()) {
         throw new Exception(
             'Error al ejecutar la consulta: ' . $stmt->error

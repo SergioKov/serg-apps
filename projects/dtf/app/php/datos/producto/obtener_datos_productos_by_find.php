@@ -97,6 +97,11 @@ foreach ($filtro as $campo => $valor) {
 // si words_input es vacio -> se evita construccion de where y where es ''
 // si hay filtro -> se construye el where con sus campos a filtrar
 $where = buildWhere($modo, $words_input, $arr_campos, $params, $types, $filtro_validado);
+
+// Si no hay búsqueda ni filtros, evitar WHERE vacío
+if ($where === '') {
+    $where = '1=1';
+}
 //=======================================================================================//
 // end - construir $where con $filtro
 //=======================================================================================//
@@ -160,7 +165,10 @@ try {
             'Error al preparar la consulta: ' . $conn->error
         );
     }
-    $stmt->bind_param($types, ...$params);
+    // Si parametros de búsqueda o filtros no es vacío, construyo parameters
+    if (!empty($params)) {
+        $stmt->bind_param($types, ...$params);
+    }
     if (!$stmt->execute()) {
         throw new Exception(
             'Error al ejecutar la consulta: ' . $stmt->error

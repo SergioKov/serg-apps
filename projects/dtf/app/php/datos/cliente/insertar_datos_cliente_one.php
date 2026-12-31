@@ -281,7 +281,10 @@ try {
                 'Error al preparar la consulta de búsqueda de teléfono, email y código: ' . $conn->error
             );
         }    
-        $stmt->bind_param($types, ...$params);    
+        // Si parametros de búsqueda o filtros no es vacío, construyo parameters
+    if (!empty($params)) {
+        $stmt->bind_param($types, ...$params);
+    }    
         if (!$stmt->execute()) {
             throw new Exception(
                 'Error al ejecutar la consulta de búsqueda de teléfono, email y código: ' . $stmt->error
